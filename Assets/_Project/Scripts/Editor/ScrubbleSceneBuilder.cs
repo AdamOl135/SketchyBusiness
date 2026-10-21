@@ -4,6 +4,7 @@ using System.Reflection;
 using Scrubble.Drawing;
 using Scrubble.Game;
 using Scrubble.Networking;
+using Scrubble.World;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
@@ -56,6 +57,7 @@ namespace Scrubble.EditorTools
 
             EnsureFolders();
             CreateAssets();
+            BuildAvatarPrefab();
             BuildNetworkManagerPrefab();
             AssetDatabase.SaveAssets();
 
@@ -102,6 +104,8 @@ namespace Scrubble.EditorTools
             LoadOrCreate<DrawingConfig>(DrawingConfigPath);
             LoadOrCreate<ColorPalette>(PalettePath);
             LoadOrCreate<MatchRulesConfig>(MatchRulesPath);
+            LoadOrCreate<AvatarConfig>(AvatarConfigPath);
+            LoadOrCreate<CameraRigConfig>(CameraRigConfigPath);
 
             var pack = LoadOrCreate<WordPack>(WordPackPath);
             var packObject = new SerializedObject(pack);
@@ -164,7 +168,9 @@ namespace Scrubble.EditorTools
             networkManager.NetworkConfig.NetworkTransport = transport;
             networkManager.NetworkConfig.ConnectionApproval = true;
             networkManager.NetworkConfig.EnableSceneManagement = true;
-            networkManager.NetworkConfig.PlayerPrefab = null;
+            networkManager.NetworkConfig.PlayerPrefab = null; // Avatars are spawned by the Game scene's AvatarSpawner.
+            networkManager.NetworkConfig.Prefabs.NetworkPrefabsLists.Clear();
+            networkManager.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath));
 
             Wire(configurator, ("config", sessionConfig));
             Wire(session, ("config", sessionConfig), ("transportConfigurator", configurator), ("identityProvider", identity));

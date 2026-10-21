@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Scrubble.UI
@@ -17,6 +19,8 @@ namespace Scrubble.UI
         [SerializeField] private ScrollRect scroll;
         [SerializeField] private TMP_InputField input;
         [SerializeField] private Button sendButton;
+        [Tooltip("Key that jumps into the chat box (Enter), so players can guess without the mouse.")]
+        [SerializeField] private InputActionReference focusChatAction;
         [SerializeField] private int maxLines = 100;
 
         private readonly List<string> lines = new();
@@ -36,9 +40,26 @@ namespace Scrubble.UI
                 AddLine(line);
             Render();
             chat.LineReceived += HandleLine;
+
+            if (focusChatAction != null)
+            {
+                focusChatAction.action.Enable();
+                focusChatAction.action.performed += HandleFocusChat;
+            }
         }
 
-        private void OnDisable() => chat.LineReceived -= HandleLine;
+        private void OnDisable()
+        {
+            chat.LineReceived -= HandleLine;
+            if (focusChatAction != null)
+                focusChatAction.action.performed -= HandleFocusChat;
+        }
+
+        private void HandleFocusChat(InputAction.CallbackContext _)
+        {
+            if (!TextInputFocus.IsTyping)
+                input.ActivateInputField();
+        }
 
         private void Submit(string text)
         {

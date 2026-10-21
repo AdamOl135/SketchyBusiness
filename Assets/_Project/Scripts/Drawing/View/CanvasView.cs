@@ -6,7 +6,7 @@ namespace Scrubble.Drawing
     /// <summary>
     /// Shows the canvas layers in the UI and maps screen positions to normalized canvas coordinates.
     /// </summary>
-    public sealed class CanvasView : MonoBehaviour
+    public sealed class CanvasView : CanvasPointer
     {
         [SerializeField] private CanvasSurface surface;
         [SerializeField] private RawImage artworkImage;
@@ -25,7 +25,7 @@ namespace Scrubble.Drawing
         /// Converts a screen position to canvas space (0..1, origin bottom-left).
         /// Returns false when the point is outside the canvas, unless <paramref name="clampToCanvas"/> is set.
         /// </summary>
-        public bool TryGetNormalizedPoint(Vector2 screenPosition, bool clampToCanvas, out Vector2 normalized)
+        public override bool TryGetNormalizedPoint(Vector2 screenPosition, bool clampToCanvas, out Vector2 normalized)
         {
             normalized = default;
             RectTransform rectTransform = artworkImage.rectTransform;

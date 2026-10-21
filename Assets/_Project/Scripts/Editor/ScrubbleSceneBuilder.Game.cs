@@ -2,6 +2,7 @@ using Scrubble.Drawing;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using Scrubble.Networking;
+using Scrubble.World;
 using Scrubble.UI;
 using TMPro;
 using Unity.Netcode;
@@ -15,15 +16,15 @@ namespace Scrubble.EditorTools
 {
     public static partial class ScrubbleSceneBuilder
     {
-        // Screen regions at the 1920x1080 reference resolution (insets from the screen edges).
+        // HUD regions at the 1920x1080 reference resolution (insets from the screen edges).
         private const float Margin = 16f;
         private const float TopBarHeight = 80f;
         private const float SideTop = Margin + TopBarHeight + Margin;
-        private const float LeftPanelWidth = 320f;
-        private const float RightPanelWidth = 536f;
+        private const float LeftPanelWidth = 300f;
+        private const float RightPanelWidth = 460f;
         private const float CenterLeft = Margin + LeftPanelWidth + Margin;
-        private const float CenterRight = Margin + RightPanelWidth + Margin;
         private const float ToolbarHeight = 120f;
+        private static readonly Color HudPanelColor = new(0.18f, 0.2f, 0.28f, 0.85f);
 
         private static void BuildGameScene()
         {
@@ -34,9 +35,11 @@ namespace Scrubble.EditorTools
             var rules = AssetDatabase.LoadAssetAtPath<MatchRulesConfig>(MatchRulesPath);
             var library = AssetDatabase.LoadAssetAtPath<WordLibrary>(WordLibraryPath);
             var stampMaterial = AssetDatabase.LoadAssetAtPath<Material>(StampMaterialPath);
+            var avatarConfig = AssetDatabase.LoadAssetAtPath<AvatarConfig>(AvatarConfigPath);
+            var cameraConfig = AssetDatabase.LoadAssetAtPath<CameraRigConfig>(CameraRigConfigPath);
+            var avatarPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AvatarPrefabPath);
 
             CreateBootstrapGuard();
-            CreateCamera();
             CreateEventSystem();
 
             // Canvas systems (plain MonoBehaviours, no networking).
@@ -45,6 +48,12 @@ namespace Scrubble.EditorTools
             var painter = systems.AddComponent<CanvasPainter>();
             var tools = systems.AddComponent<DrawingToolState>();
             var input = systems.AddComponent<DrawingInputController>();
+
+            // The 3D theater: the canvas lives on its big screen.
+            TheaterRefs theater = BuildTheater(surface);
+            CameraModeController cameraController = CreateGameCamera(cameraConfig, theater);
+            var pointer = theater.Screen.gameObject.AddComponent<ScreenSurfacePointer>();
+            Wire(pointer, ("surface", theater.Screen), ("rayCamera", cameraController.GetComponent<Camera>()));
 
             // The networked match (one in-scene NetworkObject).
             var match = new GameObject("Match Session");
@@ -57,18 +66,19 @@ namespace Scrubble.EditorTools
             var chat = match.AddComponent<MatchChat>();
             var words = match.AddComponent<WordDelivery>();
             var controller = match.AddComponent<MatchController>();
+            var spawner = match.AddComponent<AvatarSpawner>();
+            var guard = match.AddComponent<AvatarBoundsGuard>();
 
-            Canvas canvas = CreateCanvas("Game Canvas");
-            Image background = CreateImage("Background", canvas.transform, BackgroundColor, false);
-            Stretch(background.rectTransform);
+            var station = new GameObject("Drawer Station").AddComponent<DrawerStation>();
 
+            Canvas canvas = CreateCanvas("Game HUD");
             ConfirmDialog confirm;
-            CanvasView view = CreateCanvasView(canvas.transform, surface, drawingConfig);
             DrawingToolbar toolbar = CreateToolbar(canvas.transform);
             CreatePlayerList(canvas.transform, roster, state, controller, rules);
             CreateChat(canvas.transform, chat, rules);
+            CreateControlsHint(canvas.transform);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
-            Place(overlays, Vector2.zero, Vector2.one, CenterLeft, Margin, CenterRight, SideTop);
+            Stretch(overlays);
             CreateLobbyOverlay(overlays, state, roster, controller);
             CreateWordChoiceOverlay(overlays, state, words);
             CreateBannerOverlay(overlays, state, controller);
@@ -77,11 +87,14 @@ namespace Scrubble.EditorTools
             CreateTopBar(canvas.transform, state, roster, words, confirm);
 
             // Wiring.
+            Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("spawnArea", theater.SpawnArea));
+            Wire(guard, ("config", avatarConfig), ("bounds", theater.Bounds), ("spawnArea", theater.SpawnArea), ("podium", theater.Podium));
+            Wire(station, ("state", state), ("podium", theater.Podium), ("spawnArea", theater.SpawnArea), ("cameraController", cameraController));
             Wire(surface, ("config", drawingConfig), ("stampMaterial", stampMaterial));
             Wire(painter, ("surface", surface), ("config", drawingConfig), ("palette", palette));
             Wire(tools, ("config", drawingConfig), ("palette", palette));
             Wire(input,
-                ("view", view), ("painter", painter), ("tools", tools), ("config", drawingConfig),
+                ("view", pointer), ("painter", painter), ("tools", tools), ("config", drawingConfig),
                 ("pointAction", ActionReference("Drawing", "Point")),
                 ("drawAction", ActionReference("Drawing", "Draw")),
                 ("toggleEraserAction", ActionReference("Drawing", "ToggleEraser")),
@@ -95,6 +108,7 @@ namespace Scrubble.EditorTools
                 ("state", state), ("roster", roster), ("chat", chat), ("words", words), ("drawerRole", drawerRole),
                 ("drawingSync", drawingSync), ("rules", rules), ("library", library));
             Wire(toolbar, ("tools", tools), ("input", input), ("palette", palette), ("config", drawingConfig));
+            SetFloat(toolbar, "disabledAlpha", 0f);
             Wire(debugOverlay, ("drawerRole", drawerRole), ("drawingSync", drawingSync), ("painter", painter), ("matchState", state),
                 ("toggleAction", ActionReference("Debug", "ToggleOverlay")));
 
@@ -123,29 +137,42 @@ namespace Scrubble.EditorTools
                 ("confirmDialog", confirm));
         }
 
-        private static CanvasView CreateCanvasView(Transform parent, CanvasSurface surface, DrawingConfig drawingConfig)
+        private static CameraModeController CreateGameCamera(CameraRigConfig config, TheaterRefs theater)
         {
-            RectTransform area = CreateRect("Canvas Area", parent);
-            Place(area, Vector2.zero, Vector2.one, CenterLeft, Margin + ToolbarHeight + Margin, CenterRight, SideTop);
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            cameraObject.transform.SetPositionAndRotation(theater.OverviewPose.position, theater.OverviewPose.rotation);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = BackgroundColor;
+            camera.fieldOfView = config.FollowFieldOfView;
+            camera.nearClipPlane = 0.1f;
+            cameraObject.AddComponent<AudioListener>();
 
-            RectTransform frame = CreateRect("Canvas Frame", area);
-            Stretch(frame);
-            var fitter = frame.gameObject.AddComponent<AspectRatioFitter>();
-            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            fitter.aspectRatio = drawingConfig.CanvasSize.x / (float)drawingConfig.CanvasSize.y;
+            var controller = cameraObject.AddComponent<CameraModeController>();
+            Wire(controller,
+                ("config", config), ("screenFocus", theater.Screen), ("overviewPose", theater.OverviewPose),
+                ("lookAction", PlayerAction("Look")), ("lookHoldAction", PlayerAction("LookHold")),
+                ("zoomAction", PlayerAction("Zoom")), ("focusAction", PlayerAction("FocusScreen")));
+            SetLayerMask(controller, "collisionMask", 1 << theater.EnvironmentLayer);
+            return controller;
+        }
 
-            RawImage artwork = CreateRawImage("Artwork Layer", frame, true);
-            RawImage overlay = CreateRawImage("Overlay Layer", frame, false);
-
-            var view = frame.gameObject.AddComponent<CanvasView>();
-            Wire(view, ("surface", surface), ("artworkImage", artwork), ("overlayImage", overlay));
-            return view;
+        private static void CreateControlsHint(Transform parent)
+        {
+            TMP_Text hint = CreateText("Controls Hint", parent, MatchText.ControlsHint, 17f, FontStyles.Normal, TextAlignmentOptions.Center);
+            hint.color = new Color(1f, 1f, 1f, 0.7f);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), CenterLeft, -(SideTop + 28f), RightPanelWidth + 2f * Margin, SideTop);
         }
 
         private static DrawingToolbar CreateToolbar(Transform parent)
         {
             RectTransform bar = CreateRect("Toolbar", parent);
-            Place(bar, Vector2.zero, new Vector2(1f, 0f), CenterLeft, Margin, CenterRight, -(Margin + ToolbarHeight));
+            bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.sizeDelta = new Vector2(1060f, ToolbarHeight);
+            bar.anchoredPosition = new Vector2(0f, Margin);
+            bar.gameObject.AddComponent<Image>().color = HudPanelColor;
 
             var group = bar.gameObject.AddComponent<CanvasGroup>();
             AddHorizontalLayout(bar.gameObject, 0, 24f, TextAnchor.MiddleCenter, false);
@@ -179,7 +206,7 @@ namespace Scrubble.EditorTools
 
         private static void CreatePlayerList(Transform parent, MatchRoster roster, MatchNetworkState state, MatchController controller, MatchRulesConfig rules)
         {
-            Image panel = CreatePanel("Players Panel", parent, PanelColor);
+            Image panel = CreatePanel("Players Panel", parent, HudPanelColor);
             Place(panel.rectTransform, Vector2.zero, new Vector2(0f, 1f), Margin, Margin, -(Margin + LeftPanelWidth), SideTop);
             AddVerticalLayout(panel.gameObject, 12, 8f);
 
@@ -230,7 +257,7 @@ namespace Scrubble.EditorTools
 
         private static void CreateChat(Transform parent, MatchChat chat, MatchRulesConfig rules)
         {
-            Image panel = CreatePanel("Chat Panel", parent, PanelColor);
+            Image panel = CreatePanel("Chat Panel", parent, HudPanelColor);
             Place(panel.rectTransform, new Vector2(1f, 0f), Vector2.one, -(Margin + RightPanelWidth), Margin, Margin, SideTop);
             AddVerticalLayout(panel.gameObject, 12, 8f);
 
@@ -249,52 +276,57 @@ namespace Scrubble.EditorTools
             Size(send, 100f, 52f);
 
             var chatView = panel.gameObject.AddComponent<ChatView>();
-            Wire(chatView, ("chat", chat), ("rules", rules), ("log", log), ("scroll", scroll), ("input", field), ("sendButton", send));
+            Wire(chatView, ("chat", chat), ("rules", rules), ("log", log), ("scroll", scroll), ("input", field), ("sendButton", send),
+                ("focusChatAction", PlayerAction("FocusChat")));
         }
 
         private static void CreateLobbyOverlay(Transform parent, MatchNetworkState state, MatchRoster roster, MatchController controller)
         {
             RectTransform holder = CreateRect("Lobby Overlay", parent);
             Stretch(holder);
-            Image root = CreatePanel("Lobby Root", holder, OverlayColor);
-            Stretch(root.rectTransform);
-            AddVerticalLayout(root.gameObject, 28, 10f);
-
-            Size(CreateText("Title", root.transform, MatchText.LobbyTitle, 40f, FontStyles.Bold), height: 50f);
+            // Docked at the bottom so players can still see the room and walk around while waiting.
+            Image root = CreatePanel("Lobby Root", holder, HudPanelColor);
+            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            root.rectTransform.pivot = new Vector2(0.5f, 0f);
+            root.rectTransform.sizeDelta = new Vector2(820f, 470f);
+            root.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
+            AddVerticalLayout(root.gameObject, 16, 5f);
+            // Shrinks for guests, who do not get the join-code and address rows.
+            root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // Join code (host).
             RectTransform codeRow = CreateRect("Join Code", root.transform);
             AddHorizontalLayout(codeRow.gameObject, 0, 16f);
-            Size(codeRow, height: 60f);
-            Size(CreateText("Label", codeRow, MatchText.JoinCodeLabel, 24f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 160f, 56f);
-            TMP_Text code = CreateText("Code", codeRow, "-----", 44f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            Size(codeRow, height: 48f);
+            Size(CreateText("Label", codeRow, MatchText.JoinCodeLabel, 20f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 130f, 44f);
+            TMP_Text code = CreateText("Code", codeRow, "-----", 34f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             code.characterSpacing = 6f;
-            Size(code, height: 56f, flexibleWidth: 1f);
-            Button copy = CreateTextButton("Copy", codeRow, MatchText.Copy, Vector2.zero);
-            Size(copy, 140f, 52f);
+            Size(code, height: 44f, flexibleWidth: 1f);
+            Button copy = CreateTextButton("Copy", codeRow, MatchText.Copy, Vector2.zero, 18f);
+            Size(copy, 110f, 40f);
 
             // Direct-IP address picker (host).
             RectTransform addressGroup = CreateRect("Address", root.transform);
             AddVerticalLayout(addressGroup.gameObject, 0, 4f);
-            Size(addressGroup, height: 80f);
+            Size(addressGroup, height: 64f);
             RectTransform addressRow = CreateRect("Row", addressGroup);
             AddHorizontalLayout(addressRow.gameObject, 0, 12f);
-            Size(addressRow, height: 46f);
+            Size(addressRow, height: 40f);
             TMP_Dropdown dropdown = CreateDropdown("Address Dropdown", addressRow);
-            Size(dropdown, 320f, 44f);
-            TMP_InputField customAddress = CreateInputField("Custom Address", addressRow, "or type your public IP", 20f);
-            Size(customAddress, height: 44f, flexibleWidth: 1f);
-            TMP_Text hint = CreateText("Hint", addressGroup, string.Empty, 16f, FontStyles.Italic);
-            Size(hint, height: 24f);
+            Size(dropdown, 260f, 38f);
+            TMP_InputField customAddress = CreateInputField("Custom Address", addressRow, "or type your public IP", 18f);
+            Size(customAddress, height: 38f, flexibleWidth: 1f);
+            TMP_Text hint = CreateText("Hint", addressGroup, string.Empty, 14f, FontStyles.Italic);
+            Size(hint, height: 20f);
 
             // Settings.
             RectTransform grid = CreateRect("Settings Grid", root.transform);
             var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gridLayout.cellSize = new Vector2(440f, 46f);
-            gridLayout.spacing = new Vector2(24f, 6f);
+            gridLayout.cellSize = new Vector2(256f, 42f);
+            gridLayout.spacing = new Vector2(8f, 6f);
             gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            gridLayout.constraintCount = 2;
-            Size(grid, height: 3 * 52f);
+            gridLayout.constraintCount = 3;
+            Size(grid, height: 2 * 48f);
             MatchSettingField[] fields =
             {
                 MatchSettingField.Rounds, MatchSettingField.DrawSeconds, MatchSettingField.ChooseSeconds,
@@ -306,34 +338,34 @@ namespace Scrubble.EditorTools
 
             RectTransform toggles = CreateRect("Toggles", root.transform);
             AddHorizontalLayout(toggles.gameObject, 0, 24f);
-            Size(toggles, height: 40f);
+            Size(toggles, height: 34f);
             Toggle customOnly = CreateToggle("Custom Only", toggles, MatchText.CustomWordsOnly);
             Size(customOnly, 300f, 36f);
             Toggle filter = CreateToggle("Chat Filter", toggles, MatchText.ChatFilter);
             Size(filter, 300f, 36f);
 
             RectTransform customGroup = CreateRect("Custom Words", root.transform);
-            AddVerticalLayout(customGroup.gameObject, 0, 4f);
-            Size(customGroup, height: 130f);
-            Size(CreateText("Label", customGroup, MatchText.CustomWordsLabel, 18f), height: 24f);
-            TMP_InputField customWords = CreateInputField("Words Field", customGroup, "pizza, rocket, haunted house", 18f, true);
-            Size(customWords, height: 96f);
-            TMP_Text wordCount = CreateText("Word Count", root.transform, string.Empty, 18f, FontStyles.Italic);
-            Size(wordCount, height: 24f);
+            AddHorizontalLayout(customGroup.gameObject, 0, 10f);
+            Size(customGroup, height: 40f);
+            Size(CreateText("Label", customGroup, MatchText.CustomWordsLabel, 16f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 250f, 38f);
+            TMP_InputField customWords = CreateInputField("Words Field", customGroup, "pizza, rocket, haunted house", 16f);
+            Size(customWords, height: 38f, flexibleWidth: 1f);
+            TMP_Text wordCount = CreateText("Word Count", root.transform, string.Empty, 15f, FontStyles.Italic);
+            Size(wordCount, height: 20f);
 
-            TMP_Text notice = CreateText("Notice", root.transform, string.Empty, 20f, FontStyles.Bold);
+            TMP_Text notice = CreateText("Notice", root.transform, string.Empty, 17f, FontStyles.Bold);
             notice.color = new Color(1f, 0.75f, 0.35f);
-            Size(notice, height: 28f);
-            TMP_Text status = CreateText("Status", root.transform, string.Empty, 20f, FontStyles.Italic);
-            Size(status, height: 28f);
+            Size(notice, height: 22f);
+            TMP_Text status = CreateText("Status", root.transform, string.Empty, 17f, FontStyles.Italic);
+            Size(status, height: 22f);
 
             RectTransform buttons = CreateRect("Buttons", root.transform);
             AddHorizontalLayout(buttons.gameObject, 0, 24f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 64f);
-            Button start = CreateTextButton("Start", buttons, MatchText.Start, Vector2.zero, 26f);
-            Size(start, 320f, 60f);
-            Button ready = CreateTextButton("Ready", buttons, MatchText.MarkReady, Vector2.zero, 26f);
-            Size(ready, 320f, 60f);
+            Size(buttons, height: 56f);
+            Button start = CreateTextButton("Start", buttons, MatchText.Start, Vector2.zero, 24f);
+            Size(start, 280f, 52f);
+            Button ready = CreateTextButton("Ready", buttons, MatchText.MarkReady, Vector2.zero, 24f);
+            Size(ready, 280f, 52f);
 
             var settingsView = root.gameObject.AddComponent<LobbySettingsView>();
             Wire(settingsView, ("controller", controller), ("customWordsOnlyToggle", customOnly), ("chatFilterToggle", filter),
@@ -354,14 +386,14 @@ namespace Scrubble.EditorTools
         {
             Image row = CreateImage(field + " Stepper", parent, new Color(1f, 1f, 1f, 0.05f));
             AddHorizontalLayout(row.gameObject, 4, 8f);
-            TMP_Text label = CreateText("Label", row.transform, field.ToString(), 20f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            TMP_Text label = CreateText("Label", row.transform, field.ToString(), 16f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
             Size(label, height: 40f, flexibleWidth: 1f);
-            Button minus = CreateTextButton("Minus", row.transform, "-", Vector2.zero, 24f);
-            Size(minus, 44f, 38f);
-            TMP_Text value = CreateText("Value", row.transform, "0", 22f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Size(value, 64f, 38f);
-            Button plus = CreateTextButton("Plus", row.transform, "+", Vector2.zero, 24f);
-            Size(plus, 44f, 38f);
+            Button minus = CreateTextButton("Minus", row.transform, "-", Vector2.zero, 20f);
+            Size(minus, 34f, 34f);
+            TMP_Text value = CreateText("Value", row.transform, "0", 18f, FontStyles.Bold, TextAlignmentOptions.Center);
+            Size(value, 48f, 34f);
+            Button plus = CreateTextButton("Plus", row.transform, "+", Vector2.zero, 20f);
+            Size(plus, 34f, 34f);
 
             var stepper = row.gameObject.AddComponent<SettingStepper>();
             SetEnum(stepper, "field", (int)field);

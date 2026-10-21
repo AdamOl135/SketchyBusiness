@@ -40,6 +40,8 @@ namespace Scrubble.UI
         public const string CustomWordCount = "{0} custom words";
         public const string ChatPlaceholder = "Type your guess or chat here...";
         public const string Send = "Send";
+        public const string ControlsHint =
+            "WASD move  ·  Space jump  ·  Hold right mouse to look  ·  Scroll zoom  ·  F look at screen  ·  Enter chat";
         public const string HighPing = "(!)";
         public const string PingFormat = "{0} ms";
 

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03d46dd7986c911488b41725724a9680, type: 3}
+  m_Name: AvatarConfig
+  m_EditorClassIdentifier: Scrubble.World::Scrubble.World.AvatarConfig
+  walkSpeed: 4
+  acceleration: 25
+  turnSpeed: 720
+  jumpSpeed: 5.5
+  gravity: 20
+  maxFallSpeed: 30
+  speedTolerance: 2
+  checkIntervalSeconds: 0.5
+  strideFrequency: 0.9
+  armSwingDegrees: 40
+  footStride: 0.12
+  footLift: 0.06
+  bodyWobbleDegrees: 6
+  bodyBob: 0.04
+  idleSwayDegrees: 2
+  idleSwaySpeed: 1.6
+  landingSquash: 0.18
+  landingSquashSeconds: 0.18

@@ -13,6 +13,8 @@ Assets/_Project/
   Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, transports, join codes, LAN discovery, scene flow
   Scripts/Drawing     Scrubble.Drawing     stroke data, batching, smoothing, render-texture canvas, input
   Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours: match controller/state/roster/chat, drawing sync, drawer role
+  Scripts/World       Scrubble.World       3D theater: avatars (egg body, motor, animation, name tags), spawning,
+                                           host bounds guard, drawer podium, cameras
   Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays (placeholder look)
   Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes
   Tests/EditMode      Scrubble.Tests.EditMode
@@ -30,6 +32,10 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - Host a game, share the join code from the lobby, press Start when everyone is ready.
 - `Tools > Scrubble > Build Scenes` regenerates the three scenes and the NetworkManager prefab
   (config and content assets are kept). Hand edits to the scenes are lost when it runs.
+- The Game scene is a 3D theater: the canvas is the big screen on stage, players walk around the audience floor,
+  and the drawer is moved to the podium (camera framed on the screen) for their turn.
+- Controls: **WASD** move, **Space** jump, **hold right mouse** to look (gamepad: sticks, A to jump),
+  **scroll** zoom, **F** look at the screen, **Enter** jump into chat, **Esc** leave chat.
 - Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **[ / ]** brush size (ignored while typing in chat).
 - Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
   Netcode sessions do not survive a domain reload.

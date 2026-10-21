@@ -1,0 +1,24 @@
+{
+    "name": "Scrubble.World",
+    "rootNamespace": "Scrubble.World",
+    "references": [
+        "Scrubble.Core",
+        "Scrubble.Networking",
+        "Scrubble.Drawing",
+        "Scrubble.Game",
+        "Scrubble.Gameplay",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

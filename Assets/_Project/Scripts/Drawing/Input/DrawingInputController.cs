@@ -12,7 +12,8 @@ namespace Scrubble.Drawing
     /// </summary>
     public sealed class DrawingInputController : MonoBehaviour
     {
-        [SerializeField] private CanvasView view;
+        [Tooltip("Where the canvas is shown: the 2D UI view or the 3D theater screen.")]
+        [SerializeField] private CanvasPointer view;
         [SerializeField] private CanvasPainter painter;
         [SerializeField] private DrawingToolState tools;
         [SerializeField] private DrawingConfig config;

@@ -8,6 +8,7 @@
         "Scrubble.Gameplay",
         "Scrubble.Game",
         "Scrubble.UI",
+        "Scrubble.World",
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
         "Unity.TextMeshPro",

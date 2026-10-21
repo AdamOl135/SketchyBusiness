@@ -31,6 +31,7 @@ namespace Scrubble.UI
         [SerializeField] private float selectedScale = 1.25f;
         [SerializeField] private float maxSizePreview = 30f;
         [Range(0f, 1f)]
+        [Tooltip("Opacity when the local player cannot draw (0 hides the bar, as in the 3D theater).")]
         [SerializeField] private float disabledAlpha = 0.35f;
 
         private readonly List<Button> colorButtons = new();
