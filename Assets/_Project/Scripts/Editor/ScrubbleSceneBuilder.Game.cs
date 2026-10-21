@@ -20,7 +20,7 @@ namespace Scrubble.EditorTools
         private const float Margin = 16f;
         private const float TopBarHeight = 80f;
         private const float SideTop = Margin + TopBarHeight + Margin;
-        private const float LeftPanelWidth = 300f;
+        private const float LeftPanelWidth = 330f;
         private const float RightPanelWidth = 460f;
         private const float CenterLeft = Margin + LeftPanelWidth + Margin;
         private const float ToolbarHeight = 120f;
@@ -70,6 +70,8 @@ namespace Scrubble.EditorTools
             var guard = match.AddComponent<AvatarBoundsGuard>();
 
             var station = new GameObject("Drawer Station").AddComponent<DrawerStation>();
+            var ceremony = new GameObject("Stage Ceremony").AddComponent<StageCeremony>();
+            ScorePopups popups = CreateScorePopups();
 
             Canvas canvas = CreateCanvas("Game HUD");
             ConfirmDialog confirm;
@@ -81,7 +83,7 @@ namespace Scrubble.EditorTools
             Stretch(overlays);
             CreateLobbyOverlay(overlays, state, roster, controller);
             CreateWordChoiceOverlay(overlays, state, words);
-            CreateBannerOverlay(overlays, state, controller);
+            CreateBannerOverlay(overlays, state, roster, controller);
             DebugOverlay debugOverlay = CreateDebugOverlay(canvas.transform);
             confirm = CreateConfirmDialog(canvas.transform);
             CreateTopBar(canvas.transform, state, roster, words, confirm);
@@ -89,6 +91,11 @@ namespace Scrubble.EditorTools
             // Wiring.
             Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("spawnArea", theater.SpawnArea));
             Wire(guard, ("config", avatarConfig), ("bounds", theater.Bounds), ("spawnArea", theater.SpawnArea), ("podium", theater.Podium));
+            WireArray(guard, "extraZones", theater.StagePlaces);
+            Wire(ceremony, ("state", state), ("roster", roster), ("cameraController", cameraController), ("cameraConfig", cameraConfig),
+                ("cameraPose", theater.CeremonyPose), ("spawnArea", theater.SpawnArea));
+            WireArray(ceremony, "places", theater.StagePlaces);
+            Wire(popups, ("roster", roster));
             Wire(station, ("state", state), ("podium", theater.Podium), ("spawnArea", theater.SpawnArea), ("cameraController", cameraController));
             Wire(surface, ("config", drawingConfig), ("stampMaterial", stampMaterial));
             Wire(painter, ("surface", surface), ("config", drawingConfig), ("palette", palette));
@@ -155,6 +162,22 @@ namespace Scrubble.EditorTools
                 ("zoomAction", PlayerAction("Zoom")), ("focusAction", PlayerAction("FocusScreen")));
             SetLayerMask(controller, "collisionMask", 1 << theater.EnvironmentLayer);
             return controller;
+        }
+
+        private static ScorePopups CreateScorePopups()
+        {
+            var popups = new GameObject("Score Popups").AddComponent<ScorePopups>();
+            var template = new GameObject("Popup Template").AddComponent<TextMeshPro>();
+            template.transform.SetParent(popups.transform, false);
+            template.text = "+0";
+            template.fontSize = 5f;
+            template.fontStyle = FontStyles.Bold;
+            template.alignment = TextAlignmentOptions.Center;
+            template.textWrappingMode = TextWrappingModes.NoWrap;
+            template.rectTransform.sizeDelta = new Vector2(3f, 1f);
+            template.gameObject.SetActive(false);
+            Wire(popups, ("template", template));
+            return popups;
         }
 
         private static void CreateControlsHint(Transform parent)
@@ -241,14 +264,22 @@ namespace Scrubble.EditorTools
             TMP_Text statusText = CreateText("Status", labels, string.Empty, 16f);
             Size(statusText, height: 22f);
 
-            TMP_Text pingText = CreateText("Ping", row.transform, string.Empty, 15f, FontStyles.Normal, TextAlignmentOptions.MidlineRight);
-            Size(pingText, 72f, 40f);
-            Button kick = CreateTextButton("Kick", row.transform, "Kick", Vector2.zero, 15f);
-            Size(kick, 52f, 32f);
+            // Score above ping in one narrow column.
+            RectTransform numbers = CreateRect("Numbers", row.transform);
+            AddVerticalLayout(numbers.gameObject, 0, 0f);
+            Size(numbers, 76f, 48f);
+            TMP_Text scoreText = CreateText("Score", numbers, string.Empty, 17f, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
+            scoreText.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(scoreText, height: 26f);
+            TMP_Text pingText = CreateText("Ping", numbers, string.Empty, 13f, FontStyles.Normal, TextAlignmentOptions.MidlineRight);
+            pingText.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(pingText, height: 20f);
+            Button kick = CreateTextButton("Kick", row.transform, "Kick", Vector2.zero, 14f);
+            Size(kick, 46f, 30f);
 
             var entry = row.gameObject.AddComponent<PlayerEntryView>();
             Wire(entry, ("avatar", avatar), ("nameText", nameText), ("statusText", statusText), ("pingText", pingText),
-                ("kickButton", kick), ("highlight", highlight));
+                ("kickButton", kick), ("highlight", highlight), ("scoreText", scoreText));
 
             var list = panel.gameObject.AddComponent<PlayerListView>();
             Wire(list, ("roster", roster), ("state", state), ("controller", controller), ("rules", rules),
@@ -425,25 +456,28 @@ namespace Scrubble.EditorTools
                 ("buttonContainer", buttons), ("choiceTemplate", template));
         }
 
-        private static void CreateBannerOverlay(Transform parent, MatchNetworkState state, MatchController controller)
+        private static void CreateBannerOverlay(Transform parent, MatchNetworkState state, MatchRoster roster, MatchController controller)
         {
             RectTransform holder = CreateRect("Banner Overlay", parent);
             Stretch(holder);
             Image root = CreatePanel("Banner Root", holder, OverlayColor);
-            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            root.rectTransform.sizeDelta = new Vector2(820f, 320f);
+            // Bottom centre, so the stage (game-over ceremony) and the screen stay visible above it.
+            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            root.rectTransform.pivot = new Vector2(0.5f, 0f);
+            root.rectTransform.anchoredPosition = new Vector2(0f, Margin);
+            root.rectTransform.sizeDelta = new Vector2(820f, 460f);
             AddVerticalLayout(root.gameObject, 28, 16f, TextAnchor.MiddleCenter);
 
             TMP_Text title = CreateText("Title", root.transform, string.Empty, 48f, FontStyles.Bold, TextAlignmentOptions.Center);
             Size(title, height: 80f);
             TMP_Text body = CreateText("Body", root.transform, string.Empty, 28f, FontStyles.Normal, TextAlignmentOptions.Center);
-            Size(body, height: 70f);
+            Size(body, height: 230f);
             Button back = CreateTextButton("Back To Lobby", root.transform, MatchText.BackToLobby, Vector2.zero, 24f);
             Size(back, 320f, 60f);
 
             var panel = holder.gameObject.AddComponent<PhaseBannerPanel>();
-            Wire(panel, ("state", state), ("root", root.gameObject), ("controller", controller), ("title", title), ("body", body),
-                ("backToLobbyButton", back));
+            Wire(panel, ("state", state), ("root", root.gameObject), ("controller", controller), ("roster", roster), ("title", title),
+                ("body", body), ("backToLobbyButton", back));
         }
 
         private static DebugOverlay CreateDebugOverlay(Transform parent)

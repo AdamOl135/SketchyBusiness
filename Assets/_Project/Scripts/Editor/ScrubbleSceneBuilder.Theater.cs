@@ -31,6 +31,8 @@ namespace Scrubble.EditorTools
             public SpawnArea SpawnArea;
             public TheaterBounds Bounds;
             public Transform OverviewPose;
+            public TeleportZone[] StagePlaces;
+            public Transform CeremonyPose;
             public int EnvironmentLayer;
         }
 
@@ -69,6 +71,27 @@ namespace Scrubble.EditorTools
             screenRenderer.shadowCastingMode = ShadowCastingMode.Off;
             var display = screen.AddComponent<CanvasScreenDisplay>();
             Wire(display, ("surface", surface));
+
+            // Winners' podium on the stage: 1st in the middle (tallest), 2nd left, 3rd right, facing the audience.
+            Material gold = ToonMaterial("Toon_PodiumGold", new Color(0.92f, 0.75f, 0.25f));
+            Material silver = ToonMaterial("Toon_PodiumSilver", new Color(0.75f, 0.78f, 0.82f));
+            Material bronze = ToonMaterial("Toon_PodiumBronze", new Color(0.72f, 0.45f, 0.25f));
+            var places = new TeleportZone[3];
+            (float x, float height, Material material)[] blocks = { (0f, 0.6f, gold), (-2.2f, 0.4f, silver), (2.2f, 0.2f, bronze) };
+            for (int i = 0; i < blocks.Length; i++)
+            {
+                (float x, float height, Material material) = blocks[i];
+                const float placeZ = 11.5f;
+                Box($"Place {i + 1} Block", root, new Vector3(x, StageHeight + height * 0.5f, placeZ), new Vector3(1.6f, height, 1.6f), material);
+                var place = new GameObject($"Place {i + 1}").AddComponent<TeleportZone>();
+                place.transform.SetParent(root, false);
+                place.transform.localPosition = new Vector3(x, StageHeight + height + 0.05f, placeZ);
+                place.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                places[i] = place;
+            }
+            // Aimed below the podium so the winners sit in the upper half, above the standings banner.
+            Transform ceremonyPose = Pivot("Ceremony Pose", root, new Vector3(0f, 2.6f, 5f));
+            ceremonyPose.LookAt(new Vector3(0f, -0.4f, 11.5f));
 
             // Podium: the drawer stands here; the camera frames the screen from just above.
             var podium = new GameObject("Drawing Podium").AddComponent<DrawingPodium>();
@@ -133,6 +156,8 @@ namespace Scrubble.EditorTools
                 SpawnArea = spawn,
                 Bounds = bounds,
                 OverviewPose = overview,
+                StagePlaces = places,
+                CeremonyPose = ceremonyPose,
                 EnvironmentLayer = environmentLayer
             };
         }

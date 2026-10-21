@@ -225,7 +225,7 @@ namespace Scrubble.Gameplay
             picker = new WordPicker(pack != null ? pack.Words : null, new System.Random(seed ^ 0x5EED));
             picker.SetCustomWords(WordRules.ParseCustomWords(customWordsRaw, rules.MaxCustomWords));
 
-            machine = new MatchStateMachine(session.LocalPlayerId, settings, picker, () => NetworkManager.ServerTime.Time, seed);
+            machine = new MatchStateMachine(session.LocalPlayerId, settings, picker, () => NetworkManager.ServerTime.Time, seed, rules.Scoring);
             var limiter = new ChatRateLimiter(rules.RateLimitMessages, rules.RateLimitWindowSeconds);
             chatProcessor = new ChatProcessor(machine, ChatFilter.FromListText(library.GetAllFilterText()), limiter, rules.MaxChatLength);
 
@@ -322,6 +322,7 @@ namespace Scrubble.Gameplay
             drawerRole.AssignDrawer(drawerClient);
 
             PublishState();
+            PublishRoster(); // Saboteur flags end with the turn; turn points reset with the next one.
             UpdateAdvertisement();
         }
 
@@ -346,9 +347,9 @@ namespace Scrubble.Gameplay
                 words.ServerSendSecret(clientId, word, turnSerial);
         }
 
-        private void HandlePlayerGuessed(PlayerId player)
+        private void HandlePlayerGuessed(PlayerId player, int points)
         {
-            Deliver(new ChatLine(ChatLineKind.Guessed, player, string.Empty), ChatAudience.Everyone, player);
+            Deliver(new ChatLine(ChatLineKind.Guessed, player, points.ToString()), ChatAudience.Everyone, player);
         }
 
         private void HandleTurnEnded(string word, TurnEndReason reason)
@@ -380,6 +381,9 @@ namespace Scrubble.Gameplay
                     IsHost = player == machine.HostId,
                     Ready = machine.IsReady(player),
                     Guessed = machine.HasGuessed(player),
+                    Saboteur = machine.IsSaboteur(player),
+                    Score = machine.ScoreOf(player),
+                    TurnPoints = machine.TurnPointsOf(player),
                     PingMs = ping
                 });
             }

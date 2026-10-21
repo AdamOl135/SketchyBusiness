@@ -7,9 +7,9 @@ namespace Scrubble.World
 {
     /// <summary>
     /// The local player's camera. Overview (no avatar yet) → third-person Follow (hold right mouse or use the
-    /// right stick to look, scroll to zoom, hold F to turn towards the screen) → Drawing (framed on the screen
-    /// from the podium, cursor free for painting). The cursor stays visible except while mouse-looking, so the
-    /// HUD (chat, lobby) is always clickable.
+    /// right stick to look, scroll to zoom, hold F to turn towards the screen) → Held (a fixed pose: the
+    /// screen from the podium while drawing, or the stage during the game-over ceremony; cursor free).
+    /// The cursor stays visible except while mouse-looking, so the HUD (chat, lobby) is always clickable.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraModeController : MonoBehaviour
@@ -18,7 +18,7 @@ namespace Scrubble.World
         {
             Overview,
             Follow,
-            Drawing
+            Held
         }
 
         [SerializeField] private CameraRigConfig config;
@@ -37,7 +37,8 @@ namespace Scrubble.World
         private Camera viewCamera;
         private Mode mode = Mode.Overview;
         private PlayerAvatar target;
-        private Transform drawingPose;
+        private Transform heldPose;
+        private float heldFieldOfView;
         private float yaw;
         private float pitch;
         private float distance;
@@ -66,14 +67,20 @@ namespace Scrubble.World
             SetMouseLook(false);
         }
 
-        public void EnterDrawing(Transform pose)
+        public void EnterDrawing(Transform pose) => HoldPose(pose, config.DrawingFieldOfView);
+
+        public void ExitDrawing() => ReleasePose();
+
+        /// <summary>Blend to a fixed camera pose and stay there until <see cref="ReleasePose"/>.</summary>
+        public void HoldPose(Transform pose, float fieldOfView)
         {
-            drawingPose = pose;
-            mode = Mode.Drawing;
+            heldPose = pose;
+            heldFieldOfView = fieldOfView;
+            mode = Mode.Held;
             SetMouseLook(false);
         }
 
-        public void ExitDrawing()
+        public void ReleasePose()
         {
             mode = target != null ? Mode.Follow : Mode.Overview;
         }
@@ -99,8 +106,8 @@ namespace Scrubble.World
                 case Mode.Follow:
                     UpdateFollow(deltaTime);
                     break;
-                case Mode.Drawing:
-                    BlendTo(drawingPose.position, drawingPose.rotation, config.DrawingFieldOfView, deltaTime);
+                case Mode.Held:
+                    BlendTo(heldPose.position, heldPose.rotation, heldFieldOfView, deltaTime);
                     break;
                 default:
                     BlendTo(overviewPose.position, overviewPose.rotation, config.FollowFieldOfView, deltaTime);

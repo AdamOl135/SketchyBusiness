@@ -17,14 +17,22 @@ namespace Scrubble.Game
         private readonly List<PlayerId> players = new();
         private readonly HashSet<PlayerId> ready = new();
         private readonly HashSet<PlayerId> guessed = new();
+        private readonly ScoreBoard scores = new();
+        private readonly ScoreRules scoring;
         private MatchState current;
         private IReadOnlyList<string> wordChoices = Array.Empty<string>();
 
         public MatchStateMachine(PlayerId hostId, MatchSettings settings, IWordSource words, Func<double> clock, int seed)
+            : this(hostId, settings, words, clock, seed, ScoreRules.Default)
+        {
+        }
+
+        public MatchStateMachine(PlayerId hostId, MatchSettings settings, IWordSource words, Func<double> clock, int seed, ScoreRules scoring)
         {
             HostId = hostId;
             Settings = settings;
             Words = words;
+            this.scoring = scoring;
             this.clock = clock;
             Random = new Random(seed);
             TurnOrder = new TurnOrder();
@@ -52,7 +60,10 @@ namespace Scrubble.Game
         public event Action<PlayerId, IReadOnlyList<string>> WordChoicesOffered;
         /// <summary>A player is allowed to know the word: the drawer, or a guesser who just got it.</summary>
         public event Action<PlayerId, string> WordRevealed;
-        public event Action<PlayerId> PlayerGuessed;
+        /// <summary>A guesser got the word (and how many points it earned them).</summary>
+        public event Action<PlayerId, int> PlayerGuessed;
+        /// <summary>Any points awarded (guessers and the drawer's end-of-turn share).</summary>
+        public event Action<PlayerId, int> PointsAwarded;
         public event Action<string, TurnEndReason> TurnEnded;
         public event Action<LobbyReturnReason> ReturnedToLobby;
         public event Action CanvasClearRequested;
@@ -84,6 +95,29 @@ namespace Scrubble.Game
         public bool HasGuessed(PlayerId player) => guessed.Contains(player);
         public bool IsPlayer(PlayerId player) => players.Contains(player);
 
+        public int ScoreOf(PlayerId player) => scores.TotalOf(player);
+        public int TurnPointsOf(PlayerId player) => scores.TurnPointsOf(player);
+
+        /// <summary>Still guessing this turn: a player who is not the drawer and has not guessed yet.</summary>
+        public bool IsGuesser(PlayerId player) =>
+            Phase == MatchPhase.Drawing && players.Contains(player) && player != Drawer && !guessed.Contains(player);
+
+        /// <summary>Guessed the word this turn; stays a saboteur until the turn ends. Never the drawer.</summary>
+        public bool IsSaboteur(PlayerId player) =>
+            Phase == MatchPhase.Drawing && player != Drawer && guessed.Contains(player);
+
+        /// <summary>The one permission check for sabotage effects (Phase 5): saboteurs may only hit players still guessing.</summary>
+        public bool CanSabotage(PlayerId saboteur, PlayerId target) => IsSaboteur(saboteur) && IsGuesser(target);
+
+        /// <summary>Current standings of everyone in the match (ties share a rank).</summary>
+        public List<Standing> GetStandings()
+        {
+            var entries = new List<(PlayerId, int)>(players.Count);
+            foreach (PlayerId player in players)
+                entries.Add((player, scores.TotalOf(player)));
+            return ScoreBoard.Rank(entries);
+        }
+
         // ---------- Commands ----------
 
         /// <summary>Lobby only. Settings must already be clamped by <see cref="MatchRulesConfig"/>.</summary>
@@ -103,6 +137,7 @@ namespace Scrubble.Game
                 return;
 
             players.Add(player);
+            scores.Add(player);
             if (Phase != MatchPhase.Lobby && Phase != MatchPhase.GameOver)
                 TurnOrder.AddLate(player);
             RosterChanged?.Invoke();
@@ -115,6 +150,7 @@ namespace Scrubble.Game
 
             ready.Remove(player);
             guessed.Remove(player);
+            scores.Remove(player);
             TurnOrder.Remove(player);
             RosterChanged?.Invoke();
 
@@ -166,6 +202,7 @@ namespace Scrubble.Game
                 return error;
 
             Words.ResetMatch();
+            scores.ResetMatch();
             RoundIndex = 0;
             Transition(MatchPhase.RoundIntro);
             return StartError.None;
@@ -191,8 +228,14 @@ namespace Scrubble.Game
             if (result != GuessResult.Correct)
                 return result;
 
+            bool isFirst = guessed.Count == 0;
             guessed.Add(player);
-            PlayerGuessed?.Invoke(player);
+
+            double timeLeft = Settings.DrawSeconds > 0 ? (PhaseEndsAt - Now) / Settings.DrawSeconds : 0d;
+            int points = scoring.GuesserPoints(timeLeft, isFirst);
+            scores.Award(player, points);
+            PointsAwarded?.Invoke(player, points);
+            PlayerGuessed?.Invoke(player, points);
             WordRevealed?.Invoke(player, CurrentWord);
             RosterChanged?.Invoke();
 
@@ -275,14 +318,28 @@ namespace Scrubble.Game
 
         internal void EndTurn(TurnEndReason reason)
         {
+            // The drawer earns a share of what the guessers earned (not if they left).
+            if (reason != TurnEndReason.DrawerLeft && players.Contains(Drawer))
+            {
+                int drawerPoints = scoring.DrawerPoints(scores.TurnTotalExcluding(Drawer));
+                if (drawerPoints > 0)
+                {
+                    scores.Award(Drawer, drawerPoints);
+                    PointsAwarded?.Invoke(Drawer, drawerPoints);
+                }
+            }
+
             LastWord = CurrentWord;
             LastTurnEndReason = reason;
             Transition(MatchPhase.TurnResults);
             TurnEnded?.Invoke(LastWord, reason);
+            RosterChanged?.Invoke();
         }
 
         internal void ClearTurnState()
         {
+            scores.BeginTurn();
+            guessed.Clear();
             CurrentWord = string.Empty;
             HintMask = string.Empty;
             wordChoices = Array.Empty<string>();

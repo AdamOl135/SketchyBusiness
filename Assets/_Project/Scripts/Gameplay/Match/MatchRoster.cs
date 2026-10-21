@@ -5,13 +5,18 @@ using Unity.Netcode;
 
 namespace Scrubble.Gameplay
 {
-    /// <summary>Per-player match status. Phase 3 adds score and saboteur state here.</summary>
+    /// <summary>Per-player match status: ready, guessed, saboteur, score, ping.</summary>
     public struct RosterEntry : INetworkSerializable, IEquatable<RosterEntry>
     {
         public ulong PlayerIdValue;
         public bool IsHost;
         public bool Ready;
         public bool Guessed;
+        /// <summary>Guessed this turn and may sabotage the remaining guessers (cleared when the turn ends).</summary>
+        public bool Saboteur;
+        public int Score;
+        /// <summary>Points earned in the current or just-finished turn.</summary>
+        public int TurnPoints;
         public ushort PingMs;
 
         public PlayerId PlayerId => new(PlayerIdValue);
@@ -22,12 +27,16 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref IsHost);
             serializer.SerializeValue(ref Ready);
             serializer.SerializeValue(ref Guessed);
+            serializer.SerializeValue(ref Saboteur);
+            serializer.SerializeValue(ref Score);
+            serializer.SerializeValue(ref TurnPoints);
             serializer.SerializeValue(ref PingMs);
         }
 
         public bool Equals(RosterEntry other) =>
             PlayerIdValue == other.PlayerIdValue && IsHost == other.IsHost && Ready == other.Ready &&
-            Guessed == other.Guessed && PingMs == other.PingMs;
+            Guessed == other.Guessed && Saboteur == other.Saboteur && Score == other.Score &&
+            TurnPoints == other.TurnPoints && PingMs == other.PingMs;
 
         public override bool Equals(object obj) => obj is RosterEntry other && Equals(other);
         public override int GetHashCode() => PlayerIdValue.GetHashCode();

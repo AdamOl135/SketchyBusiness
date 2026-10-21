@@ -22,7 +22,9 @@ namespace Scrubble.UI
         public const string ChooseAWord = "Choose a word to draw";
         public const string BackToLobby = "Back to lobby";
         public const string GameOverTitle = "Game over";
-        public const string GameOverBody = "Thanks for playing! (Scores arrive in a later update.)";
+        public const string SaboteurLabel = "Saboteur";
+        public const string NoPointsThisTurn = "Nobody scored this turn.";
+        public const string DrawerSuffix = " (drawer)";
         public const string Leave = "Leave";
         public const string CloseLobby = "Close lobby";
         public const string ConfirmCloseLobby = "Close the lobby for everyone?";
@@ -105,7 +107,9 @@ namespace Scrubble.UI
                 ChatLineKind.SolvedMessage => $"<color=#3FAE5A>[solved]</color> {name}: <color=#3FAE5A>{text}</color>",
                 ChatLineKind.PlayerJoined => $"<color=#8AA0C8>{Clean(text)} joined.</color>",
                 ChatLineKind.PlayerLeft => $"<color=#8AA0C8>{Clean(text)} left.</color>",
-                ChatLineKind.Guessed => $"<color=#3FAE5A><b>{senderName} guessed the word!</b></color>",
+                ChatLineKind.Guessed => string.IsNullOrEmpty(text)
+                    ? $"<color=#3FAE5A><b>{senderName} guessed the word!</b></color>"
+                    : $"<color=#3FAE5A><b>{senderName} guessed the word! (+{text})</b></color>",
                 ChatLineKind.CloseGuess => "<color=#E0A030>You're close!</color>",
                 ChatLineKind.RateLimited => "<color=#E06060>Slow down! You're sending messages too fast.</color>",
                 ChatLineKind.LeakBlocked => "<color=#E06060>You can't give away the word!</color>",
@@ -113,6 +117,15 @@ namespace Scrubble.UI
                 _ => text
             };
         }
+
+        public static string Points(int points) => $"+{points}";
+
+        public static string Score(int score) => $"{score} pts";
+
+        public static string StandingLine(int rank, string name, int score) => $"{rank}. {name}  —  {score}";
+
+        public static string TurnScoreLine(string name, int points, bool isDrawer) =>
+            $"{name}{(isDrawer ? DrawerSuffix : string.Empty)}  +{points}";
 
         private static string Clean(string text) => string.IsNullOrEmpty(text) ? "Someone" : text;
     }

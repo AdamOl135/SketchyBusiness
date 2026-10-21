@@ -44,6 +44,16 @@ namespace Scrubble.Game
         [SerializeField] private bool defaultChatFilterEnabled = true;
         [SerializeField] private string defaultLanguageCode = "en";
 
+        [Header("Scoring")]
+        [Tooltip("Points for a correct guess when time is nearly up.")]
+        [SerializeField] private int minGuesserPoints = 100;
+        [Tooltip("Points for a correct guess right at the start of drawing.")]
+        [SerializeField] private int maxGuesserPoints = 300;
+        [SerializeField] private int firstGuessBonus = 50;
+        [Tooltip("Drawer earns this fraction of everything the guessers earned that turn.")]
+        [Range(0f, 2f)]
+        [SerializeField] private float drawerShare = 0.5f;
+
         [Header("Chat")]
         [SerializeField] private int maxChatLength = 100;
         [SerializeField] private int rateLimitMessages = 5;
@@ -58,6 +68,7 @@ namespace Scrubble.Game
         [Tooltip("Ping above this is flagged in the player list.")]
         [SerializeField] private int highPingWarningMs = 250;
 
+        public ScoreRules Scoring => new(minGuesserPoints, maxGuesserPoints, firstGuessBonus, drawerShare);
         public int MaxChatLength => maxChatLength;
         public int RateLimitMessages => rateLimitMessages;
         public float RateLimitWindowSeconds => rateLimitWindowSeconds;

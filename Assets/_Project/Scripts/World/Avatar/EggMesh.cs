@@ -84,7 +84,7 @@ namespace Scrubble.World
                 }
             }
 
-            var mesh = new Mesh { name = "Egg Body" };
+            var mesh = new Mesh { name = "EggBody" };
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0, uvs);

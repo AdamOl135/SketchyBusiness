@@ -31,6 +31,8 @@ namespace Scrubble.World
         [SerializeField] private TheaterBounds bounds;
         [SerializeField] private SpawnArea spawnArea;
         [SerializeField] private DrawingPodium podium;
+        [Tooltip("Other legitimate teleport targets (stage places at game over).")]
+        [SerializeField] private TeleportZone[] extraZones;
 
         private readonly Dictionary<PlayerAvatar, Vector3> lastPositions = new();
         private readonly List<PlayerAvatar> stale = new();
@@ -57,7 +59,7 @@ namespace Scrubble.World
             lastPositions[avatar] = position;
 
             bool outside = !bounds.Contains(position);
-            bool legitTeleport = spawnArea.Contains(position) || podium.Contains(position);
+            bool legitTeleport = spawnArea.Contains(position) || podium.Contains(position) || InExtraZone(position);
             bool tooFast = hadPrevious && !legitTeleport &&
                            MovementCheck.IsTooFast(previous, position, config.CheckIntervalSeconds, maxSpeed);
             if (!outside && !tooFast)
@@ -67,6 +69,18 @@ namespace Scrubble.World
             Vector3 target = spawnArea.RandomPoint();
             avatar.ServerTeleport(target, spawnArea.FacingYaw);
             lastPositions[avatar] = target;
+        }
+
+        private bool InExtraZone(Vector3 position)
+        {
+            if (extraZones == null)
+                return false;
+            foreach (TeleportZone zone in extraZones)
+            {
+                if (zone != null && zone.Contains(position))
+                    return true;
+            }
+            return false;
         }
 
         private void ForgetDespawned()

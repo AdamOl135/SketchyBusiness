@@ -22,6 +22,7 @@ namespace Scrubble.UI
         [SerializeField] private PlayerEntryView entryTemplate;
 
         private readonly List<PlayerEntryView> views = new();
+        private readonly List<RosterEntry> sorted = new();
         private NetworkSessionBehaviour session;
 
         private void Start()
@@ -69,8 +70,23 @@ namespace Scrubble.UI
                 views.RemoveAt(views.Count - 1);
             }
 
-            for (int i = 0; i < entries.Count; i++)
-                Bind(views[i], entries[i]);
+            // Highest score first; equal scores keep join order (all zero in the lobby).
+            sorted.Clear();
+            sorted.AddRange(entries);
+            for (int i = 1; i < sorted.Count; i++)
+            {
+                RosterEntry current = sorted[i];
+                int j = i - 1;
+                while (j >= 0 && sorted[j].Score < current.Score)
+                {
+                    sorted[j + 1] = sorted[j];
+                    j--;
+                }
+                sorted[j + 1] = current;
+            }
+
+            for (int i = 0; i < sorted.Count; i++)
+                Bind(views[i], sorted[i]);
         }
 
         private void Bind(PlayerEntryView view, RosterEntry entry)
@@ -84,8 +100,11 @@ namespace Scrubble.UI
             if (!entry.IsHost && entry.PingMs > rules.HighPingWarningMs)
                 ping = $"<color=#E0A030>{ping} {MatchText.HighPing}</color>";
 
+            bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby;
+            string score = inMatch ? MatchText.Score(entry.Score) : string.Empty;
+
             Action kick = session.IsHost && !isLocal ? () => controller.Kick(player) : null;
-            view.Bind(player, PlayerVisuals.NameOf(player), StatusOf(entry, isDrawer), ping, isLocal, isDrawer || entry.Guessed, kick);
+            view.Bind(player, PlayerVisuals.NameOf(player), StatusOf(entry, isDrawer), score, ping, isLocal, isDrawer || entry.Guessed, kick);
         }
 
         private string StatusOf(RosterEntry entry, bool isDrawer)
@@ -99,6 +118,8 @@ namespace Scrubble.UI
 
             if (isDrawer)
                 return $"<color=#4FA3E0>{MatchText.Drawing}</color>";
+            if (entry.Saboteur)
+                return $"<color=#3FAE5A>{MatchText.GuessedLabel}</color>  <color=#C070E0>{MatchText.SaboteurLabel}</color>";
             return entry.Guessed ? $"<color=#3FAE5A>{MatchText.GuessedLabel}</color>" : string.Empty;
         }
     }
