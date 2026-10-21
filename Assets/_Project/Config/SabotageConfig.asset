@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f07f3aab09e124458111c98cc20c8b2, type: 3}
+  m_Name: SabotageConfig
+  m_EditorClassIdentifier: Scrubble.Game::Scrubble.Game.SabotageConfig
+  tomatoesPerTurn: 3
+  shakeBombsPerTurn: 1
+  throwCooldownSeconds: 3
+  shakeImmunitySeconds: 4
+  maxCarried: 3
+  minShakeSeconds: 1
+  maxShakeSeconds: 2
+  throwSpeed: 12
+  minFlightSeconds: 0.3
+  maxFlightSeconds: 1.4
+  gravity: 12
+  maxRange: 30
+  hitRadius: 0.3
+  maxFlightLifetime: 4
+  originTolerance: 2.5
+  activePickups: 4
+  pickupRespawnSeconds: 20
+  pickupRadius: 1.6
+  pickupSpacing: 2.5
+  splatsPerHit: 3
+  splatSize: {x: 0.2, y: 0.34}
+  splatOpacity: 0.85
+  splatDripSeconds: 10
+  wipePerPress: 0.2
+  maxSplats: 15
+  shakePositionAmplitude: 0.12
+  shakeRotationAmplitude: 3
+  shakeFrequency: 18
+  joltSeconds: 0.3
+  joltStrength: 0.6
+  lowIntensityScale: 0.55

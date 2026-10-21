@@ -101,6 +101,8 @@ namespace Scrubble.Game
 
             if (string.IsNullOrWhiteSpace(settings.LanguageCode))
                 settings.LanguageCode = defaultLanguageCode;
+            if (settings.Sabotage > SabotageMode.Off)
+                settings.Sabotage = SabotageMode.Normal;
             return settings;
         }
 

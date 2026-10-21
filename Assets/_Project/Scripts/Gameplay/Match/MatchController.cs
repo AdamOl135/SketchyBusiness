@@ -46,6 +46,9 @@ namespace Scrubble.Gameplay
 
         public string CustomWordsRaw => customWordsRaw;
 
+        /// <summary>Host only: the authoritative match (null on clients and before spawning).</summary>
+        internal MatchStateMachine Machine => machine;
+
         public override void OnNetworkSpawn()
         {
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
@@ -146,6 +149,15 @@ namespace Scrubble.Gameplay
                 return;
             MatchSettings settings = machine.Settings;
             settings.ChatFilterEnabled = enabled;
+            ApplySettings(settings);
+        }
+
+        public void CycleSabotageMode()
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.Sabotage = SabotageModes.Next(settings.Sabotage);
             ApplySettings(settings);
         }
 

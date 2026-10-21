@@ -64,11 +64,17 @@ namespace Scrubble.EditorTools
             TMP_Text empty = CreateText("No Games", right.transform, SessionMessages.NoLanGames, 20f, FontStyles.Italic);
             Size(empty, height: 30f);
 
+            Button settings = CreateTextButton("Settings Button", canvas.transform, MatchText.Settings, Vector2.zero, 22f);
+            Place((RectTransform)settings.transform, Vector2.one, Vector2.one, 0f, 0f, 0f, 0f);
+            ((RectTransform)settings.transform).sizeDelta = new Vector2(180f, 56f);
+            ((RectTransform)settings.transform).anchoredPosition = new Vector2(-(Margin + 90f), -(Margin + 28f));
+
             var menu = canvas.gameObject.AddComponent<MenuScreen>();
             Wire(menu,
                 ("nameField", nameField), ("joinField", joinField), ("hostButton", hostButton), ("joinButton", joinButton),
                 ("statusText", status), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty));
 
+            CreateSettingsPanel(canvas.transform, settings);
             EditorSceneManager.SaveScene(scene, MenuScenePath);
         }
     }

@@ -33,6 +33,7 @@ namespace Scrubble.EditorTools
             public Transform OverviewPose;
             public TeleportZone[] StagePlaces;
             public Transform CeremonyPose;
+            public PickupSpawnSurface[] PickupSurfaces;
             public int EnvironmentLayer;
         }
 
@@ -118,6 +119,12 @@ namespace Scrubble.EditorTools
             spawn.transform.localPosition = new Vector3(0f, 0f, -5.5f);
             SetVector2(spawn, "size", new Vector2(5f, 9f));
 
+            // Pickups may appear anywhere on the audience floor (the spawner keeps them off benches and walls).
+            var floorSurface = new GameObject("Pickup Surface (Floor)").AddComponent<PickupSpawnSurface>();
+            floorSurface.transform.SetParent(root, false);
+            floorSurface.transform.localPosition = new Vector3(0f, 0f, -2.5f);
+            SetVector2(floorSurface, "size", new Vector2(RoomWidth - 3f, 23f));
+
             var bounds = new GameObject("Theater Bounds").AddComponent<TheaterBounds>();
             bounds.transform.SetParent(root, false);
 
@@ -158,6 +165,7 @@ namespace Scrubble.EditorTools
                 OverviewPose = overview,
                 StagePlaces = places,
                 CeremonyPose = ceremonyPose,
+                PickupSurfaces = new[] { floorSurface },
                 EnvironmentLayer = environmentLayer
             };
         }

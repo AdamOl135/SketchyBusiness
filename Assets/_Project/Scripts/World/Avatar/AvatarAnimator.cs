@@ -5,7 +5,7 @@ namespace Scrubble.World
     /// <summary>
     /// Procedural animation from the avatar's own motion, so it looks the same on every machine without
     /// sending anything extra: arms swing and feet step with walking speed, the egg body wobbles and bobs,
-    /// sways when idle, and squashes on landing.
+    /// sways when idle, and squashes on landing. <see cref="PlayThrow"/> adds an overhand swing of the right arm.
     /// </summary>
     public sealed class AvatarAnimator : MonoBehaviour
     {
@@ -16,6 +16,7 @@ namespace Scrubble.World
         private float phase;
         private float verticalSpeed;
         private float squashTimer;
+        private float throwTimer;
         private Vector3 leftFootRest;
         private Vector3 rightFootRest;
         private Vector3 bodyRest;
@@ -31,6 +32,9 @@ namespace Scrubble.World
             leftArmRest = rig.LeftArm.localRotation;
             rightArmRest = rig.RightArm.localRotation;
         }
+
+        /// <summary>Overhand throw with the right arm (triggered on every machine when a launch arrives).</summary>
+        public void PlayThrow() => throwTimer = config.ThrowSwingSeconds;
 
         private void LateUpdate()
         {
@@ -59,13 +63,24 @@ namespace Scrubble.World
         {
             float swing = Mathf.Sin(phase) * config.ArmSwingDegrees * walk;
             rig.LeftArm.localRotation = leftArmRest * Quaternion.Euler(swing, 0f, 0f);
-            rig.RightArm.localRotation = rightArmRest * Quaternion.Euler(-swing, 0f, 0f);
+            rig.RightArm.localRotation = rightArmRest * Quaternion.Euler(-swing - ThrowAngle(), 0f, 0f);
 
             float step = Mathf.Sin(phase) * config.FootStride * walk;
             float liftLeft = Mathf.Max(0f, Mathf.Cos(phase)) * config.FootLift * walk;
             float liftRight = Mathf.Max(0f, -Mathf.Cos(phase)) * config.FootLift * walk;
             rig.LeftFoot.localPosition = leftFootRest + new Vector3(0f, liftLeft, -step);
             rig.RightFoot.localPosition = rightFootRest + new Vector3(0f, liftRight, step);
+        }
+
+        /// <summary>Arm wind-up then swing forward: 0 → back → over the top → rest, over the throw time.</summary>
+        private float ThrowAngle()
+        {
+            if (throwTimer <= 0f)
+                return 0f;
+
+            throwTimer -= Time.deltaTime;
+            float t = 1f - Mathf.Clamp01(throwTimer / config.ThrowSwingSeconds);
+            return Mathf.Sin(t * Mathf.PI) * config.ThrowSwingDegrees;
         }
 
         private void ApplyBody(float walk, float deltaTime)

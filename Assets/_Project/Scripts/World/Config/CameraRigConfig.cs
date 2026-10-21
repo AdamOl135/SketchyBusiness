@@ -31,6 +31,13 @@ namespace Scrubble.World
         [SerializeField] private float followFieldOfView = 60f;
         [SerializeField] private float modeBlendSpeed = 6f;
 
+        [Header("Aiming (saboteurs)")]
+        [Tooltip("Camera distance while aiming a throw.")]
+        [SerializeField] private float aimDistance = 2.6f;
+        [Tooltip("Sideways pivot offset while aiming, so the avatar doesn't block the crosshair.")]
+        [SerializeField] private float aimShoulderOffset = 0.6f;
+        [SerializeField] private float aimFieldOfView = 52f;
+
         public float DefaultDistance => defaultDistance;
         public float MinDistance => minDistance;
         public float MaxDistance => maxDistance;
@@ -47,5 +54,8 @@ namespace Scrubble.World
         public float DrawingFieldOfView => drawingFieldOfView;
         public float FollowFieldOfView => followFieldOfView;
         public float ModeBlendSpeed => modeBlendSpeed;
+        public float AimDistance => aimDistance;
+        public float AimShoulderOffset => aimShoulderOffset;
+        public float AimFieldOfView => aimFieldOfView;
     }
 }

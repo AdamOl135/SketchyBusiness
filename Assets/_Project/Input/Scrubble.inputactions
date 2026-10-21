@@ -232,6 +232,29 @@
                 { "name": "", "id": "3a925e6c-021c-48f9-9324-7d9e139e5bb2", "path": "<Keyboard>/enter", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "FocusChat", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "4ba36f7d-132d-490a-a435-8eaf24af6cc3", "path": "<Keyboard>/numpadEnter", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "FocusChat", "isComposite": false, "isPartOfComposite": false }
             ]
+        },
+        {
+            "name": "Sabotage",
+            "id": "a3a7b900-65b5-4ceb-ab17-d4716ddf60ac",
+            "actions": [
+                { "name": "Aim", "type": "Button", "id": "422de92f-93d6-40af-afa6-b8c00da351a6", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Throw", "type": "Button", "id": "1b5a1577-27ab-41e7-ae55-f11df2e95ab0", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "ThrowShake", "type": "Button", "id": "08addb32-63e6-4a8e-99f1-5374fd1977da", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "PickUp", "type": "Button", "id": "0f2dd45e-af47-47b7-8d2d-790d6baf216e", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Wipe", "type": "Button", "id": "44761954-0703-42a7-9c41-5474cc74573f", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "d308d333-9e5f-4e54-9d97-2953363dd6d7", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Aim", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "9b9c45c7-fbc9-45fe-a422-5d605e4ae75b", "path": "<Gamepad>/leftTrigger", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Aim", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "f5cde327-36b5-4b16-b7e7-7fc106a12793", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Throw", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "9bec4e3a-6aed-4f91-9be0-90021098b8d9", "path": "<Gamepad>/rightTrigger", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Throw", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "ddb9185b-38f3-40a3-b1f4-24d729ab5d75", "path": "<Keyboard>/q", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "ThrowShake", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "9d520869-171d-4aa9-9c85-a777010d8fc6", "path": "<Gamepad>/leftShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "ThrowShake", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "1e35290b-d333-4ed6-881f-2e4a52ca4ba1", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "PickUp", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "c20676ce-66cb-452d-8c35-2860bd81bdbf", "path": "<Gamepad>/buttonWest", "interactions": "", "processors": "", "groups": "Gamepad", "action": "PickUp", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "73d4aef3-37ed-44c9-b8ad-0a45fdcba9f1", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Wipe", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "fe2bd398-bcc9-4641-b565-34e83c7d302e", "path": "<Gamepad>/buttonNorth", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Wipe", "isComposite": false, "isPartOfComposite": false }
+            ]
         }
     ],
     "controlSchemes": [

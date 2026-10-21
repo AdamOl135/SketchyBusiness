@@ -47,6 +47,43 @@ namespace Scrubble.UI
         public const string HighPing = "(!)";
         public const string PingFormat = "{0} ms";
 
+        // Sabotage.
+        public const string AimHint = "Hold right mouse to aim";
+        public const string ThrowHint = "Left click: tomato  ·  Q: shake bomb";
+        public const string ThrowReady = "Ready to throw";
+        public const string WipeHint = "Press R to wipe!";
+        public const string PickUpPrompt = "[E] Pick up";
+        public const string HandsFull = "Hands full";
+        public const string CarryHint = "Throw them once you've guessed the word";
+        public const string Settings = "Settings";
+        public const string Close = "Close";
+        public const string Accessibility = "Accessibility";
+        public const string ScreenShakeOption = "Screen shake";
+
+        public static string SabotageButton(SabotageMode mode) => mode switch
+        {
+            SabotageMode.Low => "Sabotage: Low",
+            SabotageMode.Off => "Sabotage: Off",
+            _ => "Sabotage: Normal"
+        };
+
+        public static string SaboteurAmmo(int tomatoes, int carried, int shakeBombs) =>
+            carried > 0
+                ? $"Tomatoes {tomatoes} (+{carried})  ·  Shake bombs {shakeBombs}"
+                : $"Tomatoes {tomatoes}  ·  Shake bombs {shakeBombs}";
+
+        public static string Carrying(int carried) => carried == 1 ? "Carrying 1 tomato" : $"Carrying {carried} tomatoes";
+
+        public static string NextThrowIn(float seconds) => $"Next throw in {seconds:0.0} s";
+
+        public static string ThrowBlocked(SabotageDenial denial, SabotageKind kind) => denial switch
+        {
+            SabotageDenial.Cooldown => "Not yet!",
+            SabotageDenial.NoAmmo => kind == SabotageKind.ShakeBomb ? "No shake bombs left" : "Out of tomatoes",
+            SabotageDenial.Disabled => "Sabotage is off",
+            _ => string.Empty
+        };
+
         public static string RoundLabel(int roundIndex, int roundCount) => $"Round {roundIndex + 1} of {roundCount}";
 
         public static string RoundIntro(int roundIndex, int roundCount) => RoundLabel(roundIndex, roundCount);

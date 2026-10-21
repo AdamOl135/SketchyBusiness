@@ -16,6 +16,7 @@ namespace Scrubble.World
         private static readonly List<PlayerAvatar> active = new();
 
         [SerializeField] private AvatarMotor motor;
+        [SerializeField] private AvatarAnimator animator;
 
         private readonly NetworkVariable<ulong> playerIdValue = new();
 
@@ -29,6 +30,10 @@ namespace Scrubble.World
 
         public PlayerId PlayerId => new(playerIdValue.Value);
         public AvatarMotor Motor => motor;
+        public AvatarAnimator Animator => animator;
+
+        /// <summary>Where a throw leaves the right hand (world space).</summary>
+        public Vector3 HandPosition => transform.TransformPoint(new Vector3(0.45f, 0.9f, 0.25f));
 
         /// <summary>Raised when the player id arrives or changes.</summary>
         public event Action IdentityChanged;
@@ -71,6 +76,17 @@ namespace Scrubble.World
         private void TeleportRpc(Vector3 position, float yaw)
         {
             motor.Teleport(position, yaw);
+        }
+
+        /// <summary>The spawned avatar of a player on this machine, or null.</summary>
+        public static PlayerAvatar Find(PlayerId player)
+        {
+            foreach (PlayerAvatar avatar in active)
+            {
+                if (avatar.PlayerId == player)
+                    return avatar;
+            }
+            return null;
         }
 
         private void HandleIdChanged(ulong previous, ulong current) => IdentityChanged?.Invoke();

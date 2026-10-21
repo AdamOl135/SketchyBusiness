@@ -31,6 +31,9 @@ namespace Scrubble.World
         /// <summary>When locked (e.g. drawing at the podium) input is ignored and the avatar stays put.</summary>
         public bool Locked { get; set; }
 
+        /// <summary>When set (aiming a throw), the avatar turns to this yaw instead of its walking direction.</summary>
+        public float? FacingYawOverride { get; set; }
+
         public bool IsGrounded => controller.enabled && controller.isGrounded;
 
         public override void OnNetworkSpawn()
@@ -77,7 +80,12 @@ namespace Scrubble.World
                 velocity.y = Mathf.Max(velocity.y - config.Gravity * deltaTime, -config.MaxFallSpeed);
             }
 
-            if (horizontal.sqrMagnitude > 0.01f)
+            if (FacingYawOverride.HasValue)
+            {
+                Quaternion facing = Quaternion.Euler(0f, FacingYawOverride.Value, 0f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, config.TurnSpeed * deltaTime);
+            }
+            else if (horizontal.sqrMagnitude > 0.01f)
             {
                 Quaternion facing = Quaternion.LookRotation(horizontal, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, config.TurnSpeed * deltaTime);

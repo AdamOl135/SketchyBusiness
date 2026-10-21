@@ -10,6 +10,7 @@ namespace Scrubble.World
     /// right stick to look, scroll to zoom, hold F to turn towards the screen) → Held (a fixed pose: the
     /// screen from the podium while drawing, or the stage during the game-over ceremony; cursor free).
     /// The cursor stays visible except while mouse-looking, so the HUD (chat, lobby) is always clickable.
+    /// Saboteurs aiming a throw get an over-the-shoulder view; sabotage shakes are layered on top of every mode.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraModeController : MonoBehaviour
@@ -43,6 +44,16 @@ namespace Scrubble.World
         private float pitch;
         private float distance;
         private bool mouseLooking;
+        private Vector3 shakePosition;
+        private Vector3 shakeEuler;
+        private Vector3 basePosition;
+        private Quaternion baseRotation;
+        private bool hasBasePose;
+
+        /// <summary>Over-the-shoulder aiming (saboteurs): closer, offset to the side, narrower view. Follow mode only.</summary>
+        public bool Aiming { get; set; }
+
+        public bool IsFollowing => mode == Mode.Follow;
 
         private void Awake()
         {
@@ -85,6 +96,13 @@ namespace Scrubble.World
             mode = target != null ? Mode.Follow : Mode.Overview;
         }
 
+        /// <summary>Camera-local shake offset applied on top of the current pose (set every frame by <see cref="ScreenShake"/>).</summary>
+        public void SetShake(Vector3 localPosition, Vector3 localEuler)
+        {
+            shakePosition = localPosition;
+            shakeEuler = localEuler;
+        }
+
         private void Attach(PlayerAvatar avatar)
         {
             target = avatar;
@@ -97,6 +115,10 @@ namespace Scrubble.World
 
         private void LateUpdate()
         {
+            // Work from the unshaken pose, so the shake never feeds into the smoothing.
+            if (hasBasePose)
+                transform.SetPositionAndRotation(basePosition, baseRotation);
+
             if (mode == Mode.Follow && (target == null || !target.IsSpawned))
                 mode = Mode.Overview;
 
@@ -113,6 +135,12 @@ namespace Scrubble.World
                     BlendTo(overviewPose.position, overviewPose.rotation, config.FollowFieldOfView, deltaTime);
                     break;
             }
+
+            basePosition = transform.position;
+            baseRotation = transform.rotation;
+            hasBasePose = true;
+            if (shakePosition != Vector3.zero || shakeEuler != Vector3.zero)
+                transform.SetPositionAndRotation(basePosition + baseRotation * shakePosition, baseRotation * Quaternion.Euler(shakeEuler));
         }
 
         private void UpdateFollow(float deltaTime)
@@ -120,11 +148,19 @@ namespace Scrubble.World
             ReadLookInput(deltaTime);
 
             Vector3 pivot = target.transform.position + Vector3.up * config.PivotHeight;
-            if (focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
+            if (!Aiming && focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
                 TurnTowards(screenFocus.position - pivot, deltaTime);
 
             Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 desired = pivot - orbit * Vector3.forward * distance;
+            float orbitDistance = distance;
+            float fieldOfView = config.FollowFieldOfView;
+            if (Aiming)
+            {
+                pivot += orbit * Vector3.right * config.AimShoulderOffset;
+                orbitDistance = Mathf.Min(distance, config.AimDistance);
+                fieldOfView = config.AimFieldOfView;
+            }
+            Vector3 desired = pivot - orbit * Vector3.forward * orbitDistance;
 
             Vector3 toCamera = desired - pivot;
             if (Physics.SphereCast(pivot, config.CollisionRadius, toCamera.normalized, out RaycastHit hit, toCamera.magnitude, collisionMask, QueryTriggerInteraction.Ignore))
@@ -133,7 +169,7 @@ namespace Scrubble.World
             float smoothing = 1f - Mathf.Exp(-config.FollowSmoothing * deltaTime);
             transform.position = Vector3.Lerp(transform.position, desired, smoothing);
             transform.rotation = Quaternion.LookRotation(pivot - transform.position, Vector3.up);
-            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, config.FollowFieldOfView, smoothing);
+            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, fieldOfView, smoothing);
 
             target.Motor.ReferenceYaw = yaw;
         }

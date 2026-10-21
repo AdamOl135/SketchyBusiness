@@ -68,6 +68,7 @@ namespace Scrubble.EditorTools
             var controller = match.AddComponent<MatchController>();
             var spawner = match.AddComponent<AvatarSpawner>();
             var guard = match.AddComponent<AvatarBoundsGuard>();
+            SabotageRefs sabotage = BuildSabotage(match, controller, state, roster, cameraController, theater);
 
             var station = new GameObject("Drawer Station").AddComponent<DrawerStation>();
             var ceremony = new GameObject("Stage Ceremony").AddComponent<StageCeremony>();
@@ -79,6 +80,7 @@ namespace Scrubble.EditorTools
             CreatePlayerList(canvas.transform, roster, state, controller, rules);
             CreateChat(canvas.transform, chat, rules);
             CreateControlsHint(canvas.transform);
+            CreateSabotageHud(canvas.transform, sabotage, state);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
             Stretch(overlays);
             CreateLobbyOverlay(overlays, state, roster, controller);
@@ -86,7 +88,9 @@ namespace Scrubble.EditorTools
             CreateBannerOverlay(overlays, state, roster, controller);
             DebugOverlay debugOverlay = CreateDebugOverlay(canvas.transform);
             confirm = CreateConfirmDialog(canvas.transform);
-            CreateTopBar(canvas.transform, state, roster, words, confirm);
+            Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm);
+            CreateSettingsPanel(canvas.transform, settingsButton);
+            CreateSabotageOverlay(sabotage.Controller, state);
 
             // Wiring.
             Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("spawnArea", theater.SpawnArea));
@@ -122,7 +126,8 @@ namespace Scrubble.EditorTools
             EditorSceneManager.SaveScene(scene, GameScenePath);
         }
 
-        private static void CreateTopBar(Transform parent, MatchNetworkState state, MatchRoster roster, WordDelivery words, ConfirmDialog confirm)
+        /// <summary>Round, word, timer, Settings and Leave. Returns the Settings button.</summary>
+        private static Button CreateTopBar(Transform parent, MatchNetworkState state, MatchRoster roster, WordDelivery words, ConfirmDialog confirm)
         {
             Image bar = CreatePanel("Top Bar", parent, PanelColor);
             Place(bar.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), Margin, -(Margin + TopBarHeight), Margin, Margin);
@@ -135,6 +140,8 @@ namespace Scrubble.EditorTools
             Size(word, height: 56f, flexibleWidth: 1f);
             TMP_Text timer = CreateText("Timer", bar.transform, string.Empty, 38f, FontStyles.Bold, TextAlignmentOptions.Center);
             Size(timer, 120f, 56f);
+            Button settings = CreateTextButton("Settings", bar.transform, MatchText.Settings, Vector2.zero);
+            Size(settings, 160f, 52f);
             Button leave = CreateTextButton("Leave", bar.transform, MatchText.Leave, Vector2.zero);
             Size(leave, 200f, 52f);
 
@@ -142,6 +149,7 @@ namespace Scrubble.EditorTools
             Wire(hud, ("state", state), ("roster", roster), ("words", words), ("roundText", round), ("wordText", word),
                 ("timerText", timer), ("leaveButton", leave), ("leaveButtonLabel", leave.GetComponentInChildren<TMP_Text>()),
                 ("confirmDialog", confirm));
+            return settings;
         }
 
         private static CameraModeController CreateGameCamera(CameraRigConfig config, TheaterRefs theater)
@@ -371,9 +379,11 @@ namespace Scrubble.EditorTools
             AddHorizontalLayout(toggles.gameObject, 0, 24f);
             Size(toggles, height: 34f);
             Toggle customOnly = CreateToggle("Custom Only", toggles, MatchText.CustomWordsOnly);
-            Size(customOnly, 300f, 36f);
+            Size(customOnly, 250f, 36f);
             Toggle filter = CreateToggle("Chat Filter", toggles, MatchText.ChatFilter);
-            Size(filter, 300f, 36f);
+            Size(filter, 190f, 36f);
+            Button sabotageMode = CreateTextButton("Sabotage Mode", toggles, MatchText.SabotageButton(SabotageMode.Normal), Vector2.zero, 18f);
+            Size(sabotageMode, 240f, 36f);
 
             RectTransform customGroup = CreateRect("Custom Words", root.transform);
             AddHorizontalLayout(customGroup.gameObject, 0, 10f);
@@ -400,6 +410,7 @@ namespace Scrubble.EditorTools
 
             var settingsView = root.gameObject.AddComponent<LobbySettingsView>();
             Wire(settingsView, ("controller", controller), ("customWordsOnlyToggle", customOnly), ("chatFilterToggle", filter),
+                ("sabotageButton", sabotageMode), ("sabotageLabel", sabotageMode.GetComponentInChildren<TMP_Text>()),
                 ("customWordsGroup", customGroup.gameObject), ("customWordsField", customWords), ("customWordCountText", wordCount));
             WireArray(settingsView, "steppers", steppers);
 

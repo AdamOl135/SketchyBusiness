@@ -188,7 +188,7 @@ namespace Scrubble.EditorTools
 
             Wire(rig, ("body", body), ("leftArm", armLeft), ("rightArm", armRight), ("leftFoot", footLeft), ("rightFoot", footRight));
             WireArray(rig, "tintedRenderers", new Object[] { eggRenderer, earLeft, earRight, handLeft, handRight });
-            Wire(avatar, ("motor", motor));
+            Wire(avatar, ("motor", motor), ("animator", animator));
             Wire(motor,
                 ("config", avatarConfig), ("controller", controller), ("remoteCollider", remoteCollider),
                 ("networkTransform", networkTransform),

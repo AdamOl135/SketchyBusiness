@@ -20,6 +20,8 @@ namespace Scrubble.Game
         public int GameOverSeconds;
         public bool CustomWordsOnly;
         public bool ChatFilterEnabled;
+        /// <summary>Whether saboteurs can throw, and how strong the effects are.</summary>
+        public SabotageMode Sabotage;
         /// <summary>Word pack language, e.g. "en".</summary>
         public string LanguageCode;
     }

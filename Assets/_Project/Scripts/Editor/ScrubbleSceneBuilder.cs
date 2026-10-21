@@ -39,6 +39,7 @@ namespace Scrubble.EditorTools
         private const string DrawingConfigPath = ConfigFolder + "/DrawingConfig.asset";
         private const string PalettePath = ConfigFolder + "/ColorPalette.asset";
         private const string MatchRulesPath = ConfigFolder + "/MatchRulesConfig.asset";
+        private const string SabotageConfigPath = ConfigFolder + "/SabotageConfig.asset";
         private const string WordPackPath = ContentFolder + "/Words/WordPack_en.asset";
         private const string WordListPath = ContentFolder + "/Words/en/default.txt";
         private const string FilterListPath = ContentFolder + "/Filters/en.txt";
@@ -104,6 +105,7 @@ namespace Scrubble.EditorTools
             LoadOrCreate<DrawingConfig>(DrawingConfigPath);
             LoadOrCreate<ColorPalette>(PalettePath);
             LoadOrCreate<MatchRulesConfig>(MatchRulesPath);
+            LoadOrCreate<SabotageConfig>(SabotageConfigPath);
             LoadOrCreate<AvatarConfig>(AvatarConfigPath);
             LoadOrCreate<CameraRigConfig>(CameraRigConfigPath);
 

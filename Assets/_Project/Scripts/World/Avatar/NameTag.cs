@@ -24,8 +24,8 @@ namespace Scrubble.World
 
         private void Start()
         {
-            state = FindFirstObjectByType<MatchNetworkState>();
-            roster = FindFirstObjectByType<MatchRoster>();
+            state = FindAnyObjectByType<MatchNetworkState>();
+            roster = FindAnyObjectByType<MatchRoster>();
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
 
             avatar.IdentityChanged += Refresh;
