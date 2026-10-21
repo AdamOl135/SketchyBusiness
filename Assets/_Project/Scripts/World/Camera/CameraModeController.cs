@@ -43,6 +43,8 @@ namespace Scrubble.World
         private float yaw;
         private float pitch;
         private float distance;
+        /// <summary>Where scrolling wants the distance; <see cref="distance"/> moves towards it at a constant speed.</summary>
+        private float targetDistance;
         private bool mouseLooking;
         private Vector3 shakePosition;
         private Vector3 shakeEuler;
@@ -108,7 +110,7 @@ namespace Scrubble.World
             target = avatar;
             yaw = avatar.transform.eulerAngles.y;
             pitch = config.DefaultPitch;
-            distance = config.DefaultDistance;
+            distance = targetDistance = config.DefaultDistance;
             if (mode == Mode.Overview)
                 mode = Mode.Follow;
         }
@@ -197,7 +199,8 @@ namespace Scrubble.World
 
             float scroll = zoomAction.action.ReadValue<float>();
             if (!typing && Mathf.Abs(scroll) > 0.01f && !IsPointerOverUi())
-                distance = Mathf.Clamp(distance - Mathf.Sign(scroll) * config.ZoomStep, config.MinDistance, config.MaxDistance);
+                targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * config.ZoomStep, config.MinDistance, config.MaxDistance);
+            distance = Mathf.MoveTowards(distance, targetDistance, config.ZoomSpeed * deltaTime);
         }
 
         private void TurnTowards(Vector3 direction, float deltaTime)

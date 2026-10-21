@@ -8,9 +8,12 @@ namespace Scrubble.World
     {
         [Header("Follow")]
         [SerializeField] private float defaultDistance = 4.5f;
-        [SerializeField] private float minDistance = 2f;
-        [SerializeField] private float maxDistance = 8f;
-        [SerializeField] private float zoomStep = 0.6f;
+        [SerializeField] private float minDistance = 3f;
+        [SerializeField] private float maxDistance = 6f;
+        [Tooltip("Distance change per scroll notch.")]
+        [SerializeField] private float zoomStep = 0.25f;
+        [Tooltip("Metres per second the camera moves when zooming (constant speed, so the zoom is linear).")]
+        [SerializeField] private float zoomSpeed = 1.5f;
         [Tooltip("Height of the orbit pivot above the avatar's feet.")]
         [SerializeField] private float pivotHeight = 1.3f;
         [SerializeField] private float minPitch = -20f;
@@ -42,6 +45,7 @@ namespace Scrubble.World
         public float MinDistance => minDistance;
         public float MaxDistance => maxDistance;
         public float ZoomStep => zoomStep;
+        public float ZoomSpeed => zoomSpeed;
         public float PivotHeight => pivotHeight;
         public float MinPitch => minPitch;
         public float MaxPitch => maxPitch;
