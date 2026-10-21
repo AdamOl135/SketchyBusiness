@@ -1,0 +1,20 @@
+{
+    "name": "Scrubble.Gameplay",
+    "rootNamespace": "Scrubble.Gameplay",
+    "references": [
+        "Scrubble.Core",
+        "Scrubble.Networking",
+        "Scrubble.Drawing",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4908d42d55642864f8a3331b19d044f3, type: 3}
+  m_Name: ColorPalette
+  m_EditorClassIdentifier: Scrubble.Drawing::Scrubble.Drawing.ColorPalette
+  colors:
+  - serializedVersion: 2
+    rgba: 4294967295
+  - serializedVersion: 2
+    rgba: 4290888129
+  - serializedVersion: 2
+    rgba: 4278916079
+  - serializedVersion: 2
+    rgba: 4278219263
+  - serializedVersion: 2
+    rgba: 4278248703
+  - serializedVersion: 2
+    rgba: 4278242304
+  - serializedVersion: 2
+    rgba: 4287758080
+  - serializedVersion: 2
+    rgba: 4294947328
+  - serializedVersion: 2
+    rgba: 4292026147
+  - serializedVersion: 2
+    rgba: 4290379939
+  - serializedVersion: 2
+    rgba: 4289161695
+  - serializedVersion: 2
+    rgba: 4287540479
+  - serializedVersion: 2
+    rgba: 4278190080
+  - serializedVersion: 2
+    rgba: 4283453520
+  - serializedVersion: 2
+    rgba: 4278651764
+  - serializedVersion: 2
+    rgba: 4278204610
+  - serializedVersion: 2
+    rgba: 4278231784
+  - serializedVersion: 2
+    rgba: 4279846400
+  - serializedVersion: 2
+    rgba: 4284315648
+  - serializedVersion: 2
+    rgba: 4288566784
+  - serializedVersion: 2
+    rgba: 4284811278
+  - serializedVersion: 2
+    rgba: 4285071445
+  - serializedVersion: 2
+    rgba: 4283708807
+  - serializedVersion: 2
+    rgba: 4281160352

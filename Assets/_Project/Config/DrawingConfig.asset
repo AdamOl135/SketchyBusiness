@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28f0d9249401c1241970077124727fa9, type: 3}
+  m_Name: DrawingConfig
+  m_EditorClassIdentifier: Scrubble.Drawing::Scrubble.Drawing.DrawingConfig
+  canvasSize: {x: 1600, y: 1200}
+  backgroundColor: {r: 1, g: 1, b: 1, a: 1}
+  brushDiameters:
+  - 4
+  - 8
+  - 16
+  - 28
+  - 48
+  defaultSizeIndex: 1
+  defaultColorIndex: 12
+  stampSpacing: 0.2
+  edgeSoftnessPixels: 1.25
+  smoothing: 1
+  smoothingStepPixels: 3
+  minPointDistancePixels: 2
+  batchIntervalSeconds: 0.05
+  maxPointsPerBatch: 64
+  maxHistoryPoints: 250000
+  historyChunkBytes: 16384

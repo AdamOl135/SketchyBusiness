@@ -1,0 +1,19 @@
+{
+    "name": "Scrubble.Networking",
+    "rootNamespace": "Scrubble.Networking",
+    "references": [
+        "Scrubble.Core",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections",
+        "Unity.Networking.Transport"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

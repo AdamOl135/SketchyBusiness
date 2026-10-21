@@ -1,0 +1,151 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Scrubble.Drawing
+{
+    /// <summary>
+    /// Reads pointer input (Input System) while drawing is allowed, paints the local echo immediately,
+    /// and emits <see cref="StrokeBatch"/>es for the network layer. Knows nothing about networking.
+    /// Gamepad drawing later plugs in via a virtual mouse driving the same Point/Draw actions.
+    /// </summary>
+    public sealed class DrawingInputController : MonoBehaviour
+    {
+        [SerializeField] private CanvasView view;
+        [SerializeField] private CanvasPainter painter;
+        [SerializeField] private DrawingToolState tools;
+        [SerializeField] private DrawingConfig config;
+
+        [Header("Input actions")]
+        [SerializeField] private InputActionReference pointAction;
+        [SerializeField] private InputActionReference drawAction;
+        [SerializeField] private InputActionReference toggleEraserAction;
+        [SerializeField] private InputActionReference brushSizeUpAction;
+        [SerializeField] private InputActionReference brushSizeDownAction;
+
+        private StrokeRecorder recorder;
+        private bool inputEnabled;
+
+        /// <summary>A batch is ready to send to the host.</summary>
+        public event Action<StrokeBatch> BatchReady;
+
+        /// <summary>The local drawer cleared the canvas.</summary>
+        public event Action ClearRequested;
+
+        public event Action<bool> InputEnabledChanged;
+
+        /// <summary>Set by gameplay: true only while the local player is the drawer.</summary>
+        public bool InputEnabled
+        {
+            get => inputEnabled;
+            set
+            {
+                if (inputEnabled == value)
+                    return;
+
+                if (!value)
+                    EndStroke();
+                inputEnabled = value;
+                InputEnabledChanged?.Invoke(value);
+            }
+        }
+
+        private void Awake()
+        {
+            recorder = new StrokeRecorder(config.CanvasSize, config.BatchIntervalSeconds, config.MinPointDistancePixels, config.MaxPointsPerBatch);
+            recorder.BatchReady += batch => BatchReady?.Invoke(batch);
+        }
+
+        private void OnEnable()
+        {
+            pointAction.action.Enable();
+            drawAction.action.Enable();
+            toggleEraserAction.action.Enable();
+            brushSizeUpAction.action.Enable();
+            brushSizeDownAction.action.Enable();
+
+            toggleEraserAction.action.performed += HandleToggleEraser;
+            brushSizeUpAction.action.performed += HandleSizeUp;
+            brushSizeDownAction.action.performed += HandleSizeDown;
+        }
+
+        private void OnDisable()
+        {
+            EndStroke();
+            toggleEraserAction.action.performed -= HandleToggleEraser;
+            brushSizeUpAction.action.performed -= HandleSizeUp;
+            brushSizeDownAction.action.performed -= HandleSizeDown;
+        }
+
+        private void Update()
+        {
+            if (!inputEnabled)
+                return;
+
+            float now = Time.unscaledTime;
+            Vector2 screenPosition = pointAction.action.ReadValue<Vector2>();
+
+            if (!recorder.IsRecording)
+            {
+                if (drawAction.action.WasPressedThisFrame() && view.TryGetNormalizedPoint(screenPosition, false, out Vector2 start))
+                    BeginStroke(start, now);
+            }
+            else if (drawAction.action.IsPressed())
+            {
+                if (view.TryGetNormalizedPoint(screenPosition, true, out Vector2 point) && recorder.TryAddPoint(point, now, out CanvasPoint accepted))
+                    painter.AddPoint(recorder.CurrentStrokeId, accepted);
+            }
+            else
+            {
+                EndStroke();
+            }
+
+            recorder.Tick(now);
+        }
+
+        /// <summary>Clears the canvas (drawer only). Wired to the toolbar.</summary>
+        public void RequestClear()
+        {
+            if (!inputEnabled)
+                return;
+
+            EndStroke();
+            ClearRequested?.Invoke();
+        }
+
+        private void BeginStroke(Vector2 normalizedPoint, float time)
+        {
+            BrushStyle style = tools.CurrentStyle;
+            CanvasPoint first = recorder.Begin(style, normalizedPoint, time);
+            painter.BeginStroke(recorder.CurrentStrokeId, style, first);
+        }
+
+        private void EndStroke()
+        {
+            if (recorder == null || !recorder.IsRecording)
+                return;
+
+            uint strokeId = recorder.CurrentStrokeId;
+            recorder.End(Time.unscaledTime);
+            painter.EndStroke(strokeId);
+        }
+
+        private void HandleToggleEraser(InputAction.CallbackContext _)
+        {
+            if (inputEnabled)
+                tools.ToggleEraser();
+        }
+
+        private void HandleSizeUp(InputAction.CallbackContext _)
+        {
+            if (inputEnabled)
+                tools.StepSize(1);
+        }
+
+        private void HandleSizeDown(InputAction.CallbackContext _)
+        {
+            if (inputEnabled)
+                tools.StepSize(-1);
+        }
+    }
+}

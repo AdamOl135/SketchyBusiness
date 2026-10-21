@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+
+namespace Scrubble.Drawing
+{
+    /// <summary>
+    /// Owns the two canvas render textures: the artwork layer (the real drawing) and the overlay layer
+    /// (sabotage effects, Phase 4). Effects never write to the artwork, so they cannot destroy it.
+    /// Brush stamps are GPU-instanced quads drawn straight into the artwork texture.
+    /// </summary>
+    public sealed class CanvasSurface : MonoBehaviour
+    {
+        private const int MaxInstancesPerDraw = 1023;
+
+        private static readonly int StampColorId = Shader.PropertyToID("_StampColor");
+        private static readonly int EdgeSoftnessId = Shader.PropertyToID("_EdgeSoftness");
+
+        [SerializeField] private DrawingConfig config;
+        [Tooltip("Material using the Scrubble/BrushStamp shader.")]
+        [SerializeField] private Material stampMaterial;
+
+        private readonly Matrix4x4[] matrices = new Matrix4x4[MaxInstancesPerDraw];
+        private RenderTexture artwork;
+        private RenderTexture overlay;
+        private Mesh quad;
+        private CommandBuffer commands;
+        private MaterialPropertyBlock properties;
+        private Matrix4x4 projection;
+
+        public RenderTexture Artwork
+        {
+            get
+            {
+                EnsureCreated();
+                return artwork;
+            }
+        }
+
+        public RenderTexture Overlay
+        {
+            get
+            {
+                EnsureCreated();
+                return overlay;
+            }
+        }
+
+        public Vector2Int Size => config.CanvasSize;
+
+        private void Awake()
+        {
+            EnsureCreated();
+        }
+
+        private void OnDestroy()
+        {
+            if (artwork != null)
+                artwork.Release();
+            if (overlay != null)
+                overlay.Release();
+            commands?.Release();
+            Destroy(artwork);
+            Destroy(overlay);
+            Destroy(quad);
+        }
+
+        public void ClearArtwork() => ClearTexture(Artwork, config.BackgroundColor);
+
+        public void ClearOverlay() => ClearTexture(Overlay, Color.clear);
+
+        /// <summary>Stamps round brush dabs onto the artwork layer at the given canvas-pixel positions.</summary>
+        public void DrawStamps(IReadOnlyList<Vector2> positionsPixels, float diameterPixels, Color color)
+        {
+            if (positionsPixels.Count == 0 || diameterPixels <= 0f)
+                return;
+
+            EnsureCreated();
+            properties.SetVector(StampColorId, ToShaderColor(color));
+            properties.SetFloat(EdgeSoftnessId, Mathf.Clamp01(config.EdgeSoftnessPixels * 2f / diameterPixels));
+            var scale = new Vector3(diameterPixels, diameterPixels, 1f);
+
+            int index = 0;
+            while (index < positionsPixels.Count)
+            {
+                int count = Mathf.Min(MaxInstancesPerDraw, positionsPixels.Count - index);
+                for (int i = 0; i < count; i++)
+                {
+                    Vector2 position = positionsPixels[index + i];
+                    matrices[i] = Matrix4x4.TRS(new Vector3(position.x, position.y, 0f), Quaternion.identity, scale);
+                }
+
+                commands.Clear();
+                commands.SetRenderTarget(artwork);
+                commands.SetViewProjectionMatrices(Matrix4x4.identity, projection);
+                commands.DrawMeshInstanced(quad, 0, stampMaterial, 0, matrices, count, properties);
+                Graphics.ExecuteCommandBuffer(commands);
+                index += count;
+            }
+        }
+
+        private void EnsureCreated()
+        {
+            if (artwork != null)
+                return;
+
+            Vector2Int size = config.CanvasSize;
+            artwork = CreateTexture("Canvas Artwork", size);
+            overlay = CreateTexture("Canvas Overlay", size);
+            quad = CreateQuad();
+            commands = new CommandBuffer { name = "Scrubble Canvas" };
+            properties = new MaterialPropertyBlock();
+            projection = GL.GetGPUProjectionMatrix(Matrix4x4.Ortho(0f, size.x, 0f, size.y, -1f, 1f), true);
+
+            ClearTexture(artwork, config.BackgroundColor);
+            ClearTexture(overlay, Color.clear);
+        }
+
+        private void ClearTexture(RenderTexture target, Color color)
+        {
+            commands.Clear();
+            commands.SetRenderTarget(target);
+            commands.ClearRenderTarget(false, true, (Color)ToShaderColor(color));
+            Graphics.ExecuteCommandBuffer(commands);
+        }
+
+        private static RenderTexture CreateTexture(string textureName, Vector2Int size)
+        {
+            var descriptor = new RenderTextureDescriptor(size.x, size.y, GraphicsFormat.R8G8B8A8_SRGB, GraphicsFormat.None)
+            {
+                msaaSamples = 1,
+                useMipMap = false,
+                autoGenerateMips = false
+            };
+
+            var texture = new RenderTexture(descriptor)
+            {
+                name = textureName,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            texture.Create();
+            return texture;
+        }
+
+        private static Mesh CreateQuad()
+        {
+            var mesh = new Mesh { name = "Brush Stamp Quad" };
+            mesh.SetVertices(new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+                new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f)
+            });
+            mesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 2, 3, 1 }, 0);
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        // Shader inputs and clear colors are not color-space converted, so linearize explicitly.
+        private static Vector4 ToShaderColor(Color color) =>
+            QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
+    }
+}

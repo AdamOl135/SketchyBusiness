@@ -1,0 +1,26 @@
+{
+    "name": "Scrubble.Editor",
+    "rootNamespace": "Scrubble.EditorTools",
+    "references": [
+        "Scrubble.Core",
+        "Scrubble.Networking",
+        "Scrubble.Drawing",
+        "Scrubble.Gameplay",
+        "Scrubble.UI",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
