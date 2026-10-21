@@ -16,7 +16,8 @@ namespace Scrubble.Networking
         [Tooltip("Packets read per frame at most (flood guard).")]
         [SerializeField] private int maxPacketsPerFrame = 32;
 
-        private readonly Dictionary<string, (SessionListing listing, float lastSeen)> found = new();
+        // Keyed by the beacon's session id: a host on several adapters arrives from several addresses.
+        private readonly Dictionary<ulong, (SessionListing listing, float lastSeen)> found = new();
         private readonly List<SessionListing> listings = new();
         private UdpClient listener;
 
@@ -78,11 +79,12 @@ namespace Scrubble.Networking
                     if (!LanBeaconMessage.TryParse(bytes, out LanBeaconMessage message) || message.ProtocolVersion != config.ProtocolVersion)
                         continue;
 
-                    string address = $"{remote.Address}:{message.GamePort}";
+                    // Keep the first address we heard the session on; later packets only refresh it.
+                    bool known = found.TryGetValue(message.SessionId, out var previous);
+                    string address = known ? previous.listing.JoinAddress : $"{remote.Address}:{message.GamePort}";
                     var listing = new SessionListing(message.Title, address, message.Players, message.MaxPlayers, message.InProgress);
-                    bool isNew = !found.TryGetValue(address, out var previous) || !SameListing(previous.listing, listing);
-                    found[address] = (listing, Time.unscaledTime);
-                    changed |= isNew;
+                    found[message.SessionId] = (listing, Time.unscaledTime);
+                    changed |= !known || !SameListing(previous.listing, listing);
                 }
             }
             catch (SocketException)
@@ -94,16 +96,16 @@ namespace Scrubble.Networking
 
         private bool ExpireStale()
         {
-            List<string> stale = null;
-            foreach (KeyValuePair<string, (SessionListing listing, float lastSeen)> entry in found)
+            List<ulong> stale = null;
+            foreach (KeyValuePair<ulong, (SessionListing listing, float lastSeen)> entry in found)
             {
                 if (Time.unscaledTime - entry.Value.lastSeen > config.ListingTimeoutSeconds)
-                    (stale ??= new List<string>()).Add(entry.Key);
+                    (stale ??= new List<ulong>()).Add(entry.Key);
             }
 
             if (stale == null)
                 return false;
-            foreach (string key in stale)
+            foreach (ulong key in stale)
                 found.Remove(key);
             return true;
         }

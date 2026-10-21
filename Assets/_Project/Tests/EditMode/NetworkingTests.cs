@@ -54,6 +54,95 @@ namespace Scrubble.Tests
         }
     }
 
+    public class JoinCodeTests
+    {
+        [TestCase("192.168.1.20", (ushort)7777)]
+        [TestCase("10.0.0.1", (ushort)1)]
+        [TestCase("255.255.255.255", (ushort)65535)]
+        [TestCase("127.0.0.1", (ushort)7777)]
+        public void RoundTrip(string ip, ushort port)
+        {
+            string code = JoinCodeCodec.Encode(ip, port);
+            StringAssert.IsMatch("^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$", code);
+            Assert.IsTrue(JoinCodeCodec.TryDecode(code, out string decodedIp, out ushort decodedPort));
+            Assert.AreEqual(ip, decodedIp);
+            Assert.AreEqual(port, decodedPort);
+        }
+
+        [Test]
+        public void Decoding_IsForgiving_AboutCaseDashesAndLookAlikes()
+        {
+            string code = JoinCodeCodec.Encode("192.168.1.20", 7777);
+            string sloppy = code.ToLowerInvariant().Replace("-", " ").Replace('0', 'o').Replace('1', 'l');
+            Assert.IsTrue(JoinCodeCodec.TryDecode(sloppy, out string ip, out ushort port));
+            Assert.AreEqual("192.168.1.20", ip);
+            Assert.AreEqual(7777, port);
+        }
+
+        [Test]
+        public void Typos_AreMostlyCaught()
+        {
+            string code = JoinCodeCodec.Encode("192.168.1.20", 7777).Replace("-", string.Empty);
+            int rejected = 0, total = 0;
+            const string alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+            for (int i = 0; i < code.Length; i++)
+            {
+                foreach (char replacement in alphabet)
+                {
+                    if (replacement == code[i])
+                        continue;
+                    total++;
+                    string typo = code.Substring(0, i) + replacement + code.Substring(i + 1);
+                    if (!JoinCodeCodec.TryDecode(typo, out _, out _))
+                        rejected++;
+                }
+            }
+            Assert.That(rejected / (float)total, Is.GreaterThan(0.7f), "The 2-bit check should catch about three in four single-character typos.");
+        }
+
+        [TestCase("")]
+        [TestCase("ABCDE")]
+        [TestCase("ABCDE-FGHJK-MN")]
+        [TestCase("ABCDE-FGHJU")]
+        public void InvalidCodes_AreRejected(string code)
+        {
+            Assert.IsFalse(JoinCodeCodec.TryDecode(code, out _, out _));
+        }
+
+        [TestCase("K7Q2M-9XA3B", true)]
+        [TestCase("192.168.1.20:7777", false)]
+        [TestCase("192.168.1.20", false)]
+        public void LooksLikeCode(string text, bool expected)
+        {
+            Assert.AreEqual(expected, JoinCodeCodec.LooksLikeCode(text));
+        }
+    }
+
+    public class LanBeaconMessageTests
+    {
+        [Test]
+        public void RoundTrip()
+        {
+            var message = new LanBeaconMessage(3, 0xABCDEF12345UL, 7777, 4, 8, true, "Ada's game");
+            Assert.IsTrue(LanBeaconMessage.TryParse(message.ToBytes(), out LanBeaconMessage parsed));
+            Assert.AreEqual(3, parsed.ProtocolVersion);
+            Assert.AreEqual(0xABCDEF12345UL, parsed.SessionId);
+            Assert.AreEqual(7777, parsed.GamePort);
+            Assert.AreEqual(4, parsed.Players);
+            Assert.AreEqual(8, parsed.MaxPlayers);
+            Assert.IsTrue(parsed.InProgress);
+            Assert.AreEqual("Ada's game", parsed.Title);
+        }
+
+        [Test]
+        public void ForeignPackets_AreIgnored()
+        {
+            Assert.IsFalse(LanBeaconMessage.TryParse(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 }, out _));
+            Assert.IsFalse(LanBeaconMessage.TryParse(new byte[500], out _));
+            Assert.IsFalse(LanBeaconMessage.TryParse(null, out _));
+        }
+    }
+
     public class TextSanitizerTests
     {
         [Test]

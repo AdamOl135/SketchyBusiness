@@ -14,12 +14,13 @@ namespace Scrubble.Networking
         private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
         private const int CodeLength = 10;
         private const int GroupLength = 5;
+        private const ulong DataMask = (1UL << 48) - 1;
 
         public static string Encode(string ipv4, ushort port)
         {
             byte[] address = IPAddress.Parse(ipv4).GetAddressBytes();
-            ulong value = Pack(address, port);
-            value |= (ulong)Check(address, port) << 48;
+            ulong data = Pack(address, port);
+            ulong value = data | ((ulong)Check(data) << 48);
 
             var builder = new StringBuilder(CodeLength + 1);
             for (int i = 0; i < CodeLength; i++)
@@ -60,15 +61,19 @@ namespace Scrubble.Networking
                 value = (value << 5) | (uint)index;
             }
 
-            if (digits != CodeLength || value >> 50 != 0)
+            if (digits != CodeLength)
+                return false;
+
+            ulong data = value & DataMask;
+            if ((int)(value >> 48) != Check(data))
                 return false;
 
             var address = new[]
             {
-                (byte)(value >> 40), (byte)(value >> 32), (byte)(value >> 24), (byte)(value >> 16)
+                (byte)(data >> 40), (byte)(data >> 32), (byte)(data >> 24), (byte)(data >> 16)
             };
-            port = (ushort)value;
-            if (port == 0 || (int)((value >> 48) & 3) != Check(address, port))
+            port = (ushort)data;
+            if (port == 0)
                 return false;
 
             ipv4 = new IPAddress(address).ToString();
@@ -86,7 +91,19 @@ namespace Scrubble.Networking
             ((ulong)address[0] << 40) | ((ulong)address[1] << 32) | ((ulong)address[2] << 24) |
             ((ulong)address[3] << 16) | port;
 
-        private static int Check(byte[] address, ushort port) =>
-            (address[0] + 2 * address[1] + 3 * address[2] + 5 * address[3] + 7 * (port >> 8) + 11 * (port & 0xFF)) & 3;
+        /// <summary>
+        /// Odd-weighted sum of the code's 5-bit symbols (over the 48 data bits), mod 4. Any single-symbol
+        /// change whose difference is not a multiple of 4 alters it, so roughly three in four typos are caught.
+        /// </summary>
+        private static int Check(ulong data)
+        {
+            int sum = 0;
+            for (int i = 0; i < CodeLength; i++)
+            {
+                int symbol = (int)((data >> (5 * (CodeLength - 1 - i))) & 31);
+                sum += (2 * i + 1) * symbol;
+            }
+            return sum & 3;
+        }
     }
 }

@@ -15,6 +15,10 @@ GameObject:
   - component: {fileID: 753176109731701355}
   - component: {fileID: 260101980177035635}
   - component: {fileID: 4169065679098817857}
+  - component: {fileID: 8710298730144121021}
+  - component: {fileID: 6843417916732561211}
+  - component: {fileID: 3019456663168204159}
+  - component: {fileID: 5013325482889491953}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -165,6 +169,70 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.CommandLineSessionLauncher
   session: {fileID: 260101980177035635}
   identity: {fileID: 753176109731701355}
+  runInEditor: 0
   hostFlag: -host
   joinFlag: -join
   nameFlag: -name
+--- !u!114 &8710298730144121021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828951596795926392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c201cab25a8e7854dac19e4e3fc1661f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.LanBeacon
+  session: {fileID: 260101980177035635}
+  config: {fileID: 11400000, guid: 9994f973ccb6f724993ce86a91cce9fd, type: 2}
+--- !u!114 &6843417916732561211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828951596795926392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3e5045d59a3d02408f4ce6d60a26a2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.LanBrowser
+  config: {fileID: 11400000, guid: 9994f973ccb6f724993ce86a91cce9fd, type: 2}
+  maxPacketsPerFrame: 32
+--- !u!114 &3019456663168204159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828951596795926392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65c65fad70191e74da3a6e84224f8228, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.SessionSceneFlow
+  session: {fileID: 260101980177035635}
+  networkManager: {fileID: 5079567575345383468}
+  menuScene: Menu
+  gameScene: Game
+--- !u!114 &5013325482889491953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828951596795926392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35ccc844de25dc44e92de164b7ea636f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.SessionServices
+  session: {fileID: 260101980177035635}
+  identity: {fileID: 753176109731701355}
+  browser: {fileID: 6843417916732561211}
+  transport: {fileID: 1899990012191176982}
+  sceneFlow: {fileID: 3019456663168204159}
+  launcher: {fileID: 4169065679098817857}
+  config: {fileID: 11400000, guid: 9994f973ccb6f724993ce86a91cce9fd, type: 2}

@@ -40,6 +40,7 @@ namespace Scrubble.Gameplay
         private string customWordsRaw = string.Empty;
         private int turnSerial;
         private float nextPingTime;
+        private bool autoReadyPending;
 
         private NetworkSessionBehaviour session;
 
@@ -50,13 +51,22 @@ namespace Scrubble.Gameplay
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
 
             if (IsServer)
+            {
                 ServerInitialize();
+            }
             else if (CommandLineArgs.Has(autoReadyFlag))
-                RequestSetReady(true);
+            {
+                autoReadyPending = true;
+                roster.Changed += TryAutoReady;
+                TryAutoReady();
+            }
         }
 
         public override void OnNetworkDespawn()
         {
+            roster.Changed -= TryAutoReady;
+            autoReadyPending = false;
+
             if (machine == null)
                 return;
 
@@ -78,6 +88,20 @@ namespace Scrubble.Gameplay
                 nextPingTime = Time.unscaledTime + rules.PingRefreshSeconds;
                 RefreshPings();
             }
+        }
+
+        /// <summary>
+        /// The host only learns about a client after the client finishes loading the scene, so requests sent
+        /// from OnNetworkSpawn would be dropped. Wait until we appear in the roster before readying up.
+        /// </summary>
+        private void TryAutoReady()
+        {
+            if (!autoReadyPending || session == null || !roster.TryGet(session.LocalPlayerId, out _))
+                return;
+
+            autoReadyPending = false;
+            roster.Changed -= TryAutoReady;
+            RequestSetReady(true);
         }
 
         // ---------- Client requests (any peer) ----------

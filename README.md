@@ -1,43 +1,52 @@
 # Scrubble With Friends
 
 Multiplayer drawing-and-guessing game (Unity 6, URP, Netcode for GameObjects) for Steam.
-Players host their own lobbies; there are no developer-run servers.
+Players host their own lobbies; there are no developer-run servers. Until the Steam phase, the only
+transport is a direct connection (join code / IP + port, plus LAN discovery).
 
 ## Project layout
 
 ```
 Assets/_Project/
-  Scripts/Core        Scrubble.Core        IDs, text sanitizing (no engine networking)
-  Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, transports, identity, approval
+  Scripts/Core        Scrubble.Core        IDs, text sanitizing, launch args, typing focus
+  Scripts/Game        Scrubble.Game        match rules (pure C#): state machine, words, guesses, hints, chat filter
+  Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, transports, join codes, LAN discovery, scene flow
   Scripts/Drawing     Scrubble.Drawing     stroke data, batching, smoothing, render-texture canvas, input
-  Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours: drawer role, canvas sync, late-join history
-  Scripts/UI          Scrubble.UI          connection panel, toolbar, debug overlay
-  Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Phase 1 Scene
+  Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours: match controller/state/roster/chat, drawing sync, drawer role
+  Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays (placeholder look)
+  Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes
   Tests/EditMode      Scrubble.Tests.EditMode
-  Config/             SessionConfig, DrawingConfig, ColorPalette (all tunables)
-  Input/              Scrubble.inputactions
+  Content/            word packs (Words/<lang>/*.txt) and chat filter lists (Filters/<lang>.txt)
+  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig (all tunables)
+  Scenes/             Bootstrap (persistent NetworkManager) -> Menu -> Game
 ```
 
-Gameplay and UI only talk to `INetworkSession`; the transport is chosen by a
-`TransportConfiguratorBehaviour` on the NetworkManager prefab (direct IP now, Steam in Phase 2).
+Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI only talk to
+`INetworkSession`; the transport is chosen by a `TransportConfiguratorBehaviour` on the NetworkManager prefab.
 
 ## Running locally
 
-- Open `Assets/_Project/Scenes/Main.unity` and press Play. Click **Host**.
-- `Tools > Scrubble > Build Phase 1 Scene` regenerates the scene and prefab (config assets are kept).
-- Debug overlay: **F3** toggles it, **F4** (host) passes the drawer role to the next player.
-- Drawing hotkeys: **E** eraser, **[ / ]** brush size.
+- Open `Assets/_Project/Scenes/Bootstrap.unity` and press Play (Menu/Game also work: they load Bootstrap first).
+- Host a game, share the join code from the lobby, press Start when everyone is ready.
+- `Tools > Scrubble > Build Scenes` regenerates the three scenes and the NetworkManager prefab
+  (config and content assets are kept). Hand edits to the scenes are lost when it runs.
+- Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **[ / ]** brush size (ignored while typing in chat).
+- Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
+  Netcode sessions do not survive a domain reload.
 
 ### Multiple clients
 
 - **Built client + Editor:** build Windows (Development), host in the Editor, then run
-  `ScrubbleWithFriends.exe -name Bob -join 127.0.0.1:7777 -screen-fullscreen 0`.
-- **LAN:** the host's panel lists its LAN addresses; join with `<that ip>:7777`.
+  `ScrubbleWithFriends.exe -name Bob -join <join code> -ready -screen-fullscreen 0`.
+- **LAN:** clients see the host under "Games on your network" and can click to join.
   Windows Firewall asks once to allow the app on private networks.
-- **Multiplayer Play Mode:** Window > Multiplayer > Multiplayer Play Mode, enable a virtual player,
-  host in one window and join `127.0.0.1` from the other.
+- **Internet without Steam:** the host forwards UDP port 7777 and picks/enters its public IP in the lobby's
+  address box so the join code points to it.
+- **Multiplayer Play Mode:** Window > Multiplayer > Multiplayer Play Mode, enable a virtual player.
 
-Launch flags (builds only): `-host`, `-join <ip[:port]>`, `-name <name>`.
+Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`, `-ready`.
+
+Host lobby settings and custom words are saved to `host-preferences.json` in the persistent data folder.
 
 ## Tests
 

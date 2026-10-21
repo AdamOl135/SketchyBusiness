@@ -8,6 +8,7 @@
         "Scrubble.Networking",
         "Scrubble.Drawing",
         "Scrubble.Gameplay",
+        "Scrubble.Game",
         "Unity.Netcode.Runtime",
         "Unity.Collections"
     ],

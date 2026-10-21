@@ -10,6 +10,7 @@ namespace Scrubble.UI
     {
         public const string StartingHost = "Starting host...";
         public const string Connecting = "Connecting to {0}...";
+        public const string ConnectingGeneric = "Connecting...";
         public const string InvalidAddress = "Enter a valid join code or IP address.";
         public const string NoLanGames = "No games found on your network yet.";
         public const string SearchingLan = "Games on your network";

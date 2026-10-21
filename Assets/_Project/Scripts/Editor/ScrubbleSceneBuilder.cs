@@ -1,0 +1,279 @@
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Scrubble.Drawing;
+using Scrubble.Game;
+using Scrubble.Networking;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Scrubble.EditorTools
+{
+    /// <summary>
+    /// Rebuilds the placeholder scenes (Bootstrap, Menu, Game), the persistent NetworkManager prefab and the
+    /// content assets, with every reference wired. Config assets are created once and never overwritten.
+    /// Hand edits to the three scenes are lost when this runs; the final UI is built by hand in Phase 5.
+    /// </summary>
+    public static partial class ScrubbleSceneBuilder
+    {
+        private const string Root = "Assets/_Project";
+        private const string ConfigFolder = Root + "/Config";
+        private const string ContentFolder = Root + "/Content";
+        private const string PrefabFolder = Root + "/Prefabs";
+        private const string SceneFolder = Root + "/Scenes";
+        private const string MaterialFolder = Root + "/Materials";
+
+        private const string BootstrapScenePath = SceneFolder + "/Bootstrap.unity";
+        private const string MenuScenePath = SceneFolder + "/Menu.unity";
+        private const string GameScenePath = SceneFolder + "/Game.unity";
+        private const string LegacyScenePath = SceneFolder + "/Main.unity";
+
+        private const string InputActionsPath = Root + "/Input/Scrubble.inputactions";
+        private const string SessionConfigPath = ConfigFolder + "/SessionConfig.asset";
+        private const string DrawingConfigPath = ConfigFolder + "/DrawingConfig.asset";
+        private const string PalettePath = ConfigFolder + "/ColorPalette.asset";
+        private const string MatchRulesPath = ConfigFolder + "/MatchRulesConfig.asset";
+        private const string WordPackPath = ContentFolder + "/Words/WordPack_en.asset";
+        private const string WordListPath = ContentFolder + "/Words/en/default.txt";
+        private const string FilterListPath = ContentFolder + "/Filters/en.txt";
+        private const string WordLibraryPath = ContentFolder + "/WordLibrary.asset";
+        private const string StampMaterialPath = MaterialFolder + "/BrushStamp.mat";
+        private const string NetworkManagerPrefabPath = PrefabFolder + "/NetworkManager.prefab";
+
+        [MenuItem("Tools/Scrubble/Build Scenes")]
+        public static void Build()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogError("[Scrubble] Exit Play Mode before building scenes.");
+                return;
+            }
+
+            EnsureFolders();
+            CreateAssets();
+            BuildNetworkManagerPrefab();
+            AssetDatabase.SaveAssets();
+
+            BuildBootstrapScene();
+            BuildMenuScene();
+            BuildGameScene();
+
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LegacyScenePath) != null)
+                AssetDatabase.DeleteAsset(LegacyScenePath);
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(BootstrapScenePath, true),
+                new EditorBuildSettingsScene(MenuScenePath, true),
+                new EditorBuildSettingsScene(GameScenePath, true)
+            };
+
+            // In-scene NetworkObjects only register once their scene is saved and in the build list.
+            Scene game = EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single);
+            RegisterInScenePlacedNetworkObjects(game);
+
+            ApplyProjectSettings();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(BootstrapScenePath, OpenSceneMode.Single);
+            Debug.Log("[Scrubble] Built Bootstrap, Menu and Game scenes.");
+        }
+
+        // ---------- Assets ----------
+
+        private static void EnsureFolders()
+        {
+            foreach (string folder in new[] { ConfigFolder, ContentFolder, ContentFolder + "/Words", PrefabFolder, SceneFolder, MaterialFolder })
+            {
+                if (AssetDatabase.IsValidFolder(folder))
+                    continue;
+                string parent = Path.GetDirectoryName(folder)!.Replace('\\', '/');
+                AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
+            }
+        }
+
+        private static void CreateAssets()
+        {
+            LoadOrCreate<SessionConfig>(SessionConfigPath);
+            LoadOrCreate<DrawingConfig>(DrawingConfigPath);
+            LoadOrCreate<ColorPalette>(PalettePath);
+            LoadOrCreate<MatchRulesConfig>(MatchRulesPath);
+
+            var pack = LoadOrCreate<WordPack>(WordPackPath);
+            var packObject = new SerializedObject(pack);
+            packObject.FindProperty("languageCode").stringValue = "en";
+            packObject.FindProperty("displayName").stringValue = "English";
+            packObject.FindProperty("wordsFile").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(WordListPath);
+            packObject.ApplyModifiedPropertiesWithoutUndo();
+
+            var library = LoadOrCreate<WordLibrary>(WordLibraryPath);
+            var libraryObject = new SerializedObject(library);
+            SerializedProperty packs = libraryObject.FindProperty("packs");
+            packs.arraySize = 1;
+            packs.GetArrayElementAtIndex(0).objectReferenceValue = pack;
+            SerializedProperty filters = libraryObject.FindProperty("filterLists");
+            filters.arraySize = 1;
+            SerializedProperty filter = filters.GetArrayElementAtIndex(0);
+            filter.FindPropertyRelative("LanguageCode").stringValue = "en";
+            filter.FindPropertyRelative("Words").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(FilterListPath);
+            libraryObject.ApplyModifiedPropertiesWithoutUndo();
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(StampMaterialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Scrubble/BrushStamp"));
+                AssetDatabase.CreateAsset(material, StampMaterialPath);
+            }
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            EditorUtility.SetDirty(pack);
+            EditorUtility.SetDirty(library);
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
+                return asset;
+
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        /// <summary>The persistent session root: NetworkManager, transport, identity, session, LAN discovery, scene flow.</summary>
+        private static void BuildNetworkManagerPrefab()
+        {
+            var sessionConfig = AssetDatabase.LoadAssetAtPath<SessionConfig>(SessionConfigPath);
+            var root = new GameObject("NetworkManager");
+            var networkManager = root.AddComponent<NetworkManager>();
+            var transport = root.AddComponent<UnityTransport>();
+            var configurator = root.AddComponent<DirectTransportConfigurator>();
+            var identity = root.AddComponent<DirectLocalIdentityProvider>();
+            var session = root.AddComponent<NgoNetworkSession>();
+            var launcher = root.AddComponent<CommandLineSessionLauncher>();
+            var beacon = root.AddComponent<LanBeacon>();
+            var browser = root.AddComponent<LanBrowser>();
+            var sceneFlow = root.AddComponent<SessionSceneFlow>();
+            var services = root.AddComponent<SessionServices>();
+
+            networkManager.NetworkConfig.NetworkTransport = transport;
+            networkManager.NetworkConfig.ConnectionApproval = true;
+            networkManager.NetworkConfig.EnableSceneManagement = true;
+            networkManager.NetworkConfig.PlayerPrefab = null;
+
+            Wire(configurator, ("config", sessionConfig));
+            Wire(session, ("config", sessionConfig), ("transportConfigurator", configurator), ("identityProvider", identity));
+            Wire(launcher, ("session", session), ("identity", identity));
+            Wire(beacon, ("session", session), ("config", sessionConfig));
+            Wire(browser, ("config", sessionConfig));
+            Wire(sceneFlow, ("session", session), ("networkManager", networkManager));
+            Wire(services,
+                ("session", session), ("identity", identity), ("browser", browser), ("transport", configurator),
+                ("sceneFlow", sceneFlow), ("launcher", launcher), ("config", sessionConfig));
+
+            PrefabUtility.SaveAsPrefabAsset(root, NetworkManagerPrefabPath);
+            Object.DestroyImmediate(root);
+        }
+
+        // ---------- Scenes ----------
+
+        private static void BuildBootstrapScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            CreateCamera();
+            PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(NetworkManagerPrefabPath), scene);
+            new GameObject("Bootstrap").AddComponent<BootstrapLoader>();
+            EditorSceneManager.SaveScene(scene, BootstrapScenePath);
+        }
+
+        private static void RegisterInScenePlacedNetworkObjects(Scene scene)
+        {
+            MethodInfo onValidate = typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (onValidate == null)
+            {
+                Debug.LogError("[Scrubble] NetworkObject.OnValidate not found; reopen Game.unity and save it to register in-scene NetworkObjects.");
+                return;
+            }
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (NetworkObject networkObject in root.GetComponentsInChildren<NetworkObject>(true))
+                {
+                    onValidate.Invoke(networkObject, null);
+                    EditorUtility.SetDirty(networkObject);
+                    if (!networkObject.InScenePlaced)
+                        Debug.LogError($"[Scrubble] {networkObject.name} was not registered as an in-scene placed NetworkObject.");
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        private static void ApplyProjectSettings()
+        {
+            // Unfocused clients (MPPM players, a second build window) must keep networking and rendering.
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.productName = "Scrubble With Friends";
+            EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
+        }
+
+        private static InputActionReference ActionReference(string mapName, string actionName)
+        {
+            InputActionReference reference = AssetDatabase.LoadAllAssetsAtPath(InputActionsPath)
+                .OfType<InputActionReference>()
+                .FirstOrDefault(r => r.action != null && r.action.name == actionName && r.action.actionMap.name == mapName);
+
+            if (reference == null)
+                Debug.LogError($"[Scrubble] Input action {mapName}/{actionName} not found in {InputActionsPath}.");
+            return reference;
+        }
+
+        // ---------- Serialization ----------
+
+        private static void Wire(Object target, params (string field, Object value)[] assignments)
+        {
+            var serialized = new SerializedObject(target);
+            foreach ((string field, Object value) in assignments)
+            {
+                SerializedProperty property = serialized.FindProperty(field);
+                if (property == null)
+                {
+                    Debug.LogError($"[Scrubble] {target.GetType().Name} has no serialized field '{field}'.");
+                    continue;
+                }
+                property.objectReferenceValue = value;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireArray(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetBool(Object target, string field, bool value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).boolValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetEnum(Object target, string field, int value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).enumValueIndex = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

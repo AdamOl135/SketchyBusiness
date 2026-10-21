@@ -33,6 +33,9 @@ namespace Scrubble.UI
             if (services == null)
                 return; // EnsureBootstrapped is loading the Bootstrap scene.
 
+            // Launch flags (-name/-host/-join) first, so the fields show their effect.
+            services.Launcher.Run();
+
             nameField.text = services.Identity.DisplayName;
             nameField.interactable = services.Identity.AllowsCustomName;
             nameField.characterLimit = services.Config.MaxDisplayNameLength;
@@ -47,11 +50,11 @@ namespace Scrubble.UI
             services.Browser.ListingsChanged += RebuildListings;
             services.Browser.StartBrowsing();
 
-            statusText.text = services.Session.LastEnd.HasValue ? SessionMessages.Describe(services.Session.LastEnd.Value) : string.Empty;
+            statusText.text = services.Session.State == SessionState.Connecting
+                ? SessionMessages.ConnectingGeneric
+                : services.Session.LastEnd.HasValue ? SessionMessages.Describe(services.Session.LastEnd.Value) : string.Empty;
             RebuildListings();
             Refresh();
-
-            services.Launcher.Run();
         }
 
         private void OnDestroy()

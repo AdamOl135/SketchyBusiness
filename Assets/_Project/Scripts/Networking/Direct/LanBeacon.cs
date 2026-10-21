@@ -17,6 +17,7 @@ namespace Scrubble.Networking
         private readonly List<IPEndPoint> targets = new();
         private UdpClient sender;
         private float nextSendTime;
+        private ulong sessionId;
 
         private void Update()
         {
@@ -42,7 +43,7 @@ namespace Scrubble.Networking
                 return;
 
             SessionAdvertisement advertisement = session.Advertisement;
-            byte[] packet = new LanBeaconMessage(config.ProtocolVersion, config.DefaultPort, session.Players.Count,
+            byte[] packet = new LanBeaconMessage(config.ProtocolVersion, sessionId, config.DefaultPort, session.Players.Count,
                 session.PlayerLimit, advertisement.InProgress, advertisement.Title).ToBytes();
 
             foreach (IPEndPoint target in targets)
@@ -62,6 +63,7 @@ namespace Scrubble.Networking
         {
             try
             {
+                sessionId = NewSessionId();
                 sender = new UdpClient { EnableBroadcast = true };
                 targets.Clear();
                 foreach (LocalNetworkInfo.LanAddress lan in LocalNetworkInfo.GetLanAddresses())
@@ -78,6 +80,9 @@ namespace Scrubble.Networking
                 return false;
             }
         }
+
+        /// <summary>New random id for each hosting session.</summary>
+        private static ulong NewSessionId() => Scrubble.Core.PlayerId.CreateRandom().Value;
 
         private void Close()
         {

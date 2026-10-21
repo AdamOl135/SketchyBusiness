@@ -26,13 +26,17 @@ namespace Scrubble.UI
             input.characterLimit = rules.MaxChatLength;
             input.onSubmit.AddListener(Submit);
             sendButton.onClick.AddListener(() => Submit(input.text));
+        }
 
+        private void OnEnable()
+        {
+            // Rebuild from history, then follow live lines (avoids showing a line twice).
+            lines.Clear();
             foreach (ChatLine line in chat.History)
                 AddLine(line);
             Render();
+            chat.LineReceived += HandleLine;
         }
-
-        private void OnEnable() => chat.LineReceived += HandleLine;
 
         private void OnDisable() => chat.LineReceived -= HandleLine;
 

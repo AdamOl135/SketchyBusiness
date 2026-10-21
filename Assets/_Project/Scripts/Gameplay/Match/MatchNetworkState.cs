@@ -3,6 +3,7 @@ using Scrubble.Core;
 using Scrubble.Game;
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace Scrubble.Gameplay
 {
@@ -99,7 +100,11 @@ namespace Scrubble.Gameplay
             return value;
         }
 
-        private void OnPhaseChanged(MatchPhase previous, MatchPhase current) => Changed?.Invoke();
+        private void OnPhaseChanged(MatchPhase previous, MatchPhase current)
+        {
+            Debug.Log($"[Match] {previous} -> {current} (round {roundIndex.Value + 1}, turn {turnSerial.Value})");
+            Changed?.Invoke();
+        }
         private void OnDoubleChanged(double previous, double current) => Changed?.Invoke();
         private void OnIntChanged(int previous, int current) => Changed?.Invoke();
         private void OnUlongChanged(ulong previous, ulong current) => Changed?.Invoke();

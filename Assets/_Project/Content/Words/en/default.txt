@@ -1,0 +1,1680 @@
+# Scrubble With Friends - English default word pack
+# Original list compiled for this game. One word or phrase per line; '#' lines are comments.
+# Allowed characters: letters (accents ok), digits, spaces, hyphens, apostrophes. 2-32 characters.
+# Brand and trademark names are intentionally avoided.
+
+# --- Animals ---
+cat
+dog
+horse
+cow
+pig
+sheep
+goat
+chicken
+duck
+goose
+turkey
+rabbit
+mouse
+rat
+hamster
+squirrel
+fox
+wolf
+bear
+polar bear
+panda
+koala
+kangaroo
+lion
+tiger
+leopard
+cheetah
+zebra
+giraffe
+elephant
+rhino
+hippo
+camel
+llama
+monkey
+gorilla
+sloth
+bat
+owl
+eagle
+parrot
+penguin
+flamingo
+peacock
+swan
+crow
+pigeon
+hummingbird
+woodpecker
+ostrich
+frog
+toad
+turtle
+snake
+lizard
+crocodile
+chameleon
+dinosaur
+shark
+whale
+dolphin
+octopus
+squid
+jellyfish
+starfish
+crab
+lobster
+shrimp
+seahorse
+goldfish
+snail
+worm
+spider
+ant
+bee
+butterfly
+caterpillar
+ladybug
+dragonfly
+mosquito
+grasshopper
+scorpion
+hedgehog
+raccoon
+skunk
+beaver
+otter
+deer
+moose
+reindeer
+bison
+donkey
+mole
+walrus
+seal
+pelican
+toucan
+puppy
+kitten
+lamb
+pony
+bulldog
+poodle
+mule
+yak
+panther
+jaguar
+hyena
+meerkat
+lemur
+armadillo
+anteater
+porcupine
+chipmunk
+weasel
+badger
+platypus
+narwhal
+manatee
+stingray
+pufferfish
+clownfish
+eel
+oyster
+clam
+moth
+beetle
+cricket
+firefly
+centipede
+vulture
+falcon
+hawk
+seagull
+robin
+canary
+chick
+rooster
+tadpole
+iguana
+gecko
+cobra
+python
+
+# --- Food and drink ---
+apple
+banana
+orange
+lemon
+lime
+grape
+strawberry
+cherry
+watermelon
+pineapple
+mango
+peach
+pear
+plum
+coconut
+kiwi
+avocado
+tomato
+potato
+carrot
+onion
+garlic
+broccoli
+corn
+mushroom
+pepper
+cucumber
+pumpkin
+eggplant
+lettuce
+pea
+bean
+bread
+toast
+sandwich
+burger
+hot dog
+pizza
+spaghetti
+noodles
+rice
+sushi
+taco
+burrito
+soup
+salad
+cheese
+egg
+bacon
+sausage
+steak
+french fries
+popcorn
+pretzel
+cookie
+cake
+cupcake
+donut
+pancake
+waffle
+muffin
+pie
+ice cream
+chocolate
+candy
+lollipop
+marshmallow
+honey
+jam
+butter
+milk
+coffee
+tea
+juice
+lemonade
+smoothie
+milkshake
+cereal
+yogurt
+croissant
+bagel
+dumpling
+nachos
+ice pop
+gingerbread man
+cotton candy
+birthday cake
+fried egg
+peanut
+walnut
+chili
+olive
+salt
+sugar
+ketchup
+mustard
+pickle
+onion ring
+meatball
+kebab
+omelette
+lasagna
+curry
+blueberry
+raspberry
+grapefruit
+melon
+pomegranate
+fig
+celery
+cabbage
+cauliflower
+spinach
+radish
+beet
+zucchini
+chicken nugget
+fish and chips
+hot chocolate
+cheeseburger
+cheesecake
+brownie
+macaron
+churro
+candy cane
+jelly bean
+gummy bear
+cinnamon roll
+peanut butter
+whipped cream
+sprinkles
+cherry pie
+apple pie
+toffee
+caramel
+granola
+oatmeal
+porridge
+dim sum
+ramen
+paella
+falafel
+hummus
+quesadilla
+corn dog
+cotton candy machine
+watermelon slice
+banana split
+
+# --- Household ---
+chair
+table
+sofa
+bed
+pillow
+blanket
+lamp
+clock
+mirror
+door
+window
+curtain
+carpet
+stairs
+shelf
+bookshelf
+drawer
+wardrobe
+bathtub
+shower
+toilet
+sink
+toothbrush
+toothpaste
+soap
+towel
+comb
+hairbrush
+razor
+scissors
+needle
+thread
+button
+zipper
+key
+lock
+doorbell
+candle
+vase
+picture frame
+flower pot
+broom
+mop
+bucket
+vacuum cleaner
+washing machine
+fridge
+oven
+microwave
+toaster
+kettle
+blender
+frying pan
+cooking pot
+spoon
+fork
+knife
+plate
+bowl
+cup
+mug
+glass
+bottle
+jar
+teapot
+chopsticks
+napkin
+tablecloth
+ladder
+hammer
+screwdriver
+wrench
+saw
+drill
+nail
+screw
+tape
+glue
+paintbrush
+paint
+pencil
+pen
+eraser
+ruler
+notebook
+book
+envelope
+stamp
+letter
+newspaper
+magazine
+calendar
+backpack
+suitcase
+wallet
+purse
+umbrella
+flashlight
+battery
+light bulb
+plug
+fan
+heater
+remote control
+doormat
+trash can
+alarm clock
+hanger
+iron
+ironing board
+sponge
+laundry basket
+mailbox
+bandage
+tissue
+sticky note
+paper clip
+stapler
+pencil sharpener
+crayon box
+rocking chair
+bunk bed
+cradle
+crib
+high chair
+cushion
+bookmark
+chimney
+fireplace
+radiator
+doorknob
+keyhole
+piggy bank
+treasure box
+music box
+jewelry box
+toolbox
+first aid kit
+fire extinguisher
+smoke alarm
+safe
+dishwasher
+cutting board
+rolling pin
+whisk
+ladle
+spatula
+grater
+colander
+oven mitt
+salt shaker
+ice cube tray
+lunchbox
+thermometer
+
+# --- Clothing and accessories ---
+shirt
+t-shirt
+sweater
+hoodie
+jacket
+coat
+dress
+skirt
+pants
+jeans
+shorts
+sock
+shoe
+boot
+sandal
+slipper
+sneaker
+hat
+cap
+beanie
+scarf
+glove
+mitten
+belt
+tie
+bow tie
+sunglasses
+glasses
+watch
+ring
+necklace
+bracelet
+earring
+crown
+helmet
+apron
+pajamas
+swimsuit
+raincoat
+high heels
+uniform
+tuxedo
+wig
+mask
+cape
+top hat
+cowboy hat
+baseball cap
+flip-flops
+overalls
+vest
+bathrobe
+tiara
+monocle
+backpack strap
+handbag
+diaper
+bib
+earmuffs
+ski goggles
+headband
+hair clip
+ponytail
+braid
+crown of flowers
+
+# --- Body ---
+head
+face
+eye
+eyebrow
+eyelash
+nose
+mouth
+lip
+tooth
+tongue
+ear
+hair
+beard
+mustache
+neck
+shoulder
+arm
+elbow
+hand
+finger
+thumb
+fingernail
+chest
+belly
+belly button
+back
+knee
+leg
+foot
+toe
+heel
+ankle
+skeleton
+skull
+brain
+heart
+lungs
+muscle
+bone
+freckles
+dimple
+wrinkle
+tattoo
+fist
+palm
+wrist
+chin
+cheek
+forehead
+eyeball
+footprint
+fingerprint
+handprint
+goosebumps
+hiccup
+bald head
+pimple
+bruise
+
+# --- Nature, weather and space ---
+sun
+moon
+star
+planet
+comet
+galaxy
+black hole
+rocket
+astronaut
+alien
+satellite
+telescope
+earth
+cloud
+rain
+snow
+snowflake
+lightning
+thunder
+rainbow
+tornado
+hurricane
+wind
+fog
+storm
+sunrise
+sunset
+mountain
+volcano
+island
+beach
+ocean
+wave
+river
+lake
+waterfall
+desert
+cave
+forest
+jungle
+tree
+palm tree
+pine tree
+leaf
+flower
+rose
+sunflower
+tulip
+daisy
+cactus
+grass
+bush
+vine
+seed
+acorn
+pinecone
+rock
+sand
+seashell
+iceberg
+glacier
+puddle
+mud
+fire
+smoke
+ice
+crystal
+diamond
+gold
+swamp
+cliff
+canyon
+meteor
+eclipse
+northern lights
+full moon
+crescent moon
+shooting star
+constellation
+asteroid
+ufo
+moon landing
+hill
+valley
+pond
+stream
+coral reef
+oasis
+geyser
+earthquake
+avalanche
+flood
+drought
+heatwave
+icicle
+frost
+dew
+hail
+breeze
+dust storm
+sandstorm
+tide
+whirlpool
+four-leaf clover
+lily pad
+water lily
+bamboo
+oak tree
+maple leaf
+autumn leaves
+tree stump
+log
+branch
+root
+thorn
+petal
+bouquet
+weed
+moss
+pebble
+boulder
+fossil
+
+# --- Places and buildings ---
+house
+castle
+palace
+tower
+lighthouse
+bridge
+tunnel
+school
+hospital
+library
+museum
+church
+temple
+pyramid
+igloo
+tent
+cabin
+barn
+farm
+windmill
+factory
+airport
+train station
+bus stop
+gas station
+supermarket
+bakery
+restaurant
+cafe
+hotel
+prison
+bank
+post office
+police station
+fire station
+zoo
+aquarium
+circus
+stadium
+playground
+park
+garden
+swimming pool
+gym
+cinema
+theater
+skyscraper
+apartment
+garage
+attic
+basement
+kitchen
+bathroom
+bedroom
+classroom
+office
+city
+village
+road
+highway
+crosswalk
+traffic light
+fountain
+statue
+graveyard
+haunted house
+treehouse
+sandcastle
+maze
+amusement park
+roller coaster
+ferris wheel
+carousel
+water park
+campsite
+harbor
+pier
+dock
+market
+mall
+parking lot
+elevator
+escalator
+balcony
+porch
+chimney sweep
+dungeon
+moat
+drawbridge
+throne room
+space station
+observatory
+laboratory
+greenhouse
+vineyard
+orchard
+ranch
+stable
+kennel
+dog house
+birdhouse
+bus
+skate park
+bowling alley
+ice rink
+ski lift
+mine
+oil rig
+dam
+castle tower
+wishing well
+
+# --- Vehicles and transport ---
+car
+truck
+taxi
+ambulance
+fire truck
+police car
+motorcycle
+bicycle
+scooter
+skateboard
+roller skates
+train
+subway
+tram
+airplane
+helicopter
+hot air balloon
+blimp
+boat
+ship
+sailboat
+canoe
+kayak
+submarine
+yacht
+tractor
+bulldozer
+crane
+forklift
+limousine
+van
+race car
+go-kart
+sled
+snowmobile
+wheelchair
+stroller
+parachute
+spaceship
+cable car
+rowboat
+pirate ship
+tank
+water scooter
+trailer
+tricycle
+unicycle
+monster truck
+school bus
+double-decker bus
+steam train
+glider
+jet
+hang glider
+raft
+ferry
+cruise ship
+tugboat
+gondola
+rickshaw
+horse carriage
+wagon
+camper van
+dump truck
+cement mixer
+garbage truck
+ice cream truck
+tow truck
+paddle boat
+steering wheel
+seatbelt
+tire
+traffic cone
+speed bump
+road sign
+stop sign
+parking meter
+license plate
+
+# --- Jobs and people ---
+doctor
+nurse
+dentist
+teacher
+firefighter
+police officer
+chef
+baker
+farmer
+pilot
+sailor
+soldier
+scientist
+artist
+painter
+musician
+singer
+dancer
+actor
+magician
+clown
+juggler
+mime
+photographer
+mechanic
+plumber
+electrician
+carpenter
+builder
+gardener
+cashier
+waiter
+mail carrier
+librarian
+judge
+lawyer
+detective
+spy
+pirate
+knight
+king
+queen
+prince
+princess
+cowboy
+ninja
+samurai
+viking
+caveman
+robot
+superhero
+villain
+lifeguard
+referee
+coach
+zookeeper
+barber
+tailor
+fisherman
+lumberjack
+miner
+explorer
+archaeologist
+beekeeper
+butler
+janitor
+baby
+grandma
+grandpa
+twins
+teenager
+bride
+groom
+student
+tourist
+hiker
+camper
+ballerina
+conductor
+DJ
+news reporter
+weather forecaster
+surgeon
+vet
+architect
+inventor
+mad scientist
+lifeguard tower
+jester
+mermaid
+pharaoh
+gladiator
+sheriff
+ranger
+shepherd
+blacksmith
+knight in armor
+royal guard
+snowboarder
+skateboarder
+surfer
+cheerleader
+mascot
+
+# --- Sports, games and hobbies ---
+soccer
+football
+basketball
+baseball
+tennis
+golf
+hockey
+volleyball
+bowling
+boxing
+wrestling
+karate
+fencing
+archery
+swimming
+diving
+surfing
+skiing
+snowboarding
+ice skating
+cycling
+running
+marathon
+hiking
+camping
+fishing
+rock climbing
+yoga
+gymnastics
+trophy
+medal
+whistle
+goal
+net
+racket
+dart
+dartboard
+chess
+checkers
+dice
+playing cards
+jigsaw puzzle
+kite
+yo-yo
+flying disc
+hoop
+jump rope
+trampoline
+slide
+swing
+seesaw
+sandbox
+video game
+board game
+hide and seek
+tug of war
+piñata
+soap bubble
+balloon
+water gun
+snowman
+snowball fight
+treasure hunt
+table tennis
+badminton
+cricket bat
+rugby
+lacrosse
+water polo
+sumo wrestling
+weightlifting
+push-up
+sit-up
+high jump
+long jump
+pole vault
+hurdles
+relay race
+finish line
+starting line
+scoreboard
+penalty kick
+slam dunk
+home run
+hole in one
+skipping rope
+marbles
+dominoes
+bingo
+magic trick
+card trick
+crossword
+sudoku
+knitting
+sewing machine
+pottery
+origami
+scrapbook
+stamp collection
+model train
+bird watching
+gardening
+fishing rod
+tackle box
+sleeping bag
+campfire
+compass needle
+
+# --- Music, art and entertainment ---
+guitar
+piano
+drum
+violin
+trumpet
+saxophone
+flute
+harp
+accordion
+microphone
+headphones
+speaker
+radio
+record player
+cello
+tambourine
+xylophone
+harmonica
+banjo
+triangle
+band
+orchestra
+concert
+ballet
+opera
+painting
+sculpture
+easel
+crayon
+marker
+sketch
+comic book
+cartoon
+movie
+camera
+film
+ticket
+stage
+spotlight
+karaoke
+disco ball
+music note
+drumsticks
+tuba
+trombone
+bagpipes
+ukulele
+maracas
+keyboard
+conductor's baton
+paint palette
+canvas
+mural
+graffiti
+self-portrait
+puppet
+puppet show
+magic show
+red carpet
+movie theater
+popcorn bucket
+3D glasses
+clapperboard
+director's chair
+applause
+encore
+talent show
+fashion show
+circus tent
+tightrope
+trapeze
+ringmaster
+fire breather
+fortune teller
+
+# --- Technology and science ---
+computer
+laptop
+computer mouse
+monitor
+phone
+smartphone
+tablet
+television
+printer
+drone
+wifi
+charger
+cable
+calculator
+joystick
+game controller
+game console
+virtual reality
+hard drive
+memory stick
+email
+password
+selfie
+emoji
+hashtag
+website
+internet
+electricity
+magnet
+compass
+microscope
+stopwatch
+hourglass
+sundial
+laser
+antenna
+solar panel
+wind turbine
+robot arm
+3D printer
+smartwatch
+power outlet
+vending machine
+cash machine
+light switch
+traffic camera
+security camera
+barcode
+battery charger
+loudspeaker
+walkie-talkie
+typewriter
+floppy disk
+cassette tape
+video tape
+radar
+sonar
+x-ray
+dna
+atom
+molecule
+test tube
+beaker
+magnifying glass
+lab coat
+volcano experiment
+circuit
+lightning rod
+rocket launch
+time machine
+teleporter
+hologram
+spacesuit
+space shuttle
+moon rover
+
+# --- Fantasy, myth and holidays ---
+dragon
+unicorn
+fairy
+wizard
+witch
+ghost
+vampire
+zombie
+werewolf
+mummy
+monster
+giant
+troll
+goblin
+elf
+dwarf
+phoenix
+griffin
+centaur
+genie
+magic wand
+crystal ball
+spell book
+cauldron
+broomstick
+treasure chest
+treasure map
+sword
+shield
+bow and arrow
+armor
+potion
+magic carpet
+santa claus
+christmas tree
+present
+stocking
+snow globe
+easter egg
+jack-o'-lantern
+firework
+birthday party
+wedding
+graduation
+valentine
+leprechaun
+tooth fairy
+easter bunny
+lantern
+scarecrow
+cobweb
+haunted castle
+sea monster
+kraken
+yeti
+bigfoot
+cyclops
+minotaur
+pegasus
+sphinx
+gargoyle
+pixie
+ogre
+dragon egg
+magic mirror
+glass slipper
+pumpkin carriage
+fairy godmother
+beanstalk
+golden goose
+flying broom
+invisibility cloak
+wishing star
+pot of gold
+crystal cave
+enchanted forest
+haunted forest
+skeleton key
+new year
+fireworks show
+party hat
+confetti
+birthday candle
+gift box
+wrapping paper
+christmas lights
+gingerbread house
+candy corn
+costume
+trick or treat
+egg hunt
+thanksgiving dinner
+mistletoe
+wreath
+sleigh
+north pole
+elf hat
+
+# --- Actions ---
+run
+jump
+swim
+fly
+dance
+sing
+sleep
+dream
+cry
+laugh
+smile
+sneeze
+cough
+yawn
+wink
+clap
+hug
+kiss
+climb
+crawl
+dive
+fall
+kick
+throw
+catch
+push
+pull
+lift
+carry
+read
+write
+draw
+cook
+bake
+eat
+drink
+bite
+chew
+lick
+brush teeth
+shave
+knit
+sew
+dig
+plant
+water the plants
+pour
+cut
+chop
+sweep
+juggle
+skip
+hop
+spin
+skate
+whisper
+shout
+listen
+think
+salute
+point
+stretch
+sit
+stand
+kneel
+bow
+shrug
+tickle
+sneak
+hide
+search
+build
+fix
+break
+melt
+freeze
+explode
+float
+blow
+pop
+grow
+shrink
+wobble
+snore
+sweat
+shiver
+faint
+blush
+somersault
+cartwheel
+handstand
+headstand
+moonwalk
+high five
+thumbs up
+peace sign
+facepalm
+tiptoe
+limp
+waddle
+gallop
+slither
+pounce
+bounce
+roll
+spill
+splash
+sprinkle
+stir
+flip
+fold
+tie a knot
+unlock
+knock
+peek
+stare
+nod
+shake hands
+take a photo
+make a wish
+blow out candles
+walk the dog
+feed the cat
+mow the lawn
+wash the car
+do the dishes
+go fishing
+fly a kite
+build a snowman
+ride a bike
+play catch
+play guitar
+brush hair
+tie shoes
+pick flowers
+climb a tree
+
+# --- Feelings ---
+happy
+sad
+angry
+scared
+surprised
+bored
+tired
+sick
+hungry
+thirsty
+confused
+proud
+shy
+excited
+nervous
+in love
+dizzy
+sleepy
+grumpy
+silly
+
+# --- Everyday things and ideas ---
+love
+peace
+heartbeat
+shadow
+reflection
+map
+globe
+flag
+anchor
+rope
+chain
+knot
+arrow
+target
+bullseye
+puzzle piece
+question mark
+exclamation mark
+dollar sign
+coin
+treasure
+gift
+ribbon
+paw print
+bubble gum
+sticker
+qr code
+receipt
+price tag
+shopping cart
+shopping bag
+cash register
+passport
+postcard
+souvenir
+picnic
+hammock
+sunscreen
+beach ball
+lifebuoy
+snorkel
+flippers
+surfboard
+deck chair
+sunburn
+ice cube
+lemonade stand
+bird nest
+beehive
+spider web
+anthill
+haystack
+horseshoe
+saddle
+fence
+gate
+well
+wheelbarrow
+watering can
+shovel
+rake
+lawn mower
+garden hose
+sprinkler
+compost
+birthday card
+love letter
+secret
+idea
+lightbulb moment
+shopping list
+homework
+report card
+school bag
+lunch break
+alarm
+wake up
+bedtime
+nightmare
+time
+money
+music
+noise
+silence
+hug and kiss
+friendship
+team
+family
+neighbor
+crowd
+queue
+traffic jam
+rush hour
+weekend
+vacation
+summer
+winter
+spring
+autumn
+morning
+night
+midnight
+noon
+birthday
+anniversary
+holiday
+road trip
+camping trip
+sleepover
+pillow fight
+tea party
+dinner party
+barbecue
+potluck
+food fight
+yard sale
+garage sale
+lost and found
+haunted mirror
+message in a bottle
+needle in a haystack
+cat and mouse
+early bird
+couch potato
+bookworm
+night owl
+copycat
+snowball
+sandwich board
+paper plane
+paper boat
+cardboard box
+bubble bath
+rubber duck
+teddy bear
+toy car
+toy soldier
+rag doll
+dollhouse
+jack-in-the-box
+rocking horse
+building blocks
+sandpit
+play dough
+coloring book
+water balloon
+glow stick
+sparkler
+pinwheel
+windsock
+weather vane
+scarecrow hat
+mailman bag

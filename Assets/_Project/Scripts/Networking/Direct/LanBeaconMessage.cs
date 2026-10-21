@@ -5,25 +5,30 @@ using System.Text;
 namespace Scrubble.Networking
 {
     /// <summary>
-    /// The small UDP packet a LAN host broadcasts: magic, protocol version, game port, player counts,
-    /// in-progress flag and a title. Parsing is defensive because anything on the LAN can send packets.
+    /// The small UDP packet a LAN host broadcasts: magic, protocol version, a random per-session id (so a
+    /// host announcing on several network adapters is listed once), game port, player counts, in-progress
+    /// flag and a title. Parsing is defensive because anything on the LAN can send packets.
     /// </summary>
     public readonly struct LanBeaconMessage
     {
         private const uint Magic = 0x42524353; // "SCRB"
         private const int MaxTitleBytes = 64;
+        // magic 4 + version 4 + session 8 + port 2 + players 1 + max 1 + in-progress 1 + title length 1.
+        private const int HeaderBytes = 22;
         public const int MaxPacketBytes = 128;
 
         public readonly int ProtocolVersion;
+        public readonly ulong SessionId;
         public readonly ushort GamePort;
         public readonly byte Players;
         public readonly byte MaxPlayers;
         public readonly bool InProgress;
         public readonly string Title;
 
-        public LanBeaconMessage(int protocolVersion, ushort gamePort, int players, int maxPlayers, bool inProgress, string title)
+        public LanBeaconMessage(int protocolVersion, ulong sessionId, ushort gamePort, int players, int maxPlayers, bool inProgress, string title)
         {
             ProtocolVersion = protocolVersion;
+            SessionId = sessionId;
             GamePort = gamePort;
             Players = (byte)Math.Clamp(players, 0, byte.MaxValue);
             MaxPlayers = (byte)Math.Clamp(maxPlayers, 0, byte.MaxValue);
@@ -41,6 +46,7 @@ namespace Scrubble.Networking
             {
                 writer.Write(Magic);
                 writer.Write(ProtocolVersion);
+                writer.Write(SessionId);
                 writer.Write(GamePort);
                 writer.Write(Players);
                 writer.Write(MaxPlayers);
@@ -54,8 +60,7 @@ namespace Scrubble.Networking
         public static bool TryParse(byte[] bytes, out LanBeaconMessage message)
         {
             message = default;
-            // Header: magic 4 + version 4 + port 2 + players 1 + max 1 + in-progress 1 + title length 1.
-            if (bytes == null || bytes.Length < 14 || bytes.Length > MaxPacketBytes)
+            if (bytes == null || bytes.Length < HeaderBytes || bytes.Length > MaxPacketBytes)
                 return false;
 
             try
@@ -65,6 +70,7 @@ namespace Scrubble.Networking
                     return false;
 
                 int version = reader.ReadInt32();
+                ulong sessionId = reader.ReadUInt64();
                 ushort port = reader.ReadUInt16();
                 byte players = reader.ReadByte();
                 byte maxPlayers = reader.ReadByte();
@@ -76,7 +82,7 @@ namespace Scrubble.Networking
                 if (title.Length != titleLength || port == 0)
                     return false;
 
-                message = new LanBeaconMessage(version, port, players, maxPlayers, inProgress, Encoding.UTF8.GetString(title));
+                message = new LanBeaconMessage(version, sessionId, port, players, maxPlayers, inProgress, Encoding.UTF8.GetString(title));
                 return true;
             }
             catch (EndOfStreamException)
