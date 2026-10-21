@@ -1,11 +1,21 @@
 namespace Scrubble.Core
 {
     /// <summary>
-    /// Set by UI text fields while the player is typing, so gameplay hotkeys (eraser, brush size, debug)
-    /// don't fire on the same key presses.
+    /// Whether gameplay controls (movement, look, hotkeys like eraser or throw) should pause because the player is
+    /// busy with the UI: typing in a text field, or driving a menu with the gamepad.
     /// </summary>
     public static class TextInputFocus
     {
-        public static bool IsTyping { get; set; }
+        private static bool typing;
+
+        /// <summary>True while typing or while a gamepad menu has focus. Setting it only changes the typing part.</summary>
+        public static bool IsTyping
+        {
+            get => typing || MenuFocus;
+            set => typing = value;
+        }
+
+        /// <summary>A menu or dialog has the gamepad's focus (set by the UI's gamepad navigator).</summary>
+        public static bool MenuFocus { get; set; }
     }
 }

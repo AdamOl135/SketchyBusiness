@@ -14,7 +14,7 @@ namespace Scrubble.Core
 
         private static PlayerSettings current;
 
-        /// <summary>Raised after <see cref="Apply"/> saves new settings.</summary>
+        /// <summary>Raised after <see cref="Apply"/> changes the settings.</summary>
         public static event Action Changed;
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
@@ -22,11 +22,29 @@ namespace Scrubble.Core
         /// <summary>The active settings (loaded on first use). Treat as read-only; change them through <see cref="Apply"/>.</summary>
         public static PlayerSettings Current => current ??= Load();
 
-        public static void Apply(PlayerSettings settings)
+        /// <summary>
+        /// Makes <paramref name="settings"/> current and tells everyone. Sliders preview changes with
+        /// <paramref name="persist"/> false and the Settings panel saves once on close (<see cref="SaveCurrent"/>).
+        /// </summary>
+        public static void Apply(PlayerSettings settings, bool persist = true)
         {
             current = settings.Clone();
-            Save(current);
+            current.Clamp();
+            if (persist)
+                Save(current);
             Changed?.Invoke();
+        }
+
+        public static void SaveCurrent() => Save(Current);
+
+        /// <summary>Reads a settings file's text; fields it lacks keep their defaults, values are clamped.</summary>
+        public static PlayerSettings FromJson(string json)
+        {
+            PlayerSettings settings = new();
+            if (!string.IsNullOrWhiteSpace(json))
+                JsonUtility.FromJsonOverwrite(json, settings);
+            settings.Clamp();
+            return settings;
         }
 
         private static PlayerSettings Load()
@@ -34,7 +52,7 @@ namespace Scrubble.Core
             try
             {
                 if (File.Exists(FilePath))
-                    return JsonUtility.FromJson<PlayerSettings>(File.ReadAllText(FilePath)) ?? new PlayerSettings();
+                    return FromJson(File.ReadAllText(FilePath));
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
             {

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8594c8dc2905cca459437720e7f591ee, type: 3}
+  m_Name: AccessoryCatalog
+  m_EditorClassIdentifier: Scrubble.Core::Scrubble.Core.AccessoryCatalog
+  entries:
+  - Id: party_hat
+    DisplayName: Party hat
+    Prefab: {fileID: 8019390015562430253, guid: 15393f3a1db2d254b84246e97ab13c67, type: 3}
+  - Id: propeller_cap
+    DisplayName: Propeller cap
+    Prefab: {fileID: 5239013968433558896, guid: 399854b869279bf4fab8eab8e35c3d32, type: 3}
+  - Id: robot_antenna
+    DisplayName: Robot antenna
+    Prefab: {fileID: 2359887570835804150, guid: 45121b7f49305bd4da1cdf1481fa310b, type: 3}
+  - Id: top_hat
+    DisplayName: Tiny top hat
+    Prefab: {fileID: 8211789593310323067, guid: 051e317d97adb614084117c86043cbae, type: 3}

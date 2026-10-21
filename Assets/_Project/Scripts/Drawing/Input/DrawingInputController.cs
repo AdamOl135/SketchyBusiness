@@ -8,7 +8,7 @@ namespace Scrubble.Drawing
     /// <summary>
     /// Reads pointer input (Input System) while drawing is allowed, paints the local echo immediately,
     /// and emits <see cref="StrokeBatch"/>es for the network layer. Knows nothing about networking.
-    /// Gamepad drawing later plugs in via a virtual mouse driving the same Point/Draw actions.
+    /// With a gamepad, the <see cref="GamepadCursor"/> replaces the pointer position and RT is bound to Draw.
     /// </summary>
     public sealed class DrawingInputController : MonoBehaviour
     {
@@ -24,6 +24,8 @@ namespace Scrubble.Drawing
         [SerializeField] private InputActionReference toggleEraserAction;
         [SerializeField] private InputActionReference brushSizeUpAction;
         [SerializeField] private InputActionReference brushSizeDownAction;
+        [Tooltip("Optional stick-driven cursor for gamepad drawing.")]
+        [SerializeField] private GamepadCursor gamepadCursor;
 
         private StrokeRecorder recorder;
         private bool inputEnabled;
@@ -48,6 +50,8 @@ namespace Scrubble.Drawing
                 if (!value)
                     EndStroke();
                 inputEnabled = value;
+                if (gamepadCursor != null)
+                    gamepadCursor.Visible = value;
                 InputEnabledChanged?.Invoke(value);
             }
         }
@@ -85,7 +89,7 @@ namespace Scrubble.Drawing
                 return;
 
             float now = Time.unscaledTime;
-            Vector2 screenPosition = pointAction.action.ReadValue<Vector2>();
+            Vector2 screenPosition = gamepadCursor != null && gamepadCursor.InUse ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>();
 
             if (!recorder.IsRecording)
             {

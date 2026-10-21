@@ -15,8 +15,6 @@ namespace Scrubble.World
     {
         [SerializeField] private PlayerAvatar avatar;
         [SerializeField] private TMP_Text label;
-        [SerializeField] private string drawingLabel = "drawing";
-        [SerializeField] private string guessedLabel = "guessed!";
 
         private MatchNetworkState state;
         private MatchRoster roster;
@@ -66,11 +64,11 @@ namespace Scrubble.World
             string status = string.Empty;
             if (state != null && state.IsActive && state.Drawer == player &&
                 (state.Phase == MatchPhase.ChoosingWord || state.Phase == MatchPhase.Drawing))
-                status = $"\n<size=70%><color=#4FA3E0>{drawingLabel}</color></size>";
+                status = $"\n<size=70%><color=#4FA3E0>{Loc.Get("NameTagDrawing")}</color></size>";
             else if (roster != null && roster.TryGet(player, out RosterEntry entry) && entry.Guessed)
-                status = $"\n<size=70%><color=#3FAE5A>{guessedLabel}</color></size>";
+                status = $"\n<size=70%><color=#3FAE5A>{Loc.Get("NameTagGuessed")}</color></size>";
 
-            label.text = $"<color=#{PlayerColors.HexFor(player)}>{displayName}</color>{status}";
+            label.text = $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColors.Readable(MatchRoster.ColorOf(player)))}>{displayName}</color>{status}";
         }
     }
 }

@@ -4,12 +4,27 @@ using UnityEngine;
 namespace Scrubble.World
 {
     /// <summary>
-    /// Builds the placeholder avatar body: a smooth egg (wider at the bottom, like a wobble doll) with a
-    /// painted face band baked into vertex colors. The band edges get duplicated rings so the paint line
-    /// stays crisp. Generated in code so the art pass can simply swap in a real model.
+    /// Builds the placeholder avatar body: a smooth egg (wider at the bottom, like a wobble doll) with painted
+    /// bands baked into vertex colors: the dark face band and thin mecha panel seams. Band edges get duplicated
+    /// rings so the paint lines stay crisp. Generated in code so the art pass can simply swap in a real model.
     /// </summary>
     public static class EggMesh
     {
+        /// <summary>A painted ring between two heights (fractions of the egg's height).</summary>
+        public struct Band
+        {
+            public float Bottom;
+            public float Top;
+            public Color Color;
+
+            public Band(float bottom, float top, Color color)
+            {
+                Bottom = bottom;
+                Top = top;
+                Color = color;
+            }
+        }
+
         public struct Settings
         {
             public float Height;
@@ -19,10 +34,8 @@ namespace Scrubble.World
             public int Rings;
             public int Sectors;
             public Color BodyColor;
-            public Color BandColor;
-            /// <summary>Face band span as fractions of the height.</summary>
-            public float BandBottom;
-            public float BandTop;
+            /// <summary>Non-overlapping painted bands (multiplied with the player's colour by the shader).</summary>
+            public Band[] Bands;
 
             public static Settings Default => new()
             {
@@ -32,9 +45,12 @@ namespace Scrubble.World
                 Rings = 28,
                 Sectors = 32,
                 BodyColor = Color.white,
-                BandColor = new Color(0.35f, 0.3f, 0.32f),
-                BandBottom = 0.66f,
-                BandTop = 0.8f
+                Bands = new[]
+                {
+                    new Band(0.27f, 0.285f, new Color(0.62f, 0.62f, 0.66f)), // Lower panel seam.
+                    new Band(0.48f, 0.495f, new Color(0.62f, 0.62f, 0.66f)), // Upper panel seam.
+                    new Band(0.66f, 0.8f, new Color(0.35f, 0.3f, 0.32f))     // Face band.
+                }
             };
         }
 
@@ -75,12 +91,13 @@ namespace Scrubble.World
                 {
                     int a = r * stride + s;
                     int b = a + stride;
+                    // Clockwise seen from outside (Unity's front face), so the surface faces out.
                     triangles.Add(a);
-                    triangles.Add(b);
-                    triangles.Add(a + 1);
                     triangles.Add(a + 1);
                     triangles.Add(b);
+                    triangles.Add(a + 1);
                     triangles.Add(b + 1);
+                    triangles.Add(b);
                 }
             }
 
@@ -96,32 +113,59 @@ namespace Scrubble.World
 
         private static List<(float, Color)> BuildRings(Settings settings)
         {
+            var edges = new List<float>();
+            if (settings.Bands != null)
+            {
+                foreach (Band band in settings.Bands)
+                {
+                    edges.Add(band.Bottom);
+                    edges.Add(band.Top);
+                }
+            }
+            edges.Sort();
+
             var rings = new List<(float, Color)>();
             int count = Mathf.Max(4, settings.Rings);
-            bool bandStarted = false;
-            bool bandEnded = false;
-
+            int nextEdge = 0;
             for (int i = 0; i <= count; i++)
             {
                 float h = i / (float)count;
-                if (!bandStarted && h >= settings.BandBottom)
+
+                // Each band edge gets two rings at the same height: the colour below and the colour above.
+                while (nextEdge < edges.Count && edges[nextEdge] <= h)
                 {
-                    rings.Add((settings.BandBottom, settings.BodyColor));
-                    rings.Add((settings.BandBottom, settings.BandColor));
-                    bandStarted = true;
-                }
-                if (!bandEnded && h >= settings.BandTop)
-                {
-                    rings.Add((settings.BandTop, settings.BandColor));
-                    rings.Add((settings.BandTop, settings.BodyColor));
-                    bandEnded = true;
+                    float edge = edges[nextEdge++];
+                    rings.Add((edge, ColorAt(settings, edge - 1e-4f)));
+                    rings.Add((edge, ColorAt(settings, edge + 1e-4f)));
                 }
 
-                bool inBand = h > settings.BandBottom && h < settings.BandTop;
-                if (!Mathf.Approximately(h, settings.BandBottom) && !Mathf.Approximately(h, settings.BandTop))
-                    rings.Add((h, inBand ? settings.BandColor : settings.BodyColor));
+                if (!IsEdge(edges, h))
+                    rings.Add((h, ColorAt(settings, h)));
             }
             return rings;
+        }
+
+        private static Color ColorAt(Settings settings, float h)
+        {
+            if (settings.Bands != null)
+            {
+                foreach (Band band in settings.Bands)
+                {
+                    if (h > band.Bottom && h < band.Top)
+                        return band.Color;
+                }
+            }
+            return settings.BodyColor;
+        }
+
+        private static bool IsEdge(List<float> edges, float h)
+        {
+            foreach (float edge in edges)
+            {
+                if (Mathf.Approximately(edge, h))
+                    return true;
+            }
+            return false;
         }
     }
 }

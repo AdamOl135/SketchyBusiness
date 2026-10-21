@@ -12,12 +12,35 @@ namespace Scrubble.EditorTools
     /// <summary>uGUI construction helpers shared by the scene builders (placeholder look only).</summary>
     public static partial class ScrubbleSceneBuilder
     {
-        private static readonly Color BackgroundColor = new(0.12f, 0.13f, 0.19f);
-        private static readonly Color PanelColor = new(0.18f, 0.2f, 0.28f);
-        private static readonly Color OverlayColor = new(0.14f, 0.16f, 0.23f, 1f);
-        private static readonly Color ButtonColor = new(0.92f, 0.93f, 0.97f);
-        private static readonly Color ButtonTextColor = new(0.1f, 0.1f, 0.15f);
-        private static readonly Color DimColor = new(0f, 0f, 0f, 0.6f);
+        private const string UiThemePath = ConfigFolder + "/UiTheme.asset";
+
+        /// <summary>English text → string table key, loaded once per build (see <see cref="Localize"/>).</summary>
+        private static System.Collections.Generic.Dictionary<string, string> englishKeys;
+
+        /// <summary>
+        /// Static labels whose text is a table entry get a <see cref="LocalizedText"/>, so they follow the language at
+        /// runtime. Text that code fills in later starts empty or with a placeholder that is not in the table.
+        /// </summary>
+        private static void Localize(TMP_Text text)
+        {
+            englishKeys ??= ScrubbleLocalizationSetup.EnglishReverseLookup();
+            if (string.IsNullOrEmpty(text.text) || !englishKeys.TryGetValue(text.text, out string key))
+                return;
+            text.gameObject.AddComponent<LocalizedText>().Configure(key, text);
+        }
+
+        /// <summary>The UI theme asset (created with defaults the first time).</summary>
+        private static UiTheme Theme => LoadOrCreate<UiTheme>(UiThemePath);
+
+        private static Color Tint(ThemeColor role) => Theme.Get(role);
+
+        /// <summary>Lets <paramref name="graphic"/> follow the theme: its colour (when <paramref name="applyColor"/>) and font.</summary>
+        private static void AddTheme(Graphic graphic, ThemeColor role, bool applyColor = true)
+        {
+            if (!graphic.TryGetComponent(out Themed themed))
+                themed = graphic.gameObject.AddComponent<Themed>();
+            themed.Configure(Theme, role, applyColor);
+        }
 
         private static Sprite UiSprite => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         private static Sprite KnobSprite => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -31,7 +54,8 @@ namespace Scrubble.EditorTools
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = BackgroundColor;
+            camera.backgroundColor = Tint(ThemeColor.Background);
+            camera.cullingMask = ~(1 << EnsureLayer(PreviewLayerName));
             cameraObject.AddComponent<AudioListener>();
         }
 
@@ -40,6 +64,7 @@ namespace Scrubble.EditorTools
             var eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();
             eventSystem.AddComponent<InputSystemUIInputModule>();
+            eventSystem.AddComponent<GamepadNavigator>();
         }
 
         private static void CreateBootstrapGuard()
@@ -58,6 +83,7 @@ namespace Scrubble.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            canvasObject.AddComponent<UiScaler>(); // Settings > Display > UI scale.
 
             canvasObject.AddComponent<GraphicRaycaster>();
             return canvas;
@@ -101,6 +127,20 @@ namespace Scrubble.EditorTools
             return image;
         }
 
+        private static Image CreateImage(string name, Transform parent, ThemeColor role, bool raycastTarget = true)
+        {
+            Image image = CreateImage(name, parent, Tint(role), raycastTarget);
+            AddTheme(image, role);
+            return image;
+        }
+
+        private static Image CreatePanel(string name, Transform parent, ThemeColor role)
+        {
+            Image image = CreatePanel(name, parent, Tint(role));
+            AddTheme(image, role);
+            return image;
+        }
+
         private static Image CreatePanel(string name, Transform parent, Color color)
         {
             Image image = CreateImage(name, parent, color);
@@ -127,8 +167,10 @@ namespace Scrubble.EditorTools
             text.fontSize = fontSize;
             text.fontStyle = style;
             text.alignment = alignment;
-            text.color = Color.white;
+            text.color = Tint(ThemeColor.Text);
             text.raycastTarget = false;
+            AddTheme(text, ThemeColor.Text, applyColor: false); // Font only: code often recolours text.
+            Localize(text);
             text.textWrappingMode = TextWrappingModes.Normal;
             return text;
         }
@@ -139,14 +181,32 @@ namespace Scrubble.EditorTools
             image.rectTransform.sizeDelta = size;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            Highlight(button);
+            image.gameObject.AddComponent<ButtonSound>();
             return button;
+        }
+
+        /// <summary>A clear tint on the control the gamepad has selected.</summary>
+        private static void Highlight(Selectable selectable)
+        {
+            ColorBlock colors = selectable.colors;
+            colors.selectedColor = new Color(0.6f, 0.95f, 0.7f);
+            colors.highlightedColor = new Color(0.85f, 0.95f, 1f);
+            selectable.colors = colors;
+        }
+
+        /// <summary>Lets the gamepad drive <paramref name="root"/> (see <see cref="FocusRoot"/>).</summary>
+        private static void AddFocusRoot(GameObject root, int priority, bool modal, Selectable first = null, Button cancel = null)
+        {
+            root.AddComponent<FocusRoot>().Configure(first, cancel, priority, modal);
         }
 
         private static Button CreateTextButton(string name, Transform parent, string label, Vector2 size, float fontSize = 22f)
         {
-            Button button = CreateSimpleButton(name, parent, size, ButtonColor);
+            Button button = CreateSimpleButton(name, parent, size, Tint(ThemeColor.Button));
+            AddTheme(button.targetGraphic, ThemeColor.Button);
             TMP_Text text = CreateText("Label", button.transform, label, fontSize, FontStyles.Bold, TextAlignmentOptions.Center);
-            text.color = ButtonTextColor;
+            AddTheme(text, ThemeColor.ButtonText);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(text.rectTransform, 4f);
             return button;
@@ -159,6 +219,7 @@ namespace Scrubble.EditorTools
             fieldObject.transform.SetParent(parent, false);
 
             var field = fieldObject.GetComponent<TMP_InputField>();
+            Highlight(field);
             field.textComponent.fontSize = fontSize;
             field.lineType = multiLine ? TMP_InputField.LineType.MultiLineNewline : TMP_InputField.LineType.SingleLine;
             if (multiLine)
@@ -166,6 +227,7 @@ namespace Scrubble.EditorTools
             if (field.placeholder is TMP_Text placeholderText)
             {
                 placeholderText.text = placeholder;
+                Localize(placeholderText);
                 placeholderText.fontSize = fontSize;
                 if (multiLine)
                     placeholderText.alignment = TextAlignmentOptions.TopLeft;
@@ -188,6 +250,7 @@ namespace Scrubble.EditorTools
             dropdownObject.name = name;
             dropdownObject.transform.SetParent(parent, false);
             var dropdown = dropdownObject.GetComponent<TMP_Dropdown>();
+            Highlight(dropdown);
             dropdown.captionText.fontSize = 20f;
             dropdown.itemText.fontSize = 20f;
             return dropdown;
@@ -198,12 +261,12 @@ namespace Scrubble.EditorTools
             RectTransform row = CreateRect(name, parent);
             var toggle = row.gameObject.AddComponent<Toggle>();
 
-            Image box = CreatePanel("Box", row, ButtonColor);
+            Image box = CreatePanel("Box", row, ThemeColor.Button);
             Place(box.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), 0f, 0f, 0f, 0f);
             box.rectTransform.sizeDelta = new Vector2(30f, 30f);
             box.rectTransform.anchoredPosition = new Vector2(15f, 0f);
 
-            Image check = CreateImage("Check", box.transform, ButtonTextColor, false);
+            Image check = CreateImage("Check", box.transform, ThemeColor.ButtonText, false);
             check.sprite = CheckmarkSprite;
             Stretch(check.rectTransform, 3f);
 
@@ -213,6 +276,7 @@ namespace Scrubble.EditorTools
 
             toggle.targetGraphic = box;
             toggle.graphic = check;
+            Highlight(toggle);
             return toggle;
         }
 
@@ -297,15 +361,15 @@ namespace Scrubble.EditorTools
             Stretch(holder);
             var dialog = holder.gameObject.AddComponent<ConfirmDialog>();
 
-            Image dim = CreateImage("Dim", holder, DimColor);
+            Image dim = CreateImage("Dim", holder, ThemeColor.Dim);
             Stretch(dim.rectTransform);
 
-            Image box = CreatePanel("Box", dim.transform, OverlayColor);
+            Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
             box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             box.rectTransform.sizeDelta = new Vector2(620f, 260f);
             AddVerticalLayout(box.gameObject, 28, 24f, TextAnchor.MiddleCenter);
 
-            TMP_Text message = CreateText("Message", box.transform, "Are you sure?", 28f, FontStyles.Bold, TextAlignmentOptions.Center);
+            TMP_Text message = CreateText("Message", box.transform, MatchText.AreYouSure, 28f, FontStyles.Bold, TextAlignmentOptions.Center);
             Size(message, height: 90f);
 
             RectTransform buttons = CreateRect("Buttons", box.transform);
@@ -317,6 +381,7 @@ namespace Scrubble.EditorTools
             Size(cancel, 200f, 56f);
 
             Wire(dialog, ("root", dim.gameObject), ("message", message), ("confirmButton", yes), ("cancelButton", cancel));
+            AddFocusRoot(dim.gameObject, 40, modal: true, first: cancel, cancel: cancel);
             return dialog;
         }
     }

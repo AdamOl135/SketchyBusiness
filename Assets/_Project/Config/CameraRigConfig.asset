@@ -26,7 +26,7 @@ MonoBehaviour:
   collisionRadius: 0.25
   followSmoothing: 12
   focusTurnSpeed: 6
-  drawingFieldOfView: 64
+  drawingFieldOfView: 57
   followFieldOfView: 60
   modeBlendSpeed: 6
   aimDistance: 2.6

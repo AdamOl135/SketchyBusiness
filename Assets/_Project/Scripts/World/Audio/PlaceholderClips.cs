@@ -8,17 +8,26 @@ namespace Scrubble.World
         TomatoPlop,
         ShakeBoom,
         PickUp,
-        Wipe
+        Wipe,
+        UiClick,
+        CorrectGuess,
+        CloseGuess,
+        TurnStart,
+        TimerTick,
+        GameOver
     }
 
     /// <summary>
-    /// Placeholder sound effects synthesized in code (no audio files yet). The audio pass replaces these with real
-    /// clips assigned in the inspector; until then each clip is generated once and cached.
+    /// Fallback sound effects synthesized in code, used for any <see cref="Sfx"/> without a real clip assigned on the
+    /// <see cref="SfxPlayer"/>. Each clip is generated once and cached.
     /// </summary>
     public static class PlaceholderClips
     {
         private const int SampleRate = 44100;
-        private static readonly AudioClip[] cache = new AudioClip[5];
+        private static readonly AudioClip[] cache = new AudioClip[System.Enum.GetValues(typeof(Sfx)).Length];
+
+        /// <summary>Interface sounds use the UI volume; everything else the effects volume.</summary>
+        public static bool IsInterface(Sfx sfx) => sfx == Sfx.UiClick;
 
         public static AudioClip Get(Sfx sfx)
         {
@@ -34,8 +43,30 @@ namespace Scrubble.World
             Sfx.TomatoPlop => Build("TomatoPlop", 0.32f, Plop),
             Sfx.ShakeBoom => Build("ShakeBoom", 0.6f, Boom),
             Sfx.PickUp => Build("PickUp", 0.18f, Blip),
-            _ => Build("Wipe", 0.16f, Squish)
+            Sfx.Wipe => Build("Wipe", 0.16f, Squish),
+            Sfx.UiClick => Build("UiClick", 0.05f, Click),
+            Sfx.CorrectGuess => Build("CorrectGuess", 0.5f, (t, d, n) => Notes(t, 0.16f, 880f, 1318.5f)),
+            Sfx.CloseGuess => Build("CloseGuess", 0.24f, (t, d, n) => Notes(t, 0.1f, 659.3f, 659.3f)),
+            Sfx.TurnStart => Build("TurnStart", 0.5f, (t, d, n) => Notes(t, 0.12f, 523.3f, 659.3f, 784f)),
+            Sfx.TimerTick => Build("TimerTick", 0.04f, Tick),
+            _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };
+
+        /// <summary>A short melody: each note lasts <paramref name="noteSeconds"/>, the last one rings out.</summary>
+        private static float Notes(float t, float noteSeconds, params float[] frequencies)
+        {
+            int index = Mathf.Min((int)(t / noteSeconds), frequencies.Length - 1);
+            float local = t - index * noteSeconds;
+            float decay = index == frequencies.Length - 1 ? 5f : 14f;
+            float tone = Mathf.Sin(2f * Mathf.PI * frequencies[index] * local) + 0.3f * Mathf.Sin(4f * Mathf.PI * frequencies[index] * local);
+            return tone * Mathf.Exp(-local * decay) * 0.3f;
+        }
+
+        private static float Click(float t, float duration, System.Random noise) =>
+            Mathf.Sin(2f * Mathf.PI * 1800f * t) * Mathf.Exp(-t * 120f) * 0.35f + Noise(noise) * Mathf.Exp(-t * 400f) * 0.15f;
+
+        private static float Tick(float t, float duration, System.Random noise) =>
+            Mathf.Sin(2f * Mathf.PI * 1200f * t) * Mathf.Exp(-t * 90f) * 0.35f;
 
         private delegate float Generator(float time, float duration, System.Random noise);
 

@@ -30,7 +30,7 @@ namespace Scrubble.World
 
         [Header("Drawing view")]
         [Tooltip("Wide enough that the screen sits between the HUD side panels.")]
-        [SerializeField] private float drawingFieldOfView = 64f;
+        [SerializeField] private float drawingFieldOfView = 57f;
         [SerializeField] private float followFieldOfView = 60f;
         [SerializeField] private float modeBlendSpeed = 6f;
 

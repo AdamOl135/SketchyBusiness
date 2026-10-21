@@ -10,7 +10,8 @@
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.Localization"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

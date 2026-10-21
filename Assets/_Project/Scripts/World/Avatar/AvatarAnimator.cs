@@ -22,6 +22,7 @@ namespace Scrubble.World
         private Vector3 bodyRest;
         private Quaternion leftArmRest;
         private Quaternion rightArmRest;
+        private Quaternion tailRest;
 
         private void Awake()
         {
@@ -31,6 +32,8 @@ namespace Scrubble.World
             bodyRest = rig.Body.localPosition;
             leftArmRest = rig.LeftArm.localRotation;
             rightArmRest = rig.RightArm.localRotation;
+            if (rig.Tail != null)
+                tailRest = rig.Tail.localRotation;
         }
 
         /// <summary>Overhand throw with the right arm (triggered on every machine when a launch arrives).</summary>
@@ -70,6 +73,13 @@ namespace Scrubble.World
             float liftRight = Mathf.Max(0f, -Mathf.Cos(phase)) * config.FootLift * walk;
             rig.LeftFoot.localPosition = leftFootRest + new Vector3(0f, liftLeft, -step);
             rig.RightFoot.localPosition = rightFootRest + new Vector3(0f, liftRight, step);
+
+            // The tail swishes lazily when idle and quicker, wider while walking.
+            if (rig.Tail != null)
+            {
+                float swish = Mathf.Sin(Time.time * config.TailSwaySpeed * (1f + walk)) * config.TailSwayDegrees * (1f + walk);
+                rig.Tail.localRotation = tailRest * Quaternion.Euler(0f, swish, 0f);
+            }
         }
 
         /// <summary>Arm wind-up then swing forward: 0 → back → over the top → rest, over the throw time.</summary>

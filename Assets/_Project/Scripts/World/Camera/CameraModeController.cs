@@ -185,15 +185,19 @@ namespace Scrubble.World
             bool wantsMouseLook = !typing && lookHoldAction.action.IsPressed() && !IsPointerOverUi();
             SetMouseLook(wantsMouseLook || (mouseLooking && lookHoldAction.action.IsPressed()));
 
+            PlayerSettings settings = PlayerSettingsStore.Current;
+            float invert = settings.InvertY ? -1f : 1f;
             if (fromGamepad && !typing)
             {
-                yaw += look.x * config.StickSensitivity * deltaTime;
-                pitch -= look.y * config.StickSensitivity * deltaTime;
+                float speed = config.StickSensitivity * settings.StickSensitivity * deltaTime;
+                yaw += look.x * speed;
+                pitch -= look.y * speed * invert;
             }
             else if (mouseLooking)
             {
-                yaw += look.x * config.MouseSensitivity;
-                pitch -= look.y * config.MouseSensitivity;
+                float speed = config.MouseSensitivity * settings.MouseSensitivity;
+                yaw += look.x * speed;
+                pitch -= look.y * speed * invert;
             }
             pitch = Mathf.Clamp(pitch, config.MinPitch, config.MaxPitch);
 

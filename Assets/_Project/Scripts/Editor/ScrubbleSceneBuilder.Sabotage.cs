@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Scrubble.EditorTools
 {
-    /// <summary>Sabotage: network controller, theater hooks, placeholder props, HUD, splat overlay and settings panel.</summary>
+    /// <summary>Sabotage: network controller, theater hooks, placeholder props, HUD and splat overlay.</summary>
     public static partial class ScrubbleSceneBuilder
     {
         private struct SabotageRefs
@@ -33,7 +33,6 @@ namespace Scrubble.EditorTools
             var world = root.AddComponent<TheaterSabotageWorld>();
             var aim = root.AddComponent<ThrowAim>();
             var pickupInput = root.AddComponent<PickupInput>();
-            root.AddComponent<SfxPlayer>();
 
             var projectiles = new GameObject("Projectiles").AddComponent<ProjectileVisuals>();
             projectiles.transform.SetParent(root.transform, false);
@@ -130,19 +129,19 @@ namespace Scrubble.EditorTools
             dot.sprite = KnobSprite;
             Stretch(dot.rectTransform, 14f);
 
-            Image ammo = CreatePanel("Ammo Panel", holder, HudPanelColor);
+            Image ammo = CreatePanel("Ammo Panel", holder, ThemeColor.HudPanel);
             ammo.raycastTarget = false;
             ammo.rectTransform.anchorMin = ammo.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             ammo.rectTransform.pivot = new Vector2(0.5f, 0f);
-            ammo.rectTransform.sizeDelta = new Vector2(560f, 92f);
+            ammo.rectTransform.sizeDelta = new Vector2(420f, 64f);
             ammo.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
-            AddVerticalLayout(ammo.gameObject, 10, 2f, TextAnchor.MiddleCenter);
-            TMP_Text ammoText = CreateText("Ammo", ammo.transform, string.Empty, 26f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Size(ammoText, height: 38f);
-            TMP_Text status = CreateText("Status", ammo.transform, string.Empty, 19f, FontStyles.Italic, TextAlignmentOptions.Center);
-            Size(status, height: 28f);
+            AddVerticalLayout(ammo.gameObject, 6, 0f, TextAnchor.MiddleCenter);
+            TMP_Text ammoText = CreateText("Ammo", ammo.transform, string.Empty, 19f, FontStyles.Bold, TextAlignmentOptions.Center);
+            Size(ammoText, height: 28f);
+            TMP_Text status = CreateText("Status", ammo.transform, string.Empty, 14f, FontStyles.Italic, TextAlignmentOptions.Center);
+            Size(status, height: 20f);
 
-            Image prompt = CreatePanel("Pickup Prompt", holder, HudPanelColor);
+            Image prompt = CreatePanel("Pickup Prompt", holder, ThemeColor.HudPanel);
             prompt.raycastTarget = false;
             prompt.rectTransform.anchorMin = prompt.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             prompt.rectTransform.sizeDelta = new Vector2(220f, 50f);
@@ -189,35 +188,6 @@ namespace Scrubble.EditorTools
             var overlay = container.gameObject.AddComponent<SplatOverlay>();
             Wire(overlay, ("sabotage", sabotage), ("state", state), ("container", container), ("splatTemplate", template),
                 ("wipeHint", hint), ("wipeAction", ActionReference("Sabotage", "Wipe")));
-        }
-
-        /// <summary>The player's own settings dialog (menu and in-game), opened by <paramref name="openButton"/>.</summary>
-        private static void CreateSettingsPanel(Transform parent, Button openButton)
-        {
-            RectTransform holder = CreateRect("Settings Panel", parent);
-            Stretch(holder);
-            var panel = holder.gameObject.AddComponent<SettingsPanel>();
-
-            Image dim = CreateImage("Dim", holder, DimColor);
-            Stretch(dim.rectTransform);
-            Image box = CreatePanel("Box", dim.transform, OverlayColor);
-            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            box.rectTransform.sizeDelta = new Vector2(560f, 320f);
-            AddVerticalLayout(box.gameObject, 28, 14f);
-
-            Size(CreateText("Title", box.transform, MatchText.Settings, 34f, FontStyles.Bold), height: 46f);
-            Size(CreateText("Accessibility", box.transform, MatchText.Accessibility, 24f, FontStyles.Bold), height: 34f);
-            Toggle shake = CreateToggle("Screen Shake", box.transform, MatchText.ScreenShakeOption);
-            Size(shake, height: 40f);
-            Size(CreateRect("Spacer", box.transform), flexibleHeight: 1f);
-
-            RectTransform buttons = CreateRect("Buttons", box.transform);
-            AddHorizontalLayout(buttons.gameObject, 0, 0f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 56f);
-            Button close = CreateTextButton("Close", buttons, MatchText.Close, Vector2.zero);
-            Size(close, 200f, 52f);
-
-            Wire(panel, ("openButton", openButton), ("root", dim.gameObject), ("closeButton", close), ("screenShakeToggle", shake));
         }
     }
 }

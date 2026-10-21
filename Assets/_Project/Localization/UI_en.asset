@@ -1,0 +1,655 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 3ac38f2044f1efc4d8d7293b0f8f4465, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2097836032
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139200
+    m_Localized: Waiting for the host to start...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139201
+    m_Localized: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139202
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333504
+    m_Localized: I'm ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333505
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333506
+    m_Localized: Start game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333507
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333508
+    m_Localized: Drawing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333509
+    m_Localized: Guessed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333510
+    m_Localized: Choose a word to draw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333511
+    m_Localized: Back to lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333512
+    m_Localized: Game over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333513
+    m_Localized: Saboteur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333514
+    m_Localized: Nobody scored this turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333515
+    m_Localized: ' (drawer)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333516
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333517
+    m_Localized: Close lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333518
+    m_Localized: Close the lobby for everyone?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333519
+    m_Localized: End the game for everyone?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333520
+    m_Localized: Leave the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333521
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333522
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333523
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333524
+    m_Localized: Copied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333525
+    m_Localized: Join code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333526
+    m_Localized: Friends outside your network need port {0} forwarded to this PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333527
+    m_Localized: Custom words only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333528
+    m_Localized: Chat filter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333529
+    m_Localized: Custom words (comma separated)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333530
+    m_Localized: '{0} custom words'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333531
+    m_Localized: Type your guess or chat here...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333532
+    m_Localized: Send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333533
+    m_Localized: "Left stick move  \xB7  A jump  \xB7  Right stick look  \xB7  LT look at screen  \xB7  Start menu  \xB7  View help"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333534
+    m_Localized: "WASD move  \xB7  Space jump  \xB7  Hold right mouse to look  \xB7  Scroll zoom  \xB7  F look at screen  \xB7  Enter chat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333535
+    m_Localized: (!)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333536
+    m_Localized: '{0} ms'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333537
+    m_Localized: Hold right mouse to aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333538
+    m_Localized: Hold LT to aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333539
+    m_Localized: "Left click: tomato  \xB7  Q: shake bomb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333540
+    m_Localized: "RT: tomato  \xB7  LB: shake bomb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333541
+    m_Localized: Ready to throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333542
+    m_Localized: Press R to wipe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333543
+    m_Localized: Press Y to wipe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333544
+    m_Localized: '[E] Pick up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333545
+    m_Localized: '[X] Pick up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333546
+    m_Localized: Hands full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333547
+    m_Localized: Throw them once you've guessed the word
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333548
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333549
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333550
+    m_Localized: Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333551
+    m_Localized: Screen shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333552
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333553
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527808
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527809
+    m_Localized: Master volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527810
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527811
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527812
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527813
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527814
+    m_Localized: Invert vertical look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527815
+    m_Localized: Stick sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527816
+    m_Localized: Window mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527817
+    m_Localized: Borderless fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527818
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527819
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527820
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527821
+    m_Localized: Native
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527822
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527823
+    m_Localized: Graphics quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527824
+    m_Localized: Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527825
+    m_Localized: UI scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527826
+    m_Localized: Customize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527827
+    m_Localized: Colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527828
+    m_Localized: Accessory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527829
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527830
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527831
+    m_Localized: Starting host...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527832
+    m_Localized: Connecting to {0}...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527833
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527834
+    m_Localized: Enter a valid join code or IP address.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527835
+    m_Localized: No games found on your network yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527836
+    m_Localized: Games on your network
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527837
+    m_Localized: 'Sabotage: Normal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527838
+    m_Localized: 'Sabotage: Low'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527839
+    m_Localized: 'Sabotage: Off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527840
+    m_Localized: Rounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527841
+    m_Localized: Draw time (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527842
+    m_Localized: Choose time (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527843
+    m_Localized: Word choices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527844
+    m_Localized: Letter hints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527845
+    m_Localized: Max players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527846
+    m_Localized: Round intro (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527847
+    m_Localized: Results (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527848
+    m_Localized: Game over (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527849
+    m_Localized: Need at least 2 players.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527850
+    m_Localized: Waiting for everyone to be ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527851
+    m_Localized: Add at least {0} custom words.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527852
+    m_Localized: Not enough players to continue. Back in the lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527853
+    m_Localized: The host ended the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527854
+    m_Localized: Round {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527855
+    m_Localized: '{0} is choosing a word...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527856
+    m_Localized: 'Your word: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527857
+    m_Localized: No word this turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527858
+    m_Localized: 'The word was: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527859
+    m_Localized: Everyone guessed it!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527860
+    m_Localized: Time's up!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527861
+    m_Localized: '{0} left the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527862
+    m_Localized: '{0} pts'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527863
+    m_Localized: "{0}. {1}  \u2014  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527864
+    m_Localized: "Tomatoes {0}  \xB7  Shake bombs {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527865
+    m_Localized: "Tomatoes {0} (+{1})  \xB7  Shake bombs {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527866
+    m_Localized: Carrying 1 tomato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527867
+    m_Localized: Carrying {0} tomatoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527868
+    m_Localized: Next throw in {0:0.0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527869
+    m_Localized: Not yet!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527870
+    m_Localized: No shake bombs left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527871
+    m_Localized: Out of tomatoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527872
+    m_Localized: Sabotage is off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527873
+    m_Localized: '[solved]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527874
+    m_Localized: '{0} joined.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527875
+    m_Localized: '{0} left.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527876
+    m_Localized: '{0} guessed the word!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527877
+    m_Localized: '{0} guessed the word! (+{1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527878
+    m_Localized: You're close!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527879
+    m_Localized: Slow down! You're sending messages too fast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527880
+    m_Localized: You can't give away the word!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527881
+    m_Localized: The word was <b>{0}</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527882
+    m_Localized: Someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527883
+    m_Localized: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527884
+    m_Localized: Chat & guesses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527885
+    m_Localized: Eraser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527886
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527887
+    m_Localized: Scrubble With Friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527888
+    m_Localized: Your name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527889
+    m_Localized: Join code or IP address
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527890
+    m_Localized: K7Q2M-9XA3B or 192.168.1.20:7777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527891
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527892
+    m_Localized: Host a game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527893
+    m_Localized: or type your public IP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527894
+    m_Localized: pizza, rocket, haunted house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527895
+    m_Localized: Are you sure?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527896
+    m_Localized: drawing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527897
+    m_Localized: guessed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527898
+    m_Localized: (in game)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527899
+    m_Localized: You left the session.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527900
+    m_Localized: The host left. The session has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527901
+    m_Localized: The host is running a different game version.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527902
+    m_Localized: The lobby is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527903
+    m_Localized: The host rejected the connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527904
+    m_Localized: You were removed from the lobby by the host.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527905
+    m_Localized: The host removed you from this lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527906
+    m_Localized: You are already in this lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527907
+    m_Localized: The host closed the lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527908
+    m_Localized: Could not start the session. Is the port already in use?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527909
+    m_Localized: Could not connect. Check the code and that the host is running.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527910
+    m_Localized: Disconnected from the host.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387168497664
+    m_Localized: Kick
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

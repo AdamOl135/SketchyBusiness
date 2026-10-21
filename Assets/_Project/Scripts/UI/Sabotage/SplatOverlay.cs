@@ -121,6 +121,8 @@ namespace Scrubble.UI
 
             Sync();
             wipeHint.gameObject.SetActive(!model.IsEmpty);
+            if (!model.IsEmpty)
+                wipeHint.text = InputPrompts.Pick(MatchText.WipeHint, MatchText.WipeHintGamepad);
         }
 
         private void Sync()

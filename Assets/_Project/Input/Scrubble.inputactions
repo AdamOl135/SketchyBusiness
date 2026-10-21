@@ -50,6 +50,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "CursorMove",
+                    "type": "Value",
+                    "id": "89ae6fae-e592-4793-8680-0f3352eccafa",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
                 }
             ],
             "bindings": [
@@ -151,6 +160,28 @@
                     "action": "BrushSizeDown",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "70fef80f-9d1c-4e5a-a3d0-aee9b0636a94",
+                    "path": "<Gamepad>/leftStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "CursorMove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8a78d301-794a-453f-b4fe-0726f892214d",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Draw",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -206,54 +237,441 @@
             "name": "Player",
             "id": "d43cfe06-acbe-4293-bdce-1d3e5f7a9b56",
             "actions": [
-                { "name": "Move", "type": "Value", "id": "e54d0f17-bdcf-43a4-8edf-2e4f6a8b0c67", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
-                { "name": "Look", "type": "Value", "id": "f65e1a28-cede-44b5-9fe0-3f5a7b9c1d78", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
-                { "name": "LookHold", "type": "Button", "id": "076f2b39-dfef-45c6-a0f1-4a6b8c0d2e89", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Jump", "type": "Button", "id": "18703c4a-e0fa-46d7-b102-5b7c9d1e3f9a", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Zoom", "type": "Value", "id": "29814d5b-f10b-47e8-8213-6c8d0e2f4aab", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "FocusScreen", "type": "Button", "id": "3a925e6c-021c-48f9-9324-7d9e1f3a5bbc", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "FocusChat", "type": "Button", "id": "4ba36f7d-132d-490a-a435-8eaf2a4b6ccd", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                {
+                    "name": "Move",
+                    "type": "Value",
+                    "id": "e54d0f17-bdcf-43a4-8edf-2e4f6a8b0c67",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Look",
+                    "type": "Value",
+                    "id": "f65e1a28-cede-44b5-9fe0-3f5a7b9c1d78",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "LookHold",
+                    "type": "Button",
+                    "id": "076f2b39-dfef-45c6-a0f1-4a6b8c0d2e89",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "id": "18703c4a-e0fa-46d7-b102-5b7c9d1e3f9a",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Zoom",
+                    "type": "Value",
+                    "id": "29814d5b-f10b-47e8-8213-6c8d0e2f4aab",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "FocusScreen",
+                    "type": "Button",
+                    "id": "3a925e6c-021c-48f9-9324-7d9e1f3a5bbc",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "FocusChat",
+                    "type": "Button",
+                    "id": "4ba36f7d-132d-490a-a435-8eaf2a4b6ccd",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Help",
+                    "type": "Button",
+                    "id": "0abde22d-514f-4501-b68e-1e4567e4d4ca",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
             ],
             "bindings": [
-                { "name": "WASD", "id": "5cb4708e-243e-4a1b-b546-9fb03b5c7dde", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
-                { "name": "up", "id": "6dc5819f-354f-4b2c-8657-a0c14c6d8eef", "path": "<Keyboard>/w", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Move", "isComposite": false, "isPartOfComposite": true },
-                { "name": "down", "id": "7ed692a0-4650-4c3d-9768-b1d25d7e9ff0", "path": "<Keyboard>/s", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Move", "isComposite": false, "isPartOfComposite": true },
-                { "name": "left", "id": "8fe7a3b1-5761-4d4e-a879-c2e36e8fa001", "path": "<Keyboard>/a", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Move", "isComposite": false, "isPartOfComposite": true },
-                { "name": "right", "id": "90f8b4c2-6872-4e5f-b98a-d3f47f9ab112", "path": "<Keyboard>/d", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Move", "isComposite": false, "isPartOfComposite": true },
-                { "name": "", "id": "a109c5d3-7983-4f60-8a9b-e4058a0bc223", "path": "<Gamepad>/leftStick", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Move", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "b21ad6e4-8a94-4071-9bac-f5169b1cd334", "path": "<Mouse>/delta", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Look", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "c32be7f5-9ba5-4182-acbd-0627ac2de445", "path": "<Gamepad>/rightStick", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Look", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "d43cf806-acb6-4293-bdce-1738bd3ef556", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "LookHold", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "e54d0917-bdc7-43a4-8edf-2849ce4f0667", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Jump", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "f65e1a28-ced8-44b5-9fe0-395adf5a1778", "path": "<Gamepad>/buttonSouth", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Jump", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "076f2b39-dfe9-45c6-a0f1-4a6be06b2889", "path": "<Mouse>/scroll/y", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Zoom", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "18703c4a-e0fa-46d7-b102-5b7cf17c3990", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "FocusScreen", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "29814d5b-f10b-47e8-8213-6c8d028d4aa1", "path": "<Gamepad>/leftTrigger", "interactions": "", "processors": "", "groups": "Gamepad", "action": "FocusScreen", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "3a925e6c-021c-48f9-9324-7d9e139e5bb2", "path": "<Keyboard>/enter", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "FocusChat", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "4ba36f7d-132d-490a-a435-8eaf24af6cc3", "path": "<Keyboard>/numpadEnter", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "FocusChat", "isComposite": false, "isPartOfComposite": false }
+                {
+                    "name": "WASD",
+                    "id": "5cb4708e-243e-4a1b-b546-9fb03b5c7dde",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "6dc5819f-354f-4b2c-8657-a0c14c6d8eef",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "7ed692a0-4650-4c3d-9768-b1d25d7e9ff0",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "8fe7a3b1-5761-4d4e-a879-c2e36e8fa001",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "90f8b4c2-6872-4e5f-b98a-d3f47f9ab112",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "a109c5d3-7983-4f60-8a9b-e4058a0bc223",
+                    "path": "<Gamepad>/leftStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b21ad6e4-8a94-4071-9bac-f5169b1cd334",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c32be7f5-9ba5-4182-acbd-0627ac2de445",
+                    "path": "<Gamepad>/rightStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d43cf806-acb6-4293-bdce-1738bd3ef556",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "LookHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e54d0917-bdc7-43a4-8edf-2849ce4f0667",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Jump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f65e1a28-ced8-44b5-9fe0-395adf5a1778",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Jump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "076f2b39-dfe9-45c6-a0f1-4a6be06b2889",
+                    "path": "<Mouse>/scroll/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Zoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "18703c4a-e0fa-46d7-b102-5b7cf17c3990",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "FocusScreen",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "29814d5b-f10b-47e8-8213-6c8d028d4aa1",
+                    "path": "<Gamepad>/leftTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "FocusScreen",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3a925e6c-021c-48f9-9324-7d9e139e5bb2",
+                    "path": "<Keyboard>/enter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "FocusChat",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4ba36f7d-132d-490a-a435-8eaf24af6cc3",
+                    "path": "<Keyboard>/numpadEnter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "FocusChat",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "285b5f38-58ec-4c63-b490-7cee4c9cba24",
+                    "path": "<Keyboard>/f1",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Help",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "82b5abd5-93a5-40fc-9cc3-4bad34469327",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Help",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
             ]
         },
         {
             "name": "Sabotage",
             "id": "a3a7b900-65b5-4ceb-ab17-d4716ddf60ac",
             "actions": [
-                { "name": "Aim", "type": "Button", "id": "422de92f-93d6-40af-afa6-b8c00da351a6", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Throw", "type": "Button", "id": "1b5a1577-27ab-41e7-ae55-f11df2e95ab0", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "ThrowShake", "type": "Button", "id": "08addb32-63e6-4a8e-99f1-5374fd1977da", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "PickUp", "type": "Button", "id": "0f2dd45e-af47-47b7-8d2d-790d6baf216e", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Wipe", "type": "Button", "id": "44761954-0703-42a7-9c41-5474cc74573f", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                {
+                    "name": "Aim",
+                    "type": "Button",
+                    "id": "422de92f-93d6-40af-afa6-b8c00da351a6",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Throw",
+                    "type": "Button",
+                    "id": "1b5a1577-27ab-41e7-ae55-f11df2e95ab0",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ThrowShake",
+                    "type": "Button",
+                    "id": "08addb32-63e6-4a8e-99f1-5374fd1977da",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PickUp",
+                    "type": "Button",
+                    "id": "0f2dd45e-af47-47b7-8d2d-790d6baf216e",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Wipe",
+                    "type": "Button",
+                    "id": "44761954-0703-42a7-9c41-5474cc74573f",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
             ],
             "bindings": [
-                { "name": "", "id": "d308d333-9e5f-4e54-9d97-2953363dd6d7", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Aim", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "9b9c45c7-fbc9-45fe-a422-5d605e4ae75b", "path": "<Gamepad>/leftTrigger", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Aim", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "f5cde327-36b5-4b16-b7e7-7fc106a12793", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Throw", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "9bec4e3a-6aed-4f91-9be0-90021098b8d9", "path": "<Gamepad>/rightTrigger", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Throw", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "ddb9185b-38f3-40a3-b1f4-24d729ab5d75", "path": "<Keyboard>/q", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "ThrowShake", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "9d520869-171d-4aa9-9c85-a777010d8fc6", "path": "<Gamepad>/leftShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "ThrowShake", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "1e35290b-d333-4ed6-881f-2e4a52ca4ba1", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "PickUp", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "c20676ce-66cb-452d-8c35-2860bd81bdbf", "path": "<Gamepad>/buttonWest", "interactions": "", "processors": "", "groups": "Gamepad", "action": "PickUp", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "73d4aef3-37ed-44c9-b8ad-0a45fdcba9f1", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Wipe", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "fe2bd398-bcc9-4641-b565-34e83c7d302e", "path": "<Gamepad>/buttonNorth", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Wipe", "isComposite": false, "isPartOfComposite": false }
+                {
+                    "name": "",
+                    "id": "d308d333-9e5f-4e54-9d97-2953363dd6d7",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9b9c45c7-fbc9-45fe-a422-5d605e4ae75b",
+                    "path": "<Gamepad>/leftTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f5cde327-36b5-4b16-b7e7-7fc106a12793",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Throw",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9bec4e3a-6aed-4f91-9be0-90021098b8d9",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Throw",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ddb9185b-38f3-40a3-b1f4-24d729ab5d75",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "ThrowShake",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9d520869-171d-4aa9-9c85-a777010d8fc6",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "ThrowShake",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1e35290b-d333-4ed6-881f-2e4a52ca4ba1",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "PickUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c20676ce-66cb-452d-8c35-2860bd81bdbf",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "PickUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "73d4aef3-37ed-44c9-b8ad-0a45fdcba9f1",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Wipe",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fe2bd398-bcc9-4641-b565-34e83c7d302e",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Wipe",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
             ]
         }
     ],

@@ -1,0 +1,660 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 3ac38f2044f1efc4d8d7293b0f8f4465
+  m_Entries:
+  - m_Id: 2097836032
+    m_Key: LobbyTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139200
+    m_Key: WaitingForHost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139201
+    m_Key: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139202
+    m_Key: NotReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333504
+    m_Key: MarkReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333505
+    m_Key: MarkNotReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333506
+    m_Key: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333507
+    m_Key: HostLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333508
+    m_Key: Drawing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333509
+    m_Key: GuessedLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333510
+    m_Key: ChooseAWord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333511
+    m_Key: BackToLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333512
+    m_Key: GameOverTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333513
+    m_Key: SaboteurLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333514
+    m_Key: NoPointsThisTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333515
+    m_Key: DrawerSuffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333516
+    m_Key: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333517
+    m_Key: CloseLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333518
+    m_Key: ConfirmCloseLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333519
+    m_Key: ConfirmEndGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333520
+    m_Key: ConfirmLeaveGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333521
+    m_Key: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333522
+    m_Key: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333523
+    m_Key: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333524
+    m_Key: Copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333525
+    m_Key: JoinCodeLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333526
+    m_Key: DirectAddressHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333527
+    m_Key: CustomWordsOnly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333528
+    m_Key: ChatFilter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333529
+    m_Key: CustomWordsLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333530
+    m_Key: CustomWordCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333531
+    m_Key: ChatPlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333532
+    m_Key: Send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333533
+    m_Key: ControlsHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333534
+    m_Key: ControlsHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333535
+    m_Key: HighPing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333536
+    m_Key: PingFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333537
+    m_Key: AimHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333538
+    m_Key: AimHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333539
+    m_Key: ThrowHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333540
+    m_Key: ThrowHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333541
+    m_Key: ThrowReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333542
+    m_Key: WipeHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333543
+    m_Key: WipeHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333544
+    m_Key: PickUpPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333545
+    m_Key: PickUpPromptGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333546
+    m_Key: HandsFull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333547
+    m_Key: CarryHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333548
+    m_Key: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333549
+    m_Key: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333550
+    m_Key: Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333551
+    m_Key: ScreenShakeOption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333552
+    m_Key: AudioSection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333553
+    m_Key: ControlsSection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527808
+    m_Key: DisplaySection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527809
+    m_Key: MasterVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527810
+    m_Key: MusicVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527811
+    m_Key: EffectsVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527812
+    m_Key: UiVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527813
+    m_Key: MouseSensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527814
+    m_Key: InvertY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527815
+    m_Key: StickSensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527816
+    m_Key: WindowMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527817
+    m_Key: WindowBorderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527818
+    m_Key: WindowFullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527819
+    m_Key: WindowWindowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527820
+    m_Key: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527821
+    m_Key: NativeResolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527822
+    m_Key: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527823
+    m_Key: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527824
+    m_Key: DefaultQuality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527825
+    m_Key: UiScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527826
+    m_Key: Customize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527827
+    m_Key: Colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527828
+    m_Key: Accessory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527829
+    m_Key: NoAccessory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527830
+    m_Key: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527831
+    m_Key: StartingHost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527832
+    m_Key: Connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527833
+    m_Key: ConnectingGeneric
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527834
+    m_Key: InvalidAddress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527835
+    m_Key: NoLanGames
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527836
+    m_Key: SearchingLan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527837
+    m_Key: SabotageNormal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527838
+    m_Key: SabotageLow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527839
+    m_Key: SabotageOff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527840
+    m_Key: SettingRounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527841
+    m_Key: SettingDrawSeconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527842
+    m_Key: SettingChooseSeconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527843
+    m_Key: SettingWordChoices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527844
+    m_Key: SettingHints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527845
+    m_Key: SettingMaxPlayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527846
+    m_Key: SettingRoundIntroSeconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527847
+    m_Key: SettingResultsSeconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527848
+    m_Key: SettingGameOverSeconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527849
+    m_Key: StartNeedPlayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527850
+    m_Key: StartWaitingReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527851
+    m_Key: StartNeedCustomWords
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527852
+    m_Key: LobbyNoticeNotEnoughPlayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527853
+    m_Key: LobbyNoticeHostEnded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527854
+    m_Key: RoundLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527855
+    m_Key: IsChoosing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527856
+    m_Key: YourWord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527857
+    m_Key: NoWordThisTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527858
+    m_Key: TheWordWas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527859
+    m_Key: TurnEndAllGuessed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527860
+    m_Key: TurnEndTimeUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527861
+    m_Key: TurnEndDrawerLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527862
+    m_Key: Score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527863
+    m_Key: StandingLine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527864
+    m_Key: SaboteurAmmo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527865
+    m_Key: SaboteurAmmoCarried
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527866
+    m_Key: CarryingOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527867
+    m_Key: CarryingMany
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527868
+    m_Key: NextThrowIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527869
+    m_Key: BlockedCooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527870
+    m_Key: BlockedNoShakeBombs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527871
+    m_Key: BlockedNoTomatoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527872
+    m_Key: BlockedDisabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527873
+    m_Key: ChatSolvedTag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527874
+    m_Key: ChatJoined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527875
+    m_Key: ChatLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527876
+    m_Key: ChatGuessed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527877
+    m_Key: ChatGuessedPoints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527878
+    m_Key: ChatClose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527879
+    m_Key: ChatRateLimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527880
+    m_Key: ChatLeakBlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527881
+    m_Key: ChatWordWas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527882
+    m_Key: Someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527883
+    m_Key: PlayersHeader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527884
+    m_Key: ChatHeader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527885
+    m_Key: Eraser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527886
+    m_Key: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527887
+    m_Key: GameTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527888
+    m_Key: YourName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527889
+    m_Key: JoinCodeOrIp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527890
+    m_Key: JoinPlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527891
+    m_Key: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527892
+    m_Key: HostAGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527893
+    m_Key: PublicIpPlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527894
+    m_Key: CustomWordsPlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527895
+    m_Key: AreYouSure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527896
+    m_Key: NameTagDrawing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527897
+    m_Key: NameTagGuessed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527898
+    m_Key: ListingInGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527899
+    m_Key: EndLocalShutdown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527900
+    m_Key: EndHostLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527901
+    m_Key: ReasonVersionMismatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527902
+    m_Key: ReasonLobbyFull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527903
+    m_Key: ReasonInvalidPayload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527904
+    m_Key: ReasonKicked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527905
+    m_Key: ReasonBanned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527906
+    m_Key: ReasonDuplicatePlayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527907
+    m_Key: ReasonHostClosed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527908
+    m_Key: ReasonStartFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527909
+    m_Key: ReasonConnectFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527910
+    m_Key: ReasonDisconnected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387168497664
+    m_Key: Kick
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5839869591397072991
+  references:
+    version: 2
+    RefIds:
+    - rid: 5839869591397072991
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792625041847

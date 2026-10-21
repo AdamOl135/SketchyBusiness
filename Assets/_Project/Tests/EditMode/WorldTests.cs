@@ -76,19 +76,22 @@ namespace Scrubble.Tests
                 }
                 Assert.Less(widestY, settings.Height * 0.5f);
 
-                // Both colors exist, and band-colored vertices only sit inside the band.
-                int bandVertices = 0;
+                // Every band is painted, and its colour only sits inside it (the face band and the panel seams).
                 Vector3[] vertices = mesh.vertices;
                 Color[] colors = mesh.colors;
+                EggMesh.Band face = settings.Bands[settings.Bands.Length - 1];
+                int faceVertices = 0;
                 for (int i = 0; i < vertices.Length; i++)
                 {
-                    if (colors[i] != settings.BandColor)
+                    if (colors[i] != face.Color)
                         continue;
-                    bandVertices++;
+                    faceVertices++;
                     float h = vertices[i].y / settings.Height;
-                    Assert.That(h, Is.InRange(settings.BandBottom - 1e-4f, settings.BandTop + 1e-4f));
+                    Assert.That(h, Is.InRange(face.Bottom - 1e-4f, face.Top + 1e-4f));
                 }
-                Assert.Greater(bandVertices, 0);
+                Assert.Greater(faceVertices, 0);
+                foreach (EggMesh.Band band in settings.Bands)
+                    Assert.Contains(band.Color, colors);
             }
             finally
             {

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Reflection;
+using Scrubble.Core;
 using Scrubble.World;
 using TMPro;
 using Unity.Netcode;
@@ -85,11 +87,16 @@ namespace Scrubble.EditorTools
             if (!AssetDatabase.IsValidFolder(ArtFolder))
                 AssetDatabase.CreateFolder(Root + "/Art", "Placeholder");
 
-            Mesh mesh = EggMesh.Create(EggMesh.Settings.Default);
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(EggMeshPath);
+            return SaveMesh(EggMesh.Create(EggMesh.Settings.Default), EggMeshPath);
+        }
+
+        /// <summary>Saves a generated mesh as an asset, updating the existing one in place so references survive.</summary>
+        private static Mesh SaveMesh(Mesh mesh, string path)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing == null)
             {
-                AssetDatabase.CreateAsset(mesh, EggMeshPath);
+                AssetDatabase.CreateAsset(mesh, path);
                 return mesh;
             }
 
@@ -105,12 +112,7 @@ namespace Scrubble.EditorTools
             var avatarConfig = AssetDatabase.LoadAssetAtPath<AvatarConfig>(AvatarConfigPath);
             EggMesh.Settings egg = EggMesh.Settings.Default;
 
-            Material bodyMaterial = ToonMaterial("Toon_AvatarBody", Color.white, useVertexColor: true);
-            Material partMaterial = ToonMaterial("Toon_AvatarPart", Color.white);
-            Material eyeMaterial = ToonMaterial("Toon_Eye", new Color(0.96f, 0.96f, 0.94f));
-            Material pupilMaterial = ToonMaterial("Toon_Pupil", new Color(0.05f, 0.05f, 0.07f));
-            Material feetMaterial = ToonMaterial("Toon_Feet", FeetColor);
-            Mesh eggMesh = SaveEggMesh();
+            AccessoryCatalog accessories = BuildAccessories();
 
             var root = new GameObject("PlayerAvatar");
             root.AddComponent<NetworkObject>();
@@ -137,35 +139,7 @@ namespace Scrubble.EditorTools
             remoteCollider.center = controller.center;
             remoteCollider.enabled = false;
 
-            // Visuals: the body wobbles and squashes as a whole; feet stay planted under it.
-            Transform body = new GameObject("Body").transform;
-            body.SetParent(root.transform, false);
-
-            var eggObject = new GameObject("Egg");
-            eggObject.transform.SetParent(body, false);
-            eggObject.AddComponent<MeshFilter>().sharedMesh = eggMesh;
-            var eggRenderer = eggObject.AddComponent<MeshRenderer>();
-            eggRenderer.sharedMaterial = bodyMaterial;
-
-            Renderer earLeft = Part("Ear L", body, new Vector3(-0.2f, 1.13f, 0f), new Vector3(0f, 0f, 20f), new Vector3(0.2f, 0.2f, 0.08f), partMaterial);
-            Renderer earRight = Part("Ear R", body, new Vector3(0.2f, 1.13f, 0f), new Vector3(0f, 0f, -20f), new Vector3(0.2f, 0.2f, 0.08f), partMaterial);
-
-            const float eyeHeight = 0.87f;
-            const float eyeDepth = 0.33f;
-            Part("Eye L", body, new Vector3(-0.11f, eyeHeight, eyeDepth), Vector3.zero, new Vector3(0.13f, 0.13f, 0.06f), eyeMaterial);
-            Part("Eye R", body, new Vector3(0.11f, eyeHeight, eyeDepth), Vector3.zero, new Vector3(0.13f, 0.13f, 0.06f), eyeMaterial);
-            Part("Pupil L", body, new Vector3(-0.11f, eyeHeight, eyeDepth + 0.03f), Vector3.zero, new Vector3(0.055f, 0.055f, 0.03f), pupilMaterial);
-            Part("Pupil R", body, new Vector3(0.11f, eyeHeight, eyeDepth + 0.03f), Vector3.zero, new Vector3(0.055f, 0.055f, 0.03f), pupilMaterial);
-
-            Transform armLeft = Pivot("Arm L", body, new Vector3(-0.41f, 0.6f, 0f));
-            Renderer handLeft = Part("Hand", armLeft, new Vector3(-0.04f, -0.13f, 0f), new Vector3(0f, 0f, -12f), new Vector3(0.1f, 0.22f, 0.1f), partMaterial);
-            Transform armRight = Pivot("Arm R", body, new Vector3(0.41f, 0.6f, 0f));
-            Renderer handRight = Part("Hand", armRight, new Vector3(0.04f, -0.13f, 0f), new Vector3(0f, 0f, 12f), new Vector3(0.1f, 0.22f, 0.1f), partMaterial);
-
-            Transform footLeft = Pivot("Foot L", root.transform, new Vector3(-0.15f, 0.04f, 0.06f));
-            Part("Shoe", footLeft, Vector3.zero, Vector3.zero, new Vector3(0.17f, 0.08f, 0.24f), feetMaterial);
-            Transform footRight = Pivot("Foot R", root.transform, new Vector3(0.15f, 0.04f, 0.06f));
-            Part("Shoe", footRight, Vector3.zero, Vector3.zero, new Vector3(0.17f, 0.08f, 0.24f), feetMaterial);
+            AvatarRig rig = BuildAvatarVisuals(root, avatarConfig);
 
             // Name tag.
             var tagObject = new GameObject("Name Tag");
@@ -179,22 +153,18 @@ namespace Scrubble.EditorTools
             label.rectTransform.sizeDelta = new Vector2(4f, 1f);
 
             // Behaviours.
-            var rig = root.AddComponent<AvatarRig>();
             var avatar = root.AddComponent<PlayerAvatar>();
             var motor = root.AddComponent<AvatarMotor>();
             var appearance = root.AddComponent<AvatarAppearance>();
-            var animator = root.AddComponent<AvatarAnimator>();
+            var animator = root.GetComponent<AvatarAnimator>();
             var nameTag = tagObject.AddComponent<NameTag>();
 
-            Wire(rig, ("body", body), ("leftArm", armLeft), ("rightArm", armRight), ("leftFoot", footLeft), ("rightFoot", footRight));
-            WireArray(rig, "tintedRenderers", new Object[] { eggRenderer, earLeft, earRight, handLeft, handRight });
             Wire(avatar, ("motor", motor), ("animator", animator));
             Wire(motor,
                 ("config", avatarConfig), ("controller", controller), ("remoteCollider", remoteCollider),
                 ("networkTransform", networkTransform),
                 ("moveAction", ActionReference("Player", "Move")), ("jumpAction", ActionReference("Player", "Jump")));
-            Wire(appearance, ("avatar", avatar), ("rig", rig));
-            Wire(animator, ("config", avatarConfig), ("rig", rig));
+            Wire(appearance, ("avatar", avatar), ("rig", rig), ("catalog", accessories));
             Wire(nameTag, ("avatar", avatar), ("label", label));
 
             SetLayerRecursively(root, avatarLayer);
@@ -208,6 +178,102 @@ namespace Scrubble.EditorTools
             if (!list.Contains(prefab))
                 list.Add(new NetworkPrefab { Prefab = prefab });
             EditorUtility.SetDirty(list);
+        }
+
+        /// <summary>
+        /// The placeholder mecha-chameleon on <paramref name="root"/>: egg body with panel seams, round ears, turret
+        /// eyes, a fin crest, a curled tail, little arms and clawed feet, plus an accessory socket. Adds and wires the
+        /// rig, procedural animator and wandering eyes. Shared by the networked avatar and the Customize preview.
+        /// </summary>
+        private static AvatarRig BuildAvatarVisuals(GameObject root, AvatarConfig config)
+        {
+            Material bodyMaterial = ToonMaterial("Toon_AvatarBody", Color.white, useVertexColor: true);
+            Material partMaterial = ToonMaterial("Toon_AvatarPart", Color.white);
+            Material eyeMaterial = ToonMaterial("Toon_Eye", new Color(0.96f, 0.96f, 0.94f));
+            Material pupilMaterial = ToonMaterial("Toon_Pupil", new Color(0.05f, 0.05f, 0.07f));
+            Material feetMaterial = ToonMaterial("Toon_Feet", FeetColor);
+            Material clawMaterial = ToonMaterial("Toon_Claw", new Color(0.9f, 0.88f, 0.8f));
+            Mesh eggMesh = SaveEggMesh();
+            var tinted = new List<Object>();
+            var accents = new List<Object>();
+
+            // The body wobbles and squashes as a whole; feet stay planted under it.
+            Transform body = Pivot("Body", root.transform, Vector3.zero);
+            var eggObject = new GameObject("Egg");
+            eggObject.transform.SetParent(body, false);
+            eggObject.AddComponent<MeshFilter>().sharedMesh = eggMesh;
+            var eggRenderer = eggObject.AddComponent<MeshRenderer>();
+            eggRenderer.sharedMaterial = bodyMaterial;
+            tinted.Add(eggRenderer);
+
+            tinted.Add(Part("Ear L", body, new Vector3(-0.2f, 1.13f, 0f), new Vector3(0f, 0f, 20f), new Vector3(0.2f, 0.2f, 0.08f), partMaterial));
+            tinted.Add(Part("Ear R", body, new Vector3(0.2f, 1.13f, 0f), new Vector3(0f, 0f, -20f), new Vector3(0.2f, 0.2f, 0.08f), partMaterial));
+
+            // Turret eyes: an accent socket around each eyeball, turning as one on its own pivot.
+            Transform eyeLeft = TurretEye("Eye L", body, -1f, partMaterial, eyeMaterial, pupilMaterial, accents);
+            Transform eyeRight = TurretEye("Eye R", body, 1f, partMaterial, eyeMaterial, pupilMaterial, accents);
+
+            // Fin crest down the back of the head.
+            accents.Add(Part("Crest 1", body, new Vector3(0f, 1.13f, -0.17f), new Vector3(-20f, 0f, 0f), new Vector3(0.05f, 0.17f, 0.15f), partMaterial));
+            accents.Add(Part("Crest 2", body, new Vector3(0f, 1.03f, -0.29f), new Vector3(-40f, 0f, 0f), new Vector3(0.05f, 0.14f, 0.13f), partMaterial));
+            accents.Add(Part("Crest 3", body, new Vector3(0f, 0.9f, -0.37f), new Vector3(-60f, 0f, 0f), new Vector3(0.045f, 0.11f, 0.11f), partMaterial));
+
+            Transform armLeft = Pivot("Arm L", body, new Vector3(-0.41f, 0.6f, 0f));
+            tinted.Add(Part("Hand", armLeft, new Vector3(-0.04f, -0.13f, 0f), new Vector3(0f, 0f, -12f), new Vector3(0.1f, 0.22f, 0.1f), partMaterial));
+            Transform armRight = Pivot("Arm R", body, new Vector3(0.41f, 0.6f, 0f));
+            tinted.Add(Part("Hand", armRight, new Vector3(0.04f, -0.13f, 0f), new Vector3(0f, 0f, 12f), new Vector3(0.1f, 0.22f, 0.1f), partMaterial));
+
+            // Curled chameleon tail: segments along a shrinking spiral that droops down, back and up behind the body.
+            Transform tail = Pivot("Tail", body, new Vector3(0f, 0.3f, -0.36f));
+            const int segments = 9;
+            for (int i = 0; i < segments; i++)
+            {
+                float t = i / (float)(segments - 1);
+                float angle = t * 1.6f * Mathf.PI;
+                float radius = 0.2f * (1f - 0.6f * t);
+                var position = new Vector3(0f, 0.02f - radius * Mathf.Sin(angle), -0.24f + radius * Mathf.Cos(angle));
+                float size = Mathf.Lerp(0.13f, 0.05f, t);
+                Renderer segment = Part("Tail " + (i + 1), tail, position, Vector3.zero, Vector3.one * size, partMaterial);
+                if (i == segments - 1)
+                    accents.Add(segment);
+                else
+                    tinted.Add(segment);
+            }
+
+            Transform footLeft = Foot("Foot L", root.transform, -1f, feetMaterial, clawMaterial);
+            Transform footRight = Foot("Foot R", root.transform, 1f, feetMaterial, clawMaterial);
+            Transform socket = Pivot("Accessory Socket", body, new Vector3(0f, 1.17f, 0.03f));
+
+            var rig = root.AddComponent<AvatarRig>();
+            var animator = root.AddComponent<AvatarAnimator>();
+            var eyes = root.AddComponent<ChameleonEyes>();
+            Wire(rig, ("body", body), ("leftArm", armLeft), ("rightArm", armRight), ("leftFoot", footLeft), ("rightFoot", footRight),
+                ("tail", tail), ("accessorySocket", socket));
+            WireArray(rig, "tintedRenderers", tinted.ToArray());
+            WireArray(rig, "accentRenderers", accents.ToArray());
+            Wire(animator, ("config", config), ("rig", rig));
+            Wire(eyes, ("leftEye", eyeLeft), ("rightEye", eyeRight));
+            return rig;
+        }
+
+        private static Transform TurretEye(string name, Transform body, float side, Material socketMaterial, Material eyeMaterial,
+            Material pupilMaterial, List<Object> accents)
+        {
+            Transform pivot = Pivot(name, body, new Vector3(side * 0.15f, 0.9f, 0.28f));
+            pivot.localRotation = Quaternion.Euler(0f, side * 18f, 0f);
+            accents.Add(Part("Socket", pivot, Vector3.zero, Vector3.zero, new Vector3(0.2f, 0.2f, 0.18f), socketMaterial));
+            Part("Eyeball", pivot, new Vector3(0f, 0f, 0.06f), Vector3.zero, Vector3.one * 0.15f, eyeMaterial);
+            Part("Pupil", pivot, new Vector3(0f, 0f, 0.13f), Vector3.zero, new Vector3(0.06f, 0.06f, 0.03f), pupilMaterial);
+            return pivot;
+        }
+
+        private static Transform Foot(string name, Transform root, float side, Material shoeMaterial, Material clawMaterial)
+        {
+            Transform foot = Pivot(name, root, new Vector3(side * 0.15f, 0.04f, 0.06f));
+            Part("Shoe", foot, Vector3.zero, Vector3.zero, new Vector3(0.17f, 0.08f, 0.24f), shoeMaterial);
+            for (int i = -1; i <= 1; i++)
+                Part("Claw", foot, new Vector3(i * 0.05f, -0.01f, i == 0 ? 0.135f : 0.125f), Vector3.zero, new Vector3(0.045f, 0.035f, 0.06f), clawMaterial);
+            return foot;
         }
 
         private static Transform Pivot(string name, Transform parent, Vector3 localPosition)

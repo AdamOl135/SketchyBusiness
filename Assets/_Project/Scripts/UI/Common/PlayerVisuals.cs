@@ -1,4 +1,5 @@
 using Scrubble.Core;
+using Scrubble.Gameplay;
 using Scrubble.Networking;
 using UnityEngine;
 
@@ -7,9 +8,11 @@ namespace Scrubble.UI
     /// <summary>Name lookup and a stable per-player color, shared by the player list, chat and avatars.</summary>
     public static class PlayerVisuals
     {
-        public static Color ColorFor(PlayerId player) => PlayerColors.For(player);
+        /// <summary>The player's chosen colour (exact, for swatches and avatars).</summary>
+        public static Color ColorFor(PlayerId player) => MatchRoster.ColorOf(player);
 
-        public static string ColorHexFor(PlayerId player) => PlayerColors.HexFor(player);
+        /// <summary>The player's colour for text: lifted when too dark to read.</summary>
+        public static string ColorHexFor(PlayerId player) => ColorUtility.ToHtmlStringRGB(PlayerColors.Readable(ColorFor(player)));
 
         public static string NameOf(PlayerId player)
         {

@@ -51,7 +51,11 @@ namespace Scrubble.UI
             {
                 ammoText.text = MatchText.SaboteurAmmo(ammo.Tomatoes, ammo.Carried, ammo.ShakeBombs);
                 float cooldown = (float)(ammo.CooldownEndsAt - sabotage.ServerTime);
-                statusText.text = cooldown > 0f ? MatchText.NextThrowIn(cooldown) : aim.IsAiming ? MatchText.ThrowHint : MatchText.AimHint;
+                statusText.text = cooldown > 0f
+                    ? MatchText.NextThrowIn(cooldown)
+                    : aim.IsAiming
+                        ? InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad)
+                        : InputPrompts.Pick(MatchText.AimHint, MatchText.AimHintGamepad);
             }
             else if (carrying)
             {
@@ -62,7 +66,7 @@ namespace Scrubble.UI
             bool nearPickup = pickups.NearestSlot >= 0;
             pickupPrompt.SetActive(nearPickup);
             if (nearPickup)
-                pickupText.text = pickups.HandsFull ? MatchText.HandsFull : MatchText.PickUpPrompt;
+                pickupText.text = pickups.HandsFull ? MatchText.HandsFull : InputPrompts.Pick(MatchText.PickUpPrompt, MatchText.PickUpPromptGamepad);
 
             if (feedbackRemaining > 0f)
             {

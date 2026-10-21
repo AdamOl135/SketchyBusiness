@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using Scrubble.Core;
+using Scrubble.Networking;
+using Scrubble.World;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Scrubble.UI
+{
+    /// <summary>
+    /// Avatar customisation (main menu and lobby): any RGB colour through R/G/B sliders or a hex code, quick presets,
+    /// and an accessory, with a turning 3D preview. Done saves to <see cref="PlayerSettingsStore"/>; in a match the
+    /// match controller forwards the new look to the host.
+    /// </summary>
+    public sealed class CustomizePanel : MonoBehaviour
+    {
+        [SerializeField] private Button[] openButtons;
+        [SerializeField] private GameObject root;
+        [SerializeField] private AvatarPreview preview;
+        [SerializeField] private RawImage previewImage;
+        [SerializeField] private AccessoryCatalog catalog;
+
+        [Header("Colour")]
+        [SerializeField] private Slider redSlider;
+        [SerializeField] private Slider greenSlider;
+        [SerializeField] private Slider blueSlider;
+        [SerializeField] private TMP_Text redValue;
+        [SerializeField] private TMP_Text greenValue;
+        [SerializeField] private TMP_Text blueValue;
+        [SerializeField] private TMP_InputField hexField;
+        [SerializeField] private Image swatch;
+        [Tooltip("Inactive template; one copy per preset colour.")]
+        [SerializeField] private Button presetTemplate;
+
+        [Header("Accessory")]
+        [Tooltip("Inactive template; one copy for 'None' plus one per catalog entry. Its first TMP_Text shows the name.")]
+        [SerializeField] private Button accessoryTemplate;
+        [SerializeField] private Color accessoryNormal = new(0.92f, 0.93f, 0.97f);
+        [SerializeField] private Color accessorySelected = new(0.55f, 0.85f, 0.6f);
+
+        [Header("Buttons")]
+        [SerializeField] private Button doneButton;
+        [SerializeField] private Button cancelButton;
+
+        private readonly List<Button> accessoryButtons = new();
+        private Color32 color;
+        private byte accessory;
+        private bool built;
+
+        private void Start()
+        {
+            root.SetActive(false);
+            foreach (Button button in openButtons)
+            {
+                if (button != null)
+                    button.onClick.AddListener(Open);
+            }
+            doneButton.onClick.AddListener(Save);
+            cancelButton.onClick.AddListener(Close);
+            redSlider.onValueChanged.AddListener(_ => SetFromSliders());
+            greenSlider.onValueChanged.AddListener(_ => SetFromSliders());
+            blueSlider.onValueChanged.AddListener(_ => SetFromSliders());
+            hexField.onEndEdit.AddListener(SetFromHex);
+            previewImage.texture = preview.Texture;
+        }
+
+        public void Open()
+        {
+            BuildButtons();
+            PlayerAppearance saved = PlayerSettingsStore.Current.Appearance;
+            color = saved.HasColor ? PlayerAppearance.Unpack(saved.ColorRgb) : (Color32)PlayerColors.For(LocalPlayerId());
+            accessory = catalog.IsValid(saved.Accessory) ? saved.Accessory : (byte)0;
+            root.SetActive(true);
+            Refresh();
+        }
+
+        public void Close()
+        {
+            root.SetActive(false);
+            preview.Hide();
+        }
+
+        private void Save()
+        {
+            PlayerSettings settings = PlayerSettingsStore.Current.Clone();
+            settings.Appearance = new PlayerAppearance(color, accessory);
+            PlayerSettingsStore.Apply(settings);
+            Close();
+        }
+
+        private void SetFromSliders()
+        {
+            color = new Color32((byte)redSlider.value, (byte)greenSlider.value, (byte)blueSlider.value, 255);
+            Refresh();
+        }
+
+        private void SetFromHex(string text)
+        {
+            if (PlayerAppearance.TryParseHex(text, out uint rgb))
+                color = PlayerAppearance.Unpack(rgb);
+            Refresh(); // Invalid input snaps back to the current colour.
+        }
+
+        private void SetPreset(Color32 preset)
+        {
+            color = preset;
+            Refresh();
+        }
+
+        private void SetAccessory(byte index)
+        {
+            accessory = index;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            redSlider.SetValueWithoutNotify(color.r);
+            greenSlider.SetValueWithoutNotify(color.g);
+            blueSlider.SetValueWithoutNotify(color.b);
+            redValue.text = color.r.ToString();
+            greenValue.text = color.g.ToString();
+            blueValue.text = color.b.ToString();
+            hexField.SetTextWithoutNotify("#" + PlayerAppearance.ToHex(PlayerAppearance.Pack(color)));
+            swatch.color = color;
+
+            for (int i = 0; i < accessoryButtons.Count; i++)
+                accessoryButtons[i].targetGraphic.color = i == accessory ? accessorySelected : accessoryNormal;
+
+            preview.Show(color, accessory);
+        }
+
+        private void BuildButtons()
+        {
+            if (built)
+                return;
+            built = true;
+
+            presetTemplate.gameObject.SetActive(false);
+            foreach (Color32 preset in PlayerColors.Presets)
+            {
+                Button button = Instantiate(presetTemplate, presetTemplate.transform.parent);
+                button.targetGraphic.color = preset;
+                button.onClick.AddListener(() => SetPreset(preset));
+                button.gameObject.SetActive(true);
+            }
+
+            accessoryTemplate.gameObject.SetActive(false);
+            AddAccessoryButton(0, MatchText.NoAccessory);
+            for (byte index = 1; index <= catalog.Count; index++)
+            {
+                catalog.TryGet(index, out AccessoryCatalog.Entry entry);
+                AddAccessoryButton(index, entry.DisplayName);
+            }
+        }
+
+        private void AddAccessoryButton(byte index, string label)
+        {
+            Button button = Instantiate(accessoryTemplate, accessoryTemplate.transform.parent);
+            button.GetComponentInChildren<TMP_Text>().text = label;
+            button.onClick.AddListener(() => SetAccessory(index));
+            button.gameObject.SetActive(true);
+            accessoryButtons.Add(button);
+        }
+
+        private static PlayerId LocalPlayerId()
+        {
+            SessionServices services = SessionServices.Instance;
+            return services != null ? services.Identity.PlayerId : default;
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Scrubble.Core;
 using Scrubble.Drawing;
 using Scrubble.Game;
 using Scrubble.Networking;
@@ -57,6 +58,8 @@ namespace Scrubble.EditorTools
             }
 
             EnsureFolders();
+            ScrubbleLocalizationSetup.Ensure();
+            englishKeys = null; // Reload: the table may have changed since the last build.
             CreateAssets();
             BuildAvatarPrefab();
             BuildNetworkManagerPrefab();
@@ -196,6 +199,10 @@ namespace Scrubble.EditorTools
             CreateCamera();
             PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(NetworkManagerPrefabPath), scene);
             new GameObject("Bootstrap").AddComponent<BootstrapLoader>();
+            // Session-wide audio and the player's settings (both survive scene loads).
+            var audio = new GameObject("Audio & Settings");
+            audio.AddComponent<SfxPlayer>();
+            audio.AddComponent<PlayerSettingsApplier>();
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
         }
 
@@ -226,8 +233,8 @@ namespace Scrubble.EditorTools
         private static void ApplyProjectSettings()
         {
             // Unfocused clients (MPPM players, a second build window) must keep networking and rendering.
-            PlayerSettings.runInBackground = true;
-            PlayerSettings.productName = "Scrubble With Friends";
+            UnityEditor.PlayerSettings.runInBackground = true;
+            UnityEditor.PlayerSettings.productName = "Scrubble With Friends";
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
         }
 

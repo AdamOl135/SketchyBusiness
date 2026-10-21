@@ -24,6 +24,8 @@ namespace Scrubble.Gameplay
         [SerializeField] private DrawingNetworkSync drawingSync;
         [SerializeField] private MatchRulesConfig rules;
         [SerializeField] private WordLibrary library;
+        [Tooltip("Accessories players may wear (the host rejects unknown ones).")]
+        [SerializeField] private AccessoryCatalog accessories;
 
         [Tooltip("Launch flag that makes a joining client ready up automatically (testing).")]
         [SerializeField] private string autoReadyFlag = "-ready";
@@ -31,6 +33,7 @@ namespace Scrubble.Gameplay
         // Host only.
         private readonly Dictionary<PlayerId, string> knownNames = new();
         private readonly Dictionary<PlayerId, ushort> pings = new();
+        private readonly Dictionary<PlayerId, PlayerAppearance> appearances = new();
         private readonly List<RosterEntry> rosterScratch = new();
         private readonly List<ulong> targetScratch = new();
         private readonly List<PlayerId> playerScratch = new();
@@ -41,6 +44,8 @@ namespace Scrubble.Gameplay
         private int turnSerial;
         private float nextPingTime;
         private bool autoReadyPending;
+        private bool appearancePending;
+        private PlayerAppearance lastSentAppearance;
 
         private NetworkSessionBehaviour session;
 
@@ -63,12 +68,22 @@ namespace Scrubble.Gameplay
                 roster.Changed += TryAutoReady;
                 TryAutoReady();
             }
+
+            // Our look: sent once we appear in the roster, and again whenever it is changed (Customize panel).
+            appearancePending = true;
+            roster.Changed += TrySendAppearance;
+            PlayerSettingsStore.Changed += HandleLocalSettingsChanged;
+            TrySendAppearance();
         }
 
         public override void OnNetworkDespawn()
         {
             roster.Changed -= TryAutoReady;
             autoReadyPending = false;
+            roster.Changed -= TrySendAppearance;
+            PlayerSettingsStore.Changed -= HandleLocalSettingsChanged;
+            appearancePending = false;
+            appearances.Clear();
 
             if (machine == null)
                 return;
@@ -107,6 +122,42 @@ namespace Scrubble.Gameplay
             RequestSetReady(true);
         }
 
+        private void TrySendAppearance()
+        {
+            if (!appearancePending || session == null || !roster.TryGet(session.LocalPlayerId, out _))
+                return;
+
+            appearancePending = false;
+            roster.Changed -= TrySendAppearance;
+            SendAppearance(WithLaunchOverrides(PlayerSettingsStore.Current.Appearance));
+        }
+
+        /// <summary>Testing: -color RRGGBB and -accessory N override the saved look (like -name), builds and Editor alike.</summary>
+        private static PlayerAppearance WithLaunchOverrides(PlayerAppearance appearance)
+        {
+            if (CommandLineArgs.TryGetValue("-color", out string hex) && PlayerAppearance.TryParseHex(hex, out uint rgb))
+            {
+                appearance.ColorRgb = rgb;
+                appearance.HasColor = true;
+            }
+            if (CommandLineArgs.TryGetValue("-accessory", out string text) && byte.TryParse(text, out byte accessory))
+                appearance.Accessory = accessory;
+            return appearance;
+        }
+
+        private void HandleLocalSettingsChanged()
+        {
+            PlayerAppearance appearance = PlayerSettingsStore.Current.Appearance;
+            if (!appearancePending && !appearance.Equals(lastSentAppearance))
+                SendAppearance(appearance);
+        }
+
+        private void SendAppearance(PlayerAppearance appearance)
+        {
+            lastSentAppearance = appearance;
+            SetAppearanceRpc(appearance.ColorRgb, appearance.HasColor, appearance.Accessory);
+        }
+
         // ---------- Client requests (any peer) ----------
 
         public void RequestSetReady(bool ready)
@@ -120,6 +171,30 @@ namespace Scrubble.Gameplay
         {
             if (machine != null && TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId player))
                 machine.SetReady(player, ready);
+        }
+
+        /// <summary>
+        /// A player's look. The first one is always taken (sent right after joining); changes after that only in the
+        /// lobby, so nobody flickers colours mid-round. Unknown accessories are dropped.
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        private void SetAppearanceRpc(uint colorRgb, bool hasColor, byte accessory, RpcParams rpcParams = default)
+        {
+            if (machine == null || !TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId player))
+                return;
+
+            bool first = !appearances.ContainsKey(player);
+            if (!first && machine.Phase != MatchPhase.Lobby)
+                return;
+
+            var appearance = new PlayerAppearance
+            {
+                ColorRgb = colorRgb & 0xFFFFFF,
+                HasColor = hasColor,
+                Accessory = accessories != null && accessories.IsValid(accessory) ? accessory : (byte)0
+            };
+            appearances[player] = appearance;
+            PublishRoster();
         }
 
         // ---------- Host-only commands (called by the host's own UI) ----------
@@ -299,6 +374,7 @@ namespace Scrubble.Gameplay
                 knownNames.TryGetValue(existing, out string name);
                 machine.RemovePlayer(existing);
                 pings.Remove(existing);
+                appearances.Remove(existing);
                 Deliver(new ChatLine(ChatLineKind.PlayerLeft, existing, name), ChatAudience.Everyone, existing);
             }
 
@@ -387,6 +463,7 @@ namespace Scrubble.Gameplay
             foreach (PlayerId player in machine.Players)
             {
                 pings.TryGetValue(player, out ushort ping);
+                appearances.TryGetValue(player, out PlayerAppearance appearance);
                 rosterScratch.Add(new RosterEntry
                 {
                     PlayerIdValue = player.Value,
@@ -396,7 +473,10 @@ namespace Scrubble.Gameplay
                     Saboteur = machine.IsSaboteur(player),
                     Score = machine.ScoreOf(player),
                     TurnPoints = machine.TurnPointsOf(player),
-                    PingMs = ping
+                    PingMs = ping,
+                    ColorRgb = appearance.ColorRgb,
+                    HasColor = appearance.HasColor,
+                    Accessory = appearance.Accessory
                 });
             }
             roster.ServerSync(rosterScratch);

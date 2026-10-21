@@ -1,169 +1,198 @@
+using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Every player-facing match string in one place, so Phase 5 can move them into a Unity Localization
-    /// string table. Formatting that depends on game data lives here too.
+    /// Every player-facing match string, looked up by key in the "UI" string table (Unity Localization; the English
+    /// text lives in the table). Formatting that depends on game data lives here too, with the wording in the table.
     /// </summary>
     public static class MatchText
     {
-        public const string LobbyTitle = "Lobby";
-        public const string WaitingForHost = "Waiting for the host to start...";
-        public const string Ready = "Ready";
-        public const string NotReady = "Not ready";
-        public const string MarkReady = "I'm ready";
-        public const string MarkNotReady = "Not ready";
-        public const string Start = "Start game";
-        public const string HostLabel = "Host";
-        public const string Drawing = "Drawing";
-        public const string GuessedLabel = "Guessed!";
-        public const string ChooseAWord = "Choose a word to draw";
-        public const string BackToLobby = "Back to lobby";
-        public const string GameOverTitle = "Game over";
-        public const string SaboteurLabel = "Saboteur";
-        public const string NoPointsThisTurn = "Nobody scored this turn.";
-        public const string DrawerSuffix = " (drawer)";
-        public const string Leave = "Leave";
-        public const string CloseLobby = "Close lobby";
-        public const string ConfirmCloseLobby = "Close the lobby for everyone?";
-        public const string ConfirmEndGame = "End the game for everyone?";
-        public const string ConfirmLeaveGame = "Leave the game?";
-        public const string Yes = "Yes";
-        public const string Cancel = "Cancel";
-        public const string Copy = "Copy";
-        public const string Copied = "Copied!";
-        public const string JoinCodeLabel = "Join code";
-        public const string DirectAddressHint = "Friends outside your network need port {0} forwarded to this PC.";
-        public const string CustomWordsOnly = "Custom words only";
-        public const string ChatFilter = "Chat filter";
-        public const string CustomWordsLabel = "Custom words (comma separated)";
-        public const string CustomWordCount = "{0} custom words";
-        public const string ChatPlaceholder = "Type your guess or chat here...";
-        public const string Send = "Send";
-        public const string ControlsHint =
-            "WASD move  ·  Space jump  ·  Hold right mouse to look  ·  Scroll zoom  ·  F look at screen  ·  Enter chat";
-        public const string HighPing = "(!)";
-        public const string PingFormat = "{0} ms";
+        public static string LobbyTitle => Loc.Get(nameof(LobbyTitle));
+        public static string WaitingForHost => Loc.Get(nameof(WaitingForHost));
+        public static string Ready => Loc.Get(nameof(Ready));
+        public static string NotReady => Loc.Get(nameof(NotReady));
+        public static string MarkReady => Loc.Get(nameof(MarkReady));
+        public static string MarkNotReady => Loc.Get(nameof(MarkNotReady));
+        public static string Start => Loc.Get(nameof(Start));
+        public static string HostLabel => Loc.Get(nameof(HostLabel));
+        public static string Drawing => Loc.Get(nameof(Drawing));
+        public static string GuessedLabel => Loc.Get(nameof(GuessedLabel));
+        public static string ChooseAWord => Loc.Get(nameof(ChooseAWord));
+        public static string BackToLobby => Loc.Get(nameof(BackToLobby));
+        public static string GameOverTitle => Loc.Get(nameof(GameOverTitle));
+        public static string SaboteurLabel => Loc.Get(nameof(SaboteurLabel));
+        public static string NoPointsThisTurn => Loc.Get(nameof(NoPointsThisTurn));
+        public static string DrawerSuffix => Loc.Get(nameof(DrawerSuffix));
+        public static string Leave => Loc.Get(nameof(Leave));
+        public static string CloseLobby => Loc.Get(nameof(CloseLobby));
+        public static string ConfirmCloseLobby => Loc.Get(nameof(ConfirmCloseLobby));
+        public static string ConfirmEndGame => Loc.Get(nameof(ConfirmEndGame));
+        public static string ConfirmLeaveGame => Loc.Get(nameof(ConfirmLeaveGame));
+        public static string Yes => Loc.Get(nameof(Yes));
+        public static string Cancel => Loc.Get(nameof(Cancel));
+        public static string Copy => Loc.Get(nameof(Copy));
+        public static string Copied => Loc.Get(nameof(Copied));
+        public static string JoinCodeLabel => Loc.Get(nameof(JoinCodeLabel));
+        public static string DirectAddressHint => Loc.Get(nameof(DirectAddressHint));
+        public static string CustomWordsOnly => Loc.Get(nameof(CustomWordsOnly));
+        public static string ChatFilter => Loc.Get(nameof(ChatFilter));
+        public static string CustomWordsLabel => Loc.Get(nameof(CustomWordsLabel));
+        public static string CustomWordCount => Loc.Get(nameof(CustomWordCount));
+        public static string ChatPlaceholder => Loc.Get(nameof(ChatPlaceholder));
+        public static string Send => Loc.Get(nameof(Send));
+        public static string ControlsHintGamepad => Loc.Get(nameof(ControlsHintGamepad));
+        public static string ControlsHint => Loc.Get(nameof(ControlsHint));
+        public static string HighPing => Loc.Get(nameof(HighPing));
+        public static string PingFormat => Loc.Get(nameof(PingFormat));
+        public static string AimHint => Loc.Get(nameof(AimHint));
+        public static string AimHintGamepad => Loc.Get(nameof(AimHintGamepad));
+        public static string ThrowHint => Loc.Get(nameof(ThrowHint));
+        public static string ThrowHintGamepad => Loc.Get(nameof(ThrowHintGamepad));
+        public static string ThrowReady => Loc.Get(nameof(ThrowReady));
+        public static string WipeHint => Loc.Get(nameof(WipeHint));
+        public static string WipeHintGamepad => Loc.Get(nameof(WipeHintGamepad));
+        public static string PickUpPrompt => Loc.Get(nameof(PickUpPrompt));
+        public static string PickUpPromptGamepad => Loc.Get(nameof(PickUpPromptGamepad));
+        public static string HandsFull => Loc.Get(nameof(HandsFull));
+        public static string CarryHint => Loc.Get(nameof(CarryHint));
+        public static string Settings => Loc.Get(nameof(Settings));
+        public static string Close => Loc.Get(nameof(Close));
+        public static string Accessibility => Loc.Get(nameof(Accessibility));
+        public static string ScreenShakeOption => Loc.Get(nameof(ScreenShakeOption));
+        public static string AudioSection => Loc.Get(nameof(AudioSection));
+        public static string ControlsSection => Loc.Get(nameof(ControlsSection));
+        public static string DisplaySection => Loc.Get(nameof(DisplaySection));
+        public static string MasterVolume => Loc.Get(nameof(MasterVolume));
+        public static string MusicVolume => Loc.Get(nameof(MusicVolume));
+        public static string EffectsVolume => Loc.Get(nameof(EffectsVolume));
+        public static string UiVolume => Loc.Get(nameof(UiVolume));
+        public static string MouseSensitivity => Loc.Get(nameof(MouseSensitivity));
+        public static string InvertY => Loc.Get(nameof(InvertY));
+        public static string StickSensitivity => Loc.Get(nameof(StickSensitivity));
+        public static string WindowMode => Loc.Get(nameof(WindowMode));
+        public static string WindowBorderless => Loc.Get(nameof(WindowBorderless));
+        public static string WindowFullscreen => Loc.Get(nameof(WindowFullscreen));
+        public static string WindowWindowed => Loc.Get(nameof(WindowWindowed));
+        public static string Resolution => Loc.Get(nameof(Resolution));
+        public static string NativeResolution => Loc.Get(nameof(NativeResolution));
+        public static string VSync => Loc.Get(nameof(VSync));
+        public static string Quality => Loc.Get(nameof(Quality));
+        public static string DefaultQuality => Loc.Get(nameof(DefaultQuality));
+        public static string UiScale => Loc.Get(nameof(UiScale));
+        public static string Customize => Loc.Get(nameof(Customize));
+        public static string Colour => Loc.Get(nameof(Colour));
+        public static string Accessory => Loc.Get(nameof(Accessory));
+        public static string NoAccessory => Loc.Get(nameof(NoAccessory));
+        public static string Done => Loc.Get(nameof(Done));
 
-        // Sabotage.
-        public const string AimHint = "Hold right mouse to aim";
-        public const string ThrowHint = "Left click: tomato  ·  Q: shake bomb";
-        public const string ThrowReady = "Ready to throw";
-        public const string WipeHint = "Press R to wipe!";
-        public const string PickUpPrompt = "[E] Pick up";
-        public const string HandsFull = "Hands full";
-        public const string CarryHint = "Throw them once you've guessed the word";
-        public const string Settings = "Settings";
-        public const string Close = "Close";
-        public const string Accessibility = "Accessibility";
-        public const string ScreenShakeOption = "Screen shake";
+        // Static labels in the generated scenes.
+        public static string PlayersHeader => Loc.Get(nameof(PlayersHeader));
+        public static string ChatHeader => Loc.Get(nameof(ChatHeader));
+        public static string Eraser => Loc.Get(nameof(Eraser));
+        public static string Clear => Loc.Get(nameof(Clear));
+        public static string GameTitle => Loc.Get(nameof(GameTitle));
+        public static string YourName => Loc.Get(nameof(YourName));
+        public static string JoinCodeOrIp => Loc.Get(nameof(JoinCodeOrIp));
+        public static string JoinPlaceholder => Loc.Get(nameof(JoinPlaceholder));
+        public static string Join => Loc.Get(nameof(Join));
+        public static string HostAGame => Loc.Get(nameof(HostAGame));
+        public static string PublicIpPlaceholder => Loc.Get(nameof(PublicIpPlaceholder));
+        public static string CustomWordsPlaceholder => Loc.Get(nameof(CustomWordsPlaceholder));
+        public static string AreYouSure => Loc.Get(nameof(AreYouSure));
+        public static string Kick => Loc.Get(nameof(Kick));
 
-        public static string SabotageButton(SabotageMode mode) => mode switch
+        public static string SabotageButton(SabotageMode mode) => Loc.Get(mode switch
         {
-            SabotageMode.Low => "Sabotage: Low",
-            SabotageMode.Off => "Sabotage: Off",
-            _ => "Sabotage: Normal"
-        };
+            SabotageMode.Low => "SabotageLow",
+            SabotageMode.Off => "SabotageOff",
+            _ => "SabotageNormal"
+        });
 
         public static string SaboteurAmmo(int tomatoes, int carried, int shakeBombs) =>
-            carried > 0
-                ? $"Tomatoes {tomatoes} (+{carried})  ·  Shake bombs {shakeBombs}"
-                : $"Tomatoes {tomatoes}  ·  Shake bombs {shakeBombs}";
+            Loc.Format(carried > 0 ? "SaboteurAmmoCarried" : "SaboteurAmmo", tomatoes, carried, shakeBombs);
 
-        public static string Carrying(int carried) => carried == 1 ? "Carrying 1 tomato" : $"Carrying {carried} tomatoes";
+        public static string Carrying(int carried) => carried == 1 ? Loc.Get("CarryingOne") : Loc.Format("CarryingMany", carried);
 
-        public static string NextThrowIn(float seconds) => $"Next throw in {seconds:0.0} s";
+        public static string NextThrowIn(float seconds) => Loc.Format("NextThrowIn", seconds);
 
         public static string ThrowBlocked(SabotageDenial denial, SabotageKind kind) => denial switch
         {
-            SabotageDenial.Cooldown => "Not yet!",
-            SabotageDenial.NoAmmo => kind == SabotageKind.ShakeBomb ? "No shake bombs left" : "Out of tomatoes",
-            SabotageDenial.Disabled => "Sabotage is off",
+            SabotageDenial.Cooldown => Loc.Get("BlockedCooldown"),
+            SabotageDenial.NoAmmo => Loc.Get(kind == SabotageKind.ShakeBomb ? "BlockedNoShakeBombs" : "BlockedNoTomatoes"),
+            SabotageDenial.Disabled => Loc.Get("BlockedDisabled"),
             _ => string.Empty
         };
 
-        public static string RoundLabel(int roundIndex, int roundCount) => $"Round {roundIndex + 1} of {roundCount}";
+        public static string RoundLabel(int roundIndex, int roundCount) => Loc.Format("RoundLabel", roundIndex + 1, roundCount);
 
         public static string RoundIntro(int roundIndex, int roundCount) => RoundLabel(roundIndex, roundCount);
 
-        public static string IsChoosing(string drawerName) => $"{drawerName} is choosing a word...";
+        public static string IsChoosing(string drawerName) => Loc.Format("IsChoosing", drawerName);
 
-        public static string YourWord(string word) => $"Your word: {word}";
+        public static string YourWord(string word) => Loc.Format("YourWord", word);
 
         public static string TheWordWas(string word) =>
-            string.IsNullOrEmpty(word) ? "No word this turn." : $"The word was: {word}";
+            string.IsNullOrEmpty(word) ? Loc.Get("NoWordThisTurn") : Loc.Format("TheWordWas", word);
 
         public static string TurnEnd(TurnEndReason reason, string drawerName) => reason switch
         {
-            TurnEndReason.AllGuessed => "Everyone guessed it!",
-            TurnEndReason.TimeUp => "Time's up!",
-            TurnEndReason.DrawerLeft => $"{drawerName} left the game.",
+            TurnEndReason.AllGuessed => Loc.Get("TurnEndAllGuessed"),
+            TurnEndReason.TimeUp => Loc.Get("TurnEndTimeUp"),
+            TurnEndReason.DrawerLeft => Loc.Format("TurnEndDrawerLeft", drawerName),
             _ => string.Empty
         };
 
         public static string LobbyNotice(LobbyReturnReason reason) => reason switch
         {
-            LobbyReturnReason.NotEnoughPlayers => "Not enough players to continue. Back in the lobby.",
-            LobbyReturnReason.HostRequested => "The host ended the game.",
+            LobbyReturnReason.NotEnoughPlayers => Loc.Get("LobbyNoticeNotEnoughPlayers"),
+            LobbyReturnReason.HostRequested => Loc.Get("LobbyNoticeHostEnded"),
             _ => string.Empty
         };
 
         public static string StartBlocker(StartError error, int wordChoices) => error switch
         {
-            StartError.NotEnoughPlayers => "Need at least 2 players.",
-            StartError.PlayersNotReady => "Waiting for everyone to be ready.",
-            StartError.NotEnoughCustomWords => $"Add at least {wordChoices} custom words.",
-            StartError.NotInLobby => string.Empty,
+            StartError.NotEnoughPlayers => Loc.Get("StartNeedPlayers"),
+            StartError.PlayersNotReady => Loc.Get("StartWaitingReady"),
+            StartError.NotEnoughCustomWords => Loc.Format("StartNeedCustomWords", wordChoices),
             _ => string.Empty
         };
 
-        public static string SettingLabel(MatchSettingField field) => field switch
-        {
-            MatchSettingField.Rounds => "Rounds",
-            MatchSettingField.DrawSeconds => "Draw time (s)",
-            MatchSettingField.ChooseSeconds => "Choose time (s)",
-            MatchSettingField.WordChoices => "Word choices",
-            MatchSettingField.Hints => "Letter hints",
-            MatchSettingField.MaxPlayers => "Max players",
-            MatchSettingField.RoundIntroSeconds => "Round intro (s)",
-            MatchSettingField.ResultsSeconds => "Results (s)",
-            MatchSettingField.GameOverSeconds => "Game over (s)",
-            _ => field.ToString()
-        };
+        public static string SettingLabel(MatchSettingField field) => Loc.Get("Setting" + field);
 
         /// <summary>Rich-text chat line. Names and text are sanitized again here (no rich-text tags from the network).</summary>
         public static string FormatChat(ChatLine line, string senderName, string senderColorHex)
         {
             string name = $"<color=#{senderColorHex}><b>{senderName}</b></color>";
-            string text = Scrubble.Core.TextSanitizer.SanitizeChat(line.TextString, 512);
+            string text = TextSanitizer.SanitizeChat(line.TextString, 512);
             return line.Kind switch
             {
                 ChatLineKind.Message => $"{name}: {text}",
-                ChatLineKind.SolvedMessage => $"<color=#3FAE5A>[solved]</color> {name}: <color=#3FAE5A>{text}</color>",
-                ChatLineKind.PlayerJoined => $"<color=#8AA0C8>{Clean(text)} joined.</color>",
-                ChatLineKind.PlayerLeft => $"<color=#8AA0C8>{Clean(text)} left.</color>",
+                ChatLineKind.SolvedMessage => $"<color=#3FAE5A>{Loc.Get("ChatSolvedTag")}</color> {name}: <color=#3FAE5A>{text}</color>",
+                ChatLineKind.PlayerJoined => $"<color=#8AA0C8>{Loc.Format("ChatJoined", Clean(text))}</color>",
+                ChatLineKind.PlayerLeft => $"<color=#8AA0C8>{Loc.Format("ChatLeft", Clean(text))}</color>",
                 ChatLineKind.Guessed => string.IsNullOrEmpty(text)
-                    ? $"<color=#3FAE5A><b>{senderName} guessed the word!</b></color>"
-                    : $"<color=#3FAE5A><b>{senderName} guessed the word! (+{text})</b></color>",
-                ChatLineKind.CloseGuess => "<color=#E0A030>You're close!</color>",
-                ChatLineKind.RateLimited => "<color=#E06060>Slow down! You're sending messages too fast.</color>",
-                ChatLineKind.LeakBlocked => "<color=#E06060>You can't give away the word!</color>",
-                ChatLineKind.WordWas => $"<color=#C8B060>The word was <b>{text}</b>.</color>",
+                    ? $"<color=#3FAE5A><b>{Loc.Format("ChatGuessed", senderName)}</b></color>"
+                    : $"<color=#3FAE5A><b>{Loc.Format("ChatGuessedPoints", senderName, text)}</b></color>",
+                ChatLineKind.CloseGuess => $"<color=#E0A030>{Loc.Get("ChatClose")}</color>",
+                ChatLineKind.RateLimited => $"<color=#E06060>{Loc.Get("ChatRateLimited")}</color>",
+                ChatLineKind.LeakBlocked => $"<color=#E06060>{Loc.Get("ChatLeakBlocked")}</color>",
+                ChatLineKind.WordWas => $"<color=#C8B060>{Loc.Format("ChatWordWas", text)}</color>",
                 _ => text
             };
         }
 
         public static string Points(int points) => $"+{points}";
 
-        public static string Score(int score) => $"{score} pts";
+        public static string Score(int score) => Loc.Format("Score", score);
 
-        public static string StandingLine(int rank, string name, int score) => $"{rank}. {name}  —  {score}";
+        public static string StandingLine(int rank, string name, int score) => Loc.Format("StandingLine", rank, name, score);
 
         public static string TurnScoreLine(string name, int points, bool isDrawer) =>
             $"{name}{(isDrawer ? DrawerSuffix : string.Empty)}  +{points}";
 
-        private static string Clean(string text) => string.IsNullOrEmpty(text) ? "Someone" : text;
+        private static string Clean(string text) => string.IsNullOrEmpty(text) ? Loc.Get("Someone") : text;
     }
 }

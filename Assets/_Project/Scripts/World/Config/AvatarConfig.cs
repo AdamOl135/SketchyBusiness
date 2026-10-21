@@ -36,6 +36,8 @@ namespace Scrubble.World
         [SerializeField] private float throwSwingSeconds = 0.45f;
         [Tooltip("How far forward and up the right arm swings when throwing.")]
         [SerializeField] private float throwSwingDegrees = 150f;
+        [SerializeField] private float tailSwayDegrees = 12f;
+        [SerializeField] private float tailSwaySpeed = 2.2f;
 
         public float WalkSpeed => walkSpeed;
         public float Acceleration => acceleration;
@@ -57,5 +59,7 @@ namespace Scrubble.World
         public float LandingSquashSeconds => landingSquashSeconds;
         public float ThrowSwingSeconds => throwSwingSeconds;
         public float ThrowSwingDegrees => throwSwingDegrees;
+        public float TailSwayDegrees => tailSwayDegrees;
+        public float TailSwaySpeed => tailSwaySpeed;
     }
 }

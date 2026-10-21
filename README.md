@@ -8,21 +8,26 @@ transport is a direct connection (join code / IP + port, plus LAN discovery).
 
 ```
 Assets/_Project/
-  Scripts/Core        Scrubble.Core        IDs, text sanitizing, launch args, typing focus
+  Scripts/Core        Scrubble.Core        IDs, text sanitizing, launch args, typing focus, player settings,
+                                           appearance + accessory catalog, localization lookups (Loc)
   Scripts/Game        Scrubble.Game        match rules (pure C#): state machine, words, guesses, hints, chat filter,
                                            scoring (ScoreRules, ScoreBoard), sabotage rules (ledger, referee, log)
   Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, transports, join codes, LAN discovery, scene flow
-  Scripts/Drawing     Scrubble.Drawing     stroke data, batching, smoothing, render-texture canvas, input
+  Scripts/Drawing     Scrubble.Drawing     stroke data, batching, smoothing, render-texture canvas, input, gamepad cursor
   Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours: match controller/state/roster/chat, drawing sync, drawer role,
                                            sabotage controller (throws, host hit test, pickups)
-  Scripts/World       Scrubble.World       3D theater: avatars (egg body, motor, animation, name tags), spawning,
+  Scripts/World       Scrubble.World       3D theater: mecha-chameleon avatars (look, eyes, preview, animation, name tags), spawning,
                                            host bounds guard, drawer podium, cameras, score popups, game-over stage ceremony,
-                                           sabotage aim/projectiles/pickups/shake, placeholder sound effects
-  Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays, splat overlay, settings (placeholder look)
-  Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes
+                                           sabotage aim/projectiles/pickups/shake, sound effects (SfxPlayer)
+  Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays, splat overlay, settings, customize,
+                                           UI theme, gamepad navigation, localized labels
+  Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes, Tools > Scrubble > Set Up Localization
   Tests/EditMode      Scrubble.Tests.EditMode
   Content/            word packs (Words/<lang>/*.txt) and chat filter lists (Filters/<lang>.txt)
-  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig, SabotageConfig (all tunables)
+  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig, SabotageConfig, UiTheme,
+                      AccessoryCatalog, CameraRigConfig, AvatarConfig (all tunables)
+  Localization/       Unity Localization settings, English locale, "UI" string table (all player-facing text)
+  Prefabs/Accessories one prefab per accessory (append new ones to AccessoryCatalog; never reorder)
   Scenes/             Bootstrap (persistent NetworkManager) -> Menu -> Game
 ```
 
@@ -48,10 +53,23 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   the canvas never are. Anyone but the drawer can pick up props on the floor (**E** / X) for extra tomatoes (max 3);
   a taken pickup reappears at a random spot 20 s later. The host picks Sabotage Normal / Low / Off in the lobby.
   Tunables: `SabotageConfig`. The host keeps a log of who threw at whom (`SabotageController.ServerLog`).
-- **Settings** (menu and in-game top bar) > Accessibility > Screen shake: off replaces shakes with a still edge pulse.
-  Saved per player in `player-settings.json`.
+- **Customize** (menu, and the lobby): any RGB colour (R/G/B sliders, hex code, presets) and an accessory, with a
+  3D preview. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be
+  changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
+- **Settings** (menu and in-game top bar): Audio (master, music, effects, interface), Controls (mouse/stick
+  sensitivity, invert Y), Display (window mode, resolution, vsync, quality, UI scale) and Accessibility (screen shake:
+  off replaces shakes with a still edge pulse). Changes apply live and are saved on Close to `player-settings.json`.
+- **Look of the UI:** `Config/UiTheme` holds colours and the font (applied live) and the gameplay HUD sizes (applied
+  by Build Scenes). The gameplay HUD is compact: slim top bar, small player list, see-through chat in the corner.
+- **Text / languages:** every player-facing string is in the "UI" string table (Window > Asset Management >
+  Localization Tables). To add a language: add a Locale in Localization Settings and fill in its column; code looks
+  text up by key (`MatchText`, `SessionMessages`, `Loc.Get`), and a test fails if a key is missing.
 - Controls: **WASD** move, **Space** jump, **hold right mouse** to look (gamepad: sticks, A to jump),
-  **scroll** zoom, **F** look at the screen, **Enter** jump into chat, **Esc** leave chat.
+  **scroll** zoom, **F** look at the screen, **Enter** jump into chat, **Esc** leave chat, **F1** / View shows the
+  controls line during play.
+- Gamepad: menus and dialogs take focus automatically (stick / D-pad, A select, B back); **Start** enters the lobby
+  panel or the drawing toolbar, **B** leaves it. The drawer draws with the left stick cursor and **RT**; bumpers
+  change brush size, X toggles the eraser. Prompts switch between keyboard and gamepad wording.
 - Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **[ / ]** brush size (ignored while typing in chat).
 - Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
   Netcode sessions do not survive a domain reload.
@@ -66,9 +84,11 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   address box so the join code points to it.
 - **Multiplayer Play Mode:** Window > Multiplayer > Multiplayer Play Mode, enable a virtual player.
 
-Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`, `-ready`.
+Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`, `-ready`, and for testing
+`-color RRGGBB` / `-accessory N` (override the saved look; 0 = none, 1-4 = catalog order).
 
 Host lobby settings and custom words are saved to `host-preferences.json` in the persistent data folder.
+Player builds also build the Addressables content the string tables live in (set by Tools > Scrubble > Set Up Localization).
 
 ## Tests
 

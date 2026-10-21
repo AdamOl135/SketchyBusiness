@@ -1,20 +1,26 @@
 using Scrubble.Core;
+using Scrubble.Gameplay;
 using UnityEngine;
 
 namespace Scrubble.World
 {
     /// <summary>
-    /// Tints the avatar with its player's color. Phase 4 adds the saboteur paint job and the art pass
-    /// replaces this with the mecha-chameleon materials.
+    /// Dresses a networked avatar in its player's chosen colour and accessory, read from the match roster (the host
+    /// validates and replicates them). Players without a choice yet get their default palette colour.
     /// </summary>
     public sealed class AvatarAppearance : MonoBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
         [SerializeField] private PlayerAvatar avatar;
         [SerializeField] private AvatarRig rig;
+        [SerializeField] private AccessoryCatalog catalog;
 
-        private MaterialPropertyBlock properties;
+        private AvatarLook look;
+        private MatchRoster roster;
+
+        private void Awake()
+        {
+            look = new AvatarLook(rig, catalog);
+        }
 
         private void OnEnable()
         {
@@ -25,17 +31,34 @@ namespace Scrubble.World
         private void OnDisable()
         {
             avatar.IdentityChanged -= Apply;
+            Unbind();
+        }
+
+        private void Update()
+        {
+            // The roster belongs to the Game scene's match object; bind (and rebind) whenever it changes.
+            if (roster != MatchRoster.Current)
+            {
+                Unbind();
+                roster = MatchRoster.Current;
+                if (roster != null)
+                    roster.Changed += Apply;
+                Apply();
+            }
+        }
+
+        private void Unbind()
+        {
+            if (roster != null)
+                roster.Changed -= Apply;
+            roster = null;
         }
 
         private void Apply()
         {
-            properties ??= new MaterialPropertyBlock();
-            properties.SetColor(BaseColorId, PlayerColors.For(avatar.PlayerId));
-            foreach (Renderer part in rig.TintedRenderers)
-            {
-                if (part != null)
-                    part.SetPropertyBlock(properties);
-            }
+            PlayerId player = avatar.PlayerId;
+            byte accessory = roster != null && roster.TryGet(player, out RosterEntry entry) ? entry.Accessory : (byte)0;
+            look.Apply(MatchRoster.ColorOf(player), accessory);
         }
     }
 }
