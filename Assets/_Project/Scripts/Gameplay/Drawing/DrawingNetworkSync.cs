@@ -179,6 +179,20 @@ namespace Scrubble.Gameplay
             EndHistoryRpc(commands.Count, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
+        /// <summary>Host only: wipes the canvas for everyone (used at the start of every turn).</summary>
+        public void ServerClearCanvas()
+        {
+            if (!IsServer || history == null)
+                return;
+
+            history.TryApply(DrawCommand.Clear());
+            historyFullWarned = false;
+            painter.ClearCanvas();
+
+            if (CollectBroadcastTargets(NetworkManager.ServerClientId))
+                BroadcastClearRpc(RpcTarget.Group(broadcastTargets, RpcTargetUse.Temp));
+        }
+
         private void HandleConnectionEvent(NetworkManager manager, ConnectionEventData data)
         {
             if (data.EventType == ConnectionEvent.ClientDisconnected)

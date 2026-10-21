@@ -36,6 +36,13 @@ namespace Scrubble.Networking
         [Tooltip("Attempts before a join is reported as failed.")]
         [SerializeField] private int maxConnectAttempts = 10;
 
+        [Header("LAN discovery (development transport)")]
+        [Tooltip("UDP port for LAN game announcements. Must differ from the game port.")]
+        [SerializeField] private ushort discoveryPort = 47777;
+        [SerializeField] private float beaconIntervalSeconds = 1f;
+        [Tooltip("A LAN game disappears from the list after this long without an announcement.")]
+        [SerializeField] private float listingTimeoutSeconds = 3.5f;
+
         public int ProtocolVersion => protocolVersion;
         public int MaxPlayers => maxPlayers;
         public int MaxDisplayNameLength => maxDisplayNameLength;
@@ -44,5 +51,8 @@ namespace Scrubble.Networking
         public string ListenAddress => listenAddress;
         public int ConnectAttemptIntervalMs => connectAttemptIntervalMs;
         public int MaxConnectAttempts => maxConnectAttempts;
+        public ushort DiscoveryPort => discoveryPort;
+        public float BeaconIntervalSeconds => beaconIntervalSeconds;
+        public float ListingTimeoutSeconds => listingTimeoutSeconds;
     }
 }

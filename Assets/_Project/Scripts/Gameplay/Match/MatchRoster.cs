@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using Scrubble.Core;
+using Unity.Netcode;
+
+namespace Scrubble.Gameplay
+{
+    /// <summary>Per-player match status. Phase 3 adds score and saboteur state here.</summary>
+    public struct RosterEntry : INetworkSerializable, IEquatable<RosterEntry>
+    {
+        public ulong PlayerIdValue;
+        public bool IsHost;
+        public bool Ready;
+        public bool Guessed;
+        public ushort PingMs;
+
+        public PlayerId PlayerId => new(PlayerIdValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref PlayerIdValue);
+            serializer.SerializeValue(ref IsHost);
+            serializer.SerializeValue(ref Ready);
+            serializer.SerializeValue(ref Guessed);
+            serializer.SerializeValue(ref PingMs);
+        }
+
+        public bool Equals(RosterEntry other) =>
+            PlayerIdValue == other.PlayerIdValue && IsHost == other.IsHost && Ready == other.Ready &&
+            Guessed == other.Guessed && PingMs == other.PingMs;
+
+        public override bool Equals(object obj) => obj is RosterEntry other && Equals(other);
+        public override int GetHashCode() => PlayerIdValue.GetHashCode();
+    }
+
+    /// <summary>Replicates the players' match status (in join order) from the host to everyone.</summary>
+    public sealed class MatchRoster : NetworkBehaviour
+    {
+        private readonly List<RosterEntry> entries = new();
+        private NetworkList<RosterEntry> networkEntries;
+
+        public IReadOnlyList<RosterEntry> Entries => entries;
+
+        public event Action Changed;
+
+        private void Awake()
+        {
+            networkEntries = new NetworkList<RosterEntry>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer)
+                networkEntries.Clear();
+            networkEntries.OnListChanged += HandleListChanged;
+            Rebuild();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            networkEntries.OnListChanged -= HandleListChanged;
+            entries.Clear();
+        }
+
+        public bool TryGet(PlayerId player, out RosterEntry entry)
+        {
+            foreach (RosterEntry candidate in entries)
+            {
+                if (candidate.PlayerIdValue == player.Value)
+                {
+                    entry = candidate;
+                    return true;
+                }
+            }
+            entry = default;
+            return false;
+        }
+
+        /// <summary>Host only: make the replicated list match <paramref name="desired"/> with minimal changes.</summary>
+        internal void ServerSync(List<RosterEntry> desired)
+        {
+            bool sameShape = networkEntries.Count == desired.Count;
+            for (int i = 0; sameShape && i < desired.Count; i++)
+                sameShape = networkEntries[i].PlayerIdValue == desired[i].PlayerIdValue;
+
+            if (!sameShape)
+            {
+                networkEntries.Clear();
+                foreach (RosterEntry entry in desired)
+                    networkEntries.Add(entry);
+                return;
+            }
+
+            for (int i = 0; i < desired.Count; i++)
+            {
+                if (!networkEntries[i].Equals(desired[i]))
+                    networkEntries[i] = desired[i];
+            }
+        }
+
+        private void HandleListChanged(NetworkListEvent<RosterEntry> change) => Rebuild();
+
+        private void Rebuild()
+        {
+            entries.Clear();
+            foreach (RosterEntry entry in networkEntries)
+                entries.Add(entry);
+            Changed?.Invoke();
+        }
+    }
+}

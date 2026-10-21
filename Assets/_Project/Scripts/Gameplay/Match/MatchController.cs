@@ -1,0 +1,403 @@
+using System;
+using System.Collections.Generic;
+using Scrubble.Core;
+using Scrubble.Game;
+using Scrubble.Networking;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Scrubble.Gameplay
+{
+    /// <summary>
+    /// Host-side driver of the match. Owns the <see cref="MatchStateMachine"/>, feeds it players and
+    /// requests, and mirrors its results to clients (state, roster, chat, secret words, drawer role,
+    /// canvas clears). The game rules themselves live in Scrubble.Game; this class only translates between
+    /// them and the network (PlayerId ↔ connection).
+    /// </summary>
+    public sealed class MatchController : NetworkBehaviour
+    {
+        [SerializeField] private MatchNetworkState state;
+        [SerializeField] private MatchRoster roster;
+        [SerializeField] private MatchChat chat;
+        [SerializeField] private WordDelivery words;
+        [SerializeField] private DrawerRole drawerRole;
+        [SerializeField] private DrawingNetworkSync drawingSync;
+        [SerializeField] private MatchRulesConfig rules;
+        [SerializeField] private WordLibrary library;
+
+        [Tooltip("Launch flag that makes a joining client ready up automatically (testing).")]
+        [SerializeField] private string autoReadyFlag = "-ready";
+
+        // Host only.
+        private readonly Dictionary<PlayerId, string> knownNames = new();
+        private readonly Dictionary<PlayerId, ushort> pings = new();
+        private readonly List<RosterEntry> rosterScratch = new();
+        private readonly List<ulong> targetScratch = new();
+        private readonly List<PlayerId> playerScratch = new();
+        private MatchStateMachine machine;
+        private WordPicker picker;
+        private ChatProcessor chatProcessor;
+        private string customWordsRaw = string.Empty;
+        private int turnSerial;
+        private float nextPingTime;
+
+        private NetworkSessionBehaviour session;
+
+        public string CustomWordsRaw => customWordsRaw;
+
+        public override void OnNetworkSpawn()
+        {
+            session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
+
+            if (IsServer)
+                ServerInitialize();
+            else if (CommandLineArgs.Has(autoReadyFlag))
+                RequestSetReady(true);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (machine == null)
+                return;
+
+            if (session != null)
+                session.PlayersChanged -= SyncPlayers;
+            UnsubscribeMachine();
+            machine = null;
+        }
+
+        private void Update()
+        {
+            if (machine == null)
+                return;
+
+            machine.Tick();
+
+            if (Time.unscaledTime >= nextPingTime)
+            {
+                nextPingTime = Time.unscaledTime + rules.PingRefreshSeconds;
+                RefreshPings();
+            }
+        }
+
+        // ---------- Client requests (any peer) ----------
+
+        public void RequestSetReady(bool ready)
+        {
+            if (IsSpawned)
+                SetReadyRpc(ready);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void SetReadyRpc(bool ready, RpcParams rpcParams = default)
+        {
+            if (machine != null && TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId player))
+                machine.SetReady(player, ready);
+        }
+
+        // ---------- Host-only commands (called by the host's own UI) ----------
+
+        public StartError GetStartBlocker() => machine?.CanStart() ?? StartError.NotInLobby;
+
+        public StartError StartMatch() => machine?.TryStart() ?? StartError.NotInLobby;
+
+        public void StepSetting(MatchSettingField field, int direction)
+        {
+            if (machine != null)
+                ApplySettings(rules.Step(machine.Settings, field, direction));
+        }
+
+        public void SetCustomWordsOnly(bool customOnly)
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.CustomWordsOnly = customOnly;
+            ApplySettings(settings);
+        }
+
+        public void SetChatFilterEnabled(bool enabled)
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.ChatFilterEnabled = enabled;
+            ApplySettings(settings);
+        }
+
+        /// <summary>Parses, stores and applies the host's custom word list. Returns the number of valid words.</summary>
+        public int SetCustomWords(string raw)
+        {
+            if (machine == null || machine.Phase != MatchPhase.Lobby)
+                return picker?.CustomWordCount ?? 0;
+
+            customWordsRaw = raw ?? string.Empty;
+            picker.SetCustomWords(WordRules.ParseCustomWords(customWordsRaw, rules.MaxCustomWords));
+            HostPreferencesStore.Save(machine.Settings, customWordsRaw);
+            PublishState();
+            return picker.CustomWordCount;
+        }
+
+        public void ReturnToLobby()
+        {
+            if (machine != null && machine.Phase != MatchPhase.Lobby)
+                machine.ReturnToLobby(LobbyReturnReason.HostRequested);
+        }
+
+        public void Kick(PlayerId player)
+        {
+            if (machine != null)
+                session.Kick(player);
+        }
+
+        // ---------- Called by MatchChat / WordDelivery RPC handlers on the host ----------
+
+        internal void ServerChooseWord(ulong senderClientId, int index)
+        {
+            if (machine != null && TryGetPlayerId(senderClientId, out PlayerId player))
+                machine.TryChooseWord(player, index);
+        }
+
+        internal void ServerHandleChat(ulong senderClientId, string text)
+        {
+            if (machine == null || !TryGetPlayerId(senderClientId, out PlayerId sender))
+                return;
+
+            ChatOutcome outcome = chatProcessor.Process(sender, text, NetworkManager.ServerTime.Time);
+            switch (outcome.Kind)
+            {
+                case ChatOutcomeKind.RateLimited:
+                    Deliver(new ChatLine(ChatLineKind.RateLimited, sender, string.Empty), ChatAudience.SenderOnly, sender);
+                    break;
+
+                case ChatOutcomeKind.BlockedLeak:
+                    Deliver(new ChatLine(ChatLineKind.LeakBlocked, sender, string.Empty), ChatAudience.SenderOnly, sender);
+                    break;
+
+                case ChatOutcomeKind.Message:
+                    ChatLineKind kind = outcome.Audience == ChatAudience.SolvedAndDrawer ? ChatLineKind.SolvedMessage : ChatLineKind.Message;
+                    Deliver(new ChatLine(kind, sender, outcome.Text), outcome.Audience, sender);
+                    if (outcome.IsCloseGuess)
+                        Deliver(new ChatLine(ChatLineKind.CloseGuess, sender, string.Empty), ChatAudience.SenderOnly, sender);
+                    break;
+
+                // CorrectGuess: the machine's PlayerGuessed event already announced it. Dropped: ignore.
+            }
+        }
+
+        // ---------- Host setup ----------
+
+        private void ServerInitialize()
+        {
+            MatchSettings settings = rules.CreateDefaults();
+            if (HostPreferencesStore.TryLoad(out MatchSettings saved, out string savedWords))
+            {
+                settings = rules.Clamp(saved);
+                customWordsRaw = savedWords;
+            }
+
+            int seed = Environment.TickCount;
+            WordPack pack = library.GetPack(settings.LanguageCode);
+            picker = new WordPicker(pack != null ? pack.Words : null, new System.Random(seed ^ 0x5EED));
+            picker.SetCustomWords(WordRules.ParseCustomWords(customWordsRaw, rules.MaxCustomWords));
+
+            machine = new MatchStateMachine(session.LocalPlayerId, settings, picker, () => NetworkManager.ServerTime.Time, seed);
+            var limiter = new ChatRateLimiter(rules.RateLimitMessages, rules.RateLimitWindowSeconds);
+            chatProcessor = new ChatProcessor(machine, ChatFilter.FromListText(library.GetAllFilterText()), limiter, rules.MaxChatLength);
+
+            SubscribeMachine();
+            session.PlayersChanged += SyncPlayers;
+            session.SetPlayerLimit(settings.MaxPlayers);
+            turnSerial = 0;
+
+            SyncPlayers();
+            PublishState();
+            UpdateAdvertisement();
+        }
+
+        private void SubscribeMachine()
+        {
+            machine.PhaseChanged += HandlePhaseChanged;
+            machine.RosterChanged += PublishRoster;
+            machine.SettingsChanged += HandleSettingsChanged;
+            machine.HintChanged += PublishState;
+            machine.WordChoicesOffered += HandleWordChoicesOffered;
+            machine.WordRevealed += HandleWordRevealed;
+            machine.PlayerGuessed += HandlePlayerGuessed;
+            machine.TurnEnded += HandleTurnEnded;
+            machine.CanvasClearRequested += drawingSync.ServerClearCanvas;
+        }
+
+        private void UnsubscribeMachine()
+        {
+            machine.PhaseChanged -= HandlePhaseChanged;
+            machine.RosterChanged -= PublishRoster;
+            machine.SettingsChanged -= HandleSettingsChanged;
+            machine.HintChanged -= PublishState;
+            machine.WordChoicesOffered -= HandleWordChoicesOffered;
+            machine.WordRevealed -= HandleWordRevealed;
+            machine.PlayerGuessed -= HandlePlayerGuessed;
+            machine.TurnEnded -= HandleTurnEnded;
+            machine.CanvasClearRequested -= drawingSync.ServerClearCanvas;
+        }
+
+        private void ApplySettings(MatchSettings settings)
+        {
+            machine.TrySetSettings(rules.Clamp(settings));
+        }
+
+        // ---------- Players ----------
+
+        private void SyncPlayers()
+        {
+            if (machine == null)
+                return;
+
+            playerScratch.Clear();
+            playerScratch.AddRange(machine.Players);
+            foreach (PlayerId existing in playerScratch)
+            {
+                if (session.TryGetPlayer(existing, out _))
+                    continue;
+
+                knownNames.TryGetValue(existing, out string name);
+                machine.RemovePlayer(existing);
+                pings.Remove(existing);
+                Deliver(new ChatLine(ChatLineKind.PlayerLeft, existing, name), ChatAudience.Everyone, existing);
+            }
+
+            foreach (SessionPlayer player in session.Players)
+            {
+                knownNames[player.PlayerId] = player.DisplayName;
+                if (machine.IsPlayer(player.PlayerId))
+                    continue;
+
+                machine.AddPlayer(player.PlayerId);
+                Deliver(new ChatLine(ChatLineKind.PlayerJoined, player.PlayerId, player.DisplayName), ChatAudience.Everyone, player.PlayerId);
+            }
+        }
+
+        private void RefreshPings()
+        {
+            NetworkTransport transport = NetworkManager.NetworkConfig.NetworkTransport;
+            foreach (SessionPlayer player in session.Players)
+            {
+                ulong rtt = player.ClientId == NetworkManager.ServerClientId ? 0 : transport.GetCurrentRtt(player.ClientId);
+                pings[player.PlayerId] = (ushort)Math.Min(rtt, ushort.MaxValue);
+            }
+            PublishRoster();
+        }
+
+        // ---------- Machine events ----------
+
+        private void HandlePhaseChanged()
+        {
+            ulong drawerClient = DrawerRole.NoDrawer;
+            if (machine.Phase == MatchPhase.Drawing && TryGetClientId(machine.Drawer, out ulong clientId))
+                drawerClient = clientId;
+            drawerRole.AssignDrawer(drawerClient);
+
+            PublishState();
+            UpdateAdvertisement();
+        }
+
+        private void HandleSettingsChanged()
+        {
+            session.SetPlayerLimit(machine.Settings.MaxPlayers);
+            HostPreferencesStore.Save(machine.Settings, customWordsRaw);
+            PublishState();
+        }
+
+        private void HandleWordChoicesOffered(PlayerId drawer, IReadOnlyList<string> choices)
+        {
+            turnSerial++;
+            PublishState();
+            if (TryGetClientId(drawer, out ulong clientId))
+                words.ServerSendChoices(clientId, choices, turnSerial);
+        }
+
+        private void HandleWordRevealed(PlayerId player, string word)
+        {
+            if (TryGetClientId(player, out ulong clientId))
+                words.ServerSendSecret(clientId, word, turnSerial);
+        }
+
+        private void HandlePlayerGuessed(PlayerId player)
+        {
+            Deliver(new ChatLine(ChatLineKind.Guessed, player, string.Empty), ChatAudience.Everyone, player);
+        }
+
+        private void HandleTurnEnded(string word, TurnEndReason reason)
+        {
+            if (!string.IsNullOrEmpty(word))
+                Deliver(new ChatLine(ChatLineKind.WordWas, default, word), ChatAudience.Everyone, default);
+        }
+
+        // ---------- Publishing ----------
+
+        private void PublishState()
+        {
+            if (machine != null)
+                state.ServerPublish(machine, turnSerial, picker.CustomWordCount);
+        }
+
+        private void PublishRoster()
+        {
+            if (machine == null)
+                return;
+
+            rosterScratch.Clear();
+            foreach (PlayerId player in machine.Players)
+            {
+                pings.TryGetValue(player, out ushort ping);
+                rosterScratch.Add(new RosterEntry
+                {
+                    PlayerIdValue = player.Value,
+                    IsHost = player == machine.HostId,
+                    Ready = machine.IsReady(player),
+                    Guessed = machine.HasGuessed(player),
+                    PingMs = ping
+                });
+            }
+            roster.ServerSync(rosterScratch);
+        }
+
+        private void UpdateAdvertisement()
+        {
+            knownNames.TryGetValue(machine.HostId, out string hostName);
+            session.SetAdvertisement(new SessionAdvertisement($"{hostName}'s game", machine.Phase != MatchPhase.Lobby));
+        }
+
+        private void Deliver(ChatLine line, ChatAudience audience, PlayerId sender)
+        {
+            targetScratch.Clear();
+            foreach (SessionPlayer player in session.Players)
+            {
+                bool include = audience switch
+                {
+                    ChatAudience.Everyone => true,
+                    ChatAudience.SenderOnly => player.PlayerId == sender,
+                    ChatAudience.SolvedAndDrawer => player.PlayerId == machine.Drawer || machine.HasGuessed(player.PlayerId),
+                    _ => false
+                };
+                if (include)
+                    targetScratch.Add(player.ClientId);
+            }
+            chat.ServerDeliver(line, targetScratch);
+        }
+
+        private bool TryGetPlayerId(ulong clientId, out PlayerId player)
+        {
+            bool found = session.TryGetPlayerByClientId(clientId, out SessionPlayer sessionPlayer);
+            player = sessionPlayer.PlayerId;
+            return found;
+        }
+
+        private bool TryGetClientId(PlayerId player, out ulong clientId)
+        {
+            bool found = session.TryGetPlayer(player, out SessionPlayer sessionPlayer);
+            clientId = sessionPlayer.ClientId;
+            return found;
+        }
+    }
+}

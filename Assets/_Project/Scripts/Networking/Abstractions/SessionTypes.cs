@@ -74,6 +74,8 @@ namespace Scrubble.Networking
         public const string InvalidPayload = "invalid_payload";
         public const string Kicked = "kicked";
         public const string HostClosed = "host_closed";
+        public const string Banned = "banned";
+        public const string DuplicatePlayer = "duplicate_player";
         public const string TransportConfig = "transport_config";
         public const string StartFailed = "start_failed";
 
@@ -82,6 +84,23 @@ namespace Scrubble.Networking
         /// transport messages, which must not be mistaken for a host decision.
         /// </summary>
         public static bool IsHostDecision(string key) =>
-            key == VersionMismatch || key == LobbyFull || key == InvalidPayload || key == Kicked || key == HostClosed;
+            key == VersionMismatch || key == LobbyFull || key == InvalidPayload || key == Kicked ||
+            key == HostClosed || key == Banned || key == DuplicatePlayer;
+    }
+
+    /// <summary>
+    /// What a hosted session advertises to people browsing for games (LAN beacon now, Steam lobby
+    /// metadata in Phase 6). Player counts come from the session itself.
+    /// </summary>
+    public readonly struct SessionAdvertisement
+    {
+        public readonly string Title;
+        public readonly bool InProgress;
+
+        public SessionAdvertisement(string title, bool inProgress)
+        {
+            Title = title ?? string.Empty;
+            InProgress = inProgress;
+        }
     }
 }

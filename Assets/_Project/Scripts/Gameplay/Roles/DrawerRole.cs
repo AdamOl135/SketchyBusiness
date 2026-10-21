@@ -1,20 +1,19 @@
 using System;
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Scrubble.Gameplay
 {
     /// <summary>
-    /// Host-authoritative "who may draw right now". Phase 1 defaults to the host; the round system
-    /// (Phase 2) will call <see cref="AssignDrawer"/> each turn.
+    /// Host-authoritative "who may draw right now". The match controller assigns it during the Drawing
+    /// phase only (the Phase 1 sandbox default of "host draws" stays available for testing).
     /// </summary>
     public sealed class DrawerRole : NetworkBehaviour
     {
         public const ulong NoDrawer = ulong.MaxValue;
 
-        [Tooltip("Assign the host as drawer when the session starts and when the drawer leaves.")]
-        [SerializeField] private bool hostIsDefaultDrawer = true;
+        [Tooltip("Sandbox/testing only: make the host the drawer when the session starts and when the drawer leaves. Off in the real game.")]
+        [SerializeField] private bool hostIsDefaultDrawer;
 
         private readonly NetworkVariable<ulong> drawerClientId = new(
             NoDrawer, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -65,26 +64,6 @@ namespace Scrubble.Gameplay
                 return;
 
             drawerClientId.Value = clientId;
-        }
-
-        /// <summary>Host only debug helper: passes the drawer role to the next connected player.</summary>
-        public void AssignNextDrawer()
-        {
-            if (!IsServer)
-                return;
-
-            IReadOnlyList<ulong> clients = NetworkManager.ConnectedClientsIds;
-            if (clients.Count == 0)
-                return;
-
-            int currentIndex = -1;
-            for (int i = 0; i < clients.Count; i++)
-            {
-                if (clients[i] == drawerClientId.Value)
-                    currentIndex = i;
-            }
-
-            AssignDrawer(clients[(currentIndex + 1) % clients.Count]);
         }
 
         private ulong DefaultDrawer() => hostIsDefaultDrawer ? NetworkManager.LocalClientId : NoDrawer;

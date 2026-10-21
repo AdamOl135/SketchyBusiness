@@ -5,6 +5,7 @@
         "Scrubble.Core",
         "Scrubble.Networking",
         "Scrubble.Drawing",
+        "Scrubble.Game",
         "Unity.Netcode.Runtime",
         "Unity.Collections"
     ],

@@ -1,13 +1,13 @@
-using System;
+using Scrubble.Core;
 using UnityEngine;
 
 namespace Scrubble.Networking
 {
     /// <summary>
     /// Starts a session from launch arguments, for quick multi-client testing:
-    ///   Scrubble.exe -name Alice -host
-    ///   Scrubble.exe -name Bob -join 192.168.1.20:7777
-    /// Phase 2 routes Steam's "+connect_lobby &lt;id&gt;" launch argument through the same entry point.
+    ///   ScrubbleWithFriends.exe -name Alice -host
+    ///   ScrubbleWithFriends.exe -name Bob -join K7Q2M-9XA3B      (join code or ip:port)
+    /// Phase 6 routes Steam's "+connect_lobby &lt;id&gt;" launch argument through the same entry point.
     /// </summary>
     public sealed class CommandLineSessionLauncher : MonoBehaviour
     {
@@ -22,30 +22,22 @@ namespace Scrubble.Networking
         [SerializeField] private string joinFlag = "-join";
         [SerializeField] private string nameFlag = "-name";
 
-        private void Start()
+        private bool handled;
+
+        /// <summary>Called by the menu once it is up, so the scene flow is ready before connecting.</summary>
+        public void Run()
         {
-            if (Application.isEditor && !runInEditor)
+            if (handled || (Application.isEditor && !runInEditor))
                 return;
+            handled = true;
 
-            string[] args = Environment.GetCommandLineArgs();
-
-            if (TryGetValue(args, nameFlag, out string displayName) && identity.AllowsCustomName)
+            if (CommandLineArgs.TryGetValue(nameFlag, out string displayName) && identity.AllowsCustomName)
                 identity.SetDisplayName(displayName);
 
-            if (HasFlag(args, hostFlag))
+            if (CommandLineArgs.Has(hostFlag))
                 session.Host();
-            else if (TryGetValue(args, joinFlag, out string address))
+            else if (CommandLineArgs.TryGetValue(joinFlag, out string address))
                 session.Join(address);
-        }
-
-        private static bool HasFlag(string[] args, string flag) =>
-            Array.FindIndex(args, arg => string.Equals(arg, flag, StringComparison.OrdinalIgnoreCase)) >= 0;
-
-        private static bool TryGetValue(string[] args, string flag, out string value)
-        {
-            int index = Array.FindIndex(args, arg => string.Equals(arg, flag, StringComparison.OrdinalIgnoreCase));
-            value = index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
-            return !string.IsNullOrWhiteSpace(value);
         }
     }
 }

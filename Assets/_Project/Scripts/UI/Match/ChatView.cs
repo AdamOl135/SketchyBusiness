@@ -1,0 +1,75 @@
+using System.Collections;
+using System.Collections.Generic;
+using Scrubble.Game;
+using Scrubble.Gameplay;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Scrubble.UI
+{
+    /// <summary>The shared chat and guess box. Press Enter to send; focus stays in the field for fast guessing.</summary>
+    public sealed class ChatView : MonoBehaviour
+    {
+        [SerializeField] private MatchChat chat;
+        [SerializeField] private MatchRulesConfig rules;
+        [SerializeField] private TMP_Text log;
+        [SerializeField] private ScrollRect scroll;
+        [SerializeField] private TMP_InputField input;
+        [SerializeField] private Button sendButton;
+        [SerializeField] private int maxLines = 100;
+
+        private readonly List<string> lines = new();
+
+        private void Start()
+        {
+            input.characterLimit = rules.MaxChatLength;
+            input.onSubmit.AddListener(Submit);
+            sendButton.onClick.AddListener(() => Submit(input.text));
+
+            foreach (ChatLine line in chat.History)
+                AddLine(line);
+            Render();
+        }
+
+        private void OnEnable() => chat.LineReceived += HandleLine;
+
+        private void OnDisable() => chat.LineReceived -= HandleLine;
+
+        private void Submit(string text)
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+                chat.Send(text);
+
+            input.SetTextWithoutNotify(string.Empty);
+            input.ActivateInputField();
+        }
+
+        private void HandleLine(ChatLine line)
+        {
+            AddLine(line);
+            Render();
+        }
+
+        private void AddLine(ChatLine line)
+        {
+            lines.Add(MatchText.FormatChat(line, PlayerVisuals.NameOf(line.PlayerId), PlayerVisuals.ColorHexFor(line.PlayerId)));
+            if (lines.Count > maxLines)
+                lines.RemoveAt(0);
+        }
+
+        private void Render()
+        {
+            log.text = string.Join("\n", lines);
+            if (isActiveAndEnabled)
+                StartCoroutine(ScrollToBottom());
+        }
+
+        private IEnumerator ScrollToBottom()
+        {
+            // Wait for the layout to grow the content before snapping to the newest line.
+            yield return null;
+            scroll.verticalNormalizedPosition = 0f;
+        }
+    }
+}

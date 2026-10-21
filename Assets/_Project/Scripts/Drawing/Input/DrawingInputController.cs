@@ -1,4 +1,5 @@
 using System;
+using Scrubble.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -132,19 +133,19 @@ namespace Scrubble.Drawing
 
         private void HandleToggleEraser(InputAction.CallbackContext _)
         {
-            if (inputEnabled)
+            if (inputEnabled && !TextInputFocus.IsTyping)
                 tools.ToggleEraser();
         }
 
         private void HandleSizeUp(InputAction.CallbackContext _)
         {
-            if (inputEnabled)
+            if (inputEnabled && !TextInputFocus.IsTyping)
                 tools.StepSize(1);
         }
 
         private void HandleSizeDown(InputAction.CallbackContext _)
         {
-            if (inputEnabled)
+            if (inputEnabled && !TextInputFocus.IsTyping)
                 tools.StepSize(-1);
         }
     }

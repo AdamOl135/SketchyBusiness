@@ -6,6 +6,7 @@
         "Scrubble.Networking",
         "Scrubble.Drawing",
         "Scrubble.Gameplay",
+        "Scrubble.Game",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",

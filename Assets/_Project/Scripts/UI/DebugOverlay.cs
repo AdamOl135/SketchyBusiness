@@ -1,4 +1,5 @@
 using System.Text;
+using Scrubble.Core;
 using Scrubble.Drawing;
 using Scrubble.Gameplay;
 using Scrubble.Networking;
@@ -9,15 +10,14 @@ using UnityEngine.InputSystem;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Development overlay: connection state, players, drawer, stroke counts and traffic.
-    /// F3 toggles it; F4 (host only) passes the drawer role to the next player.
+    /// Development overlay: connection, players, match phase, drawer, stroke counts and traffic. F3 toggles it.
     /// </summary>
     public sealed class DebugOverlay : MonoBehaviour
     {
-        [SerializeField] private NetworkSessionBehaviour session;
         [SerializeField] private DrawerRole drawerRole;
         [SerializeField] private DrawingNetworkSync drawingSync;
         [SerializeField] private CanvasPainter painter;
+        [SerializeField] private MatchNetworkState matchState;
 
         [Header("Widgets")]
         [SerializeField] private GameObject panel;
@@ -25,15 +25,15 @@ namespace Scrubble.UI
 
         [Header("Input")]
         [SerializeField] private InputActionReference toggleAction;
-        [SerializeField] private InputActionReference passDrawerAction;
 
         [Header("Behaviour")]
         [SerializeField] private float refreshIntervalSeconds = 0.25f;
-        [SerializeField] private bool visibleOnStart = true;
+        [SerializeField] private bool visibleOnStart;
         [Tooltip("Hide entirely in non-development builds (enable before release).")]
         [SerializeField] private bool developmentBuildsOnly;
 
         private readonly StringBuilder builder = new(512);
+        private NetworkSessionBehaviour session;
         private float nextRefreshTime;
 
         private void Awake()
@@ -47,23 +47,25 @@ namespace Scrubble.UI
             panel.SetActive(visibleOnStart);
         }
 
+        private void Start()
+        {
+            session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
+        }
+
         private void OnEnable()
         {
             toggleAction.action.Enable();
-            passDrawerAction.action.Enable();
             toggleAction.action.performed += HandleToggle;
-            passDrawerAction.action.performed += HandlePassDrawer;
         }
 
         private void OnDisable()
         {
             toggleAction.action.performed -= HandleToggle;
-            passDrawerAction.action.performed -= HandlePassDrawer;
         }
 
         private void Update()
         {
-            if (!panel.activeSelf || Time.unscaledTime < nextRefreshTime)
+            if (session == null || !panel.activeSelf || Time.unscaledTime < nextRefreshTime)
                 return;
 
             nextRefreshTime = Time.unscaledTime + refreshIntervalSeconds;
@@ -73,7 +75,7 @@ namespace Scrubble.UI
         private string BuildText()
         {
             builder.Clear();
-            builder.Append("<b>Scrubble debug</b>  (F3 hide, F4 pass drawer [host])\n");
+            builder.Append("<b>Scrubble debug</b>  (F3 hide)\n");
             builder.Append("Connection: ").Append(session.State).Append(" / ").Append(session.Role).Append('\n');
             builder.Append("Transport: ").Append(session.TransportName).Append('\n');
 
@@ -85,17 +87,15 @@ namespace Scrubble.UI
                 builder.Append('\n');
             }
 
-            builder.Append("Players: ").Append(session.Players.Count).Append('\n');
-            foreach (SessionPlayer player in session.Players)
+            if (matchState.IsActive)
             {
-                builder.Append("  - ").Append(player.DisplayName).Append(" [").Append(player.ClientId).Append(']');
-                if (drawerRole.IsActive && drawerRole.IsDrawer(player.ClientId))
-                    builder.Append(" (drawer)");
-                if (player.ClientId == session.LocalClientId)
-                    builder.Append(" (you)");
-                builder.Append('\n');
+                builder.Append("Phase: ").Append(matchState.Phase)
+                    .Append("  round ").Append(matchState.RoundIndex + 1)
+                    .Append("  turn ").Append(matchState.TurnSerial)
+                    .Append("  ").Append(matchState.RemainingSeconds.ToString("0")).Append(" s\n");
             }
 
+            builder.Append("Players: ").Append(session.Players.Count).Append(" / ").Append(session.PlayerLimit).Append('\n');
             builder.Append("You can draw: ").Append(drawerRole.IsLocalDrawer ? "yes" : "no").Append('\n');
             builder.Append("Strokes on canvas: ").Append(painter.StrokesSinceClear);
             if (drawingSync.HostHistoryCommandCount >= 0)
@@ -110,14 +110,11 @@ namespace Scrubble.UI
 
         private void HandleToggle(InputAction.CallbackContext _)
         {
+            if (TextInputFocus.IsTyping)
+                return;
+
             panel.SetActive(!panel.activeSelf);
             nextRefreshTime = 0f;
-        }
-
-        private void HandlePassDrawer(InputAction.CallbackContext _)
-        {
-            if (session.IsHost && drawerRole.IsActive)
-                drawerRole.AssignNextDrawer();
         }
     }
 }

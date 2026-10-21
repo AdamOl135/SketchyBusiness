@@ -13,7 +13,13 @@ namespace Scrubble.Core
         /// collapses whitespace runs, trims, and clamps to <paramref name="maxLength"/> UTF-16 chars
         /// without splitting a surrogate pair. Returns <paramref name="fallback"/> if nothing is left.
         /// </summary>
-        public static string SanitizeDisplayName(string raw, int maxLength, string fallback)
+        public static string SanitizeDisplayName(string raw, int maxLength, string fallback) =>
+            Sanitize(raw, maxLength, fallback);
+
+        /// <summary>Same rules as names; returns an empty string when nothing printable is left.</summary>
+        public static string SanitizeChat(string raw, int maxLength) => Sanitize(raw, maxLength, string.Empty);
+
+        private static string Sanitize(string raw, int maxLength, string fallback)
         {
             if (string.IsNullOrEmpty(raw) || maxLength <= 0)
                 return fallback;
