@@ -111,7 +111,10 @@ namespace Scrubble.Drawing
             quad = CreateQuad();
             commands = new CommandBuffer { name = "Scrubble Canvas" };
             properties = new MaterialPropertyBlock();
-            projection = GL.GetGPUProjectionMatrix(Matrix4x4.Ortho(0f, size.x, 0f, size.y, -1f, 1f), true);
+            // renderIntoTexture must be false: when a command buffer targets a render texture, Unity already
+            // applies the platform's Y flip to SetViewProjectionMatrices. Passing true flipped it twice,
+            // painting strokes mirrored vertically on DirectX/Vulkan.
+            projection = GL.GetGPUProjectionMatrix(Matrix4x4.Ortho(0f, size.x, 0f, size.y, -1f, 1f), false);
 
             ClearTexture(artwork, config.BackgroundColor);
             ClearTexture(overlay, Color.clear);
