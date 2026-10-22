@@ -12,13 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f07f3aab09e124458111c98cc20c8b2, type: 3}
   m_Name: SabotageConfig
   m_EditorClassIdentifier: Scrubble.Game::Scrubble.Game.SabotageConfig
-  tomatoesPerTurn: 3
-  shakeBombsPerTurn: 1
-  poopPerTurn: 2
+  tomatoesPerTurn: 0
+  shakeBombsPerTurn: 0
+  poopPerTurn: 0
   throwCooldownSeconds: 3
   shakeImmunitySeconds: 4
-  maxCarried: 3
-  maxCarriedPoop: 1
+  maxCarried: 4
+  tomatoPickupAmount: 2
+  maxCarriedBombs: 2
+  maxCarriedNeedles: 2
+  maxCarriedPoop: 2
   minShakeSeconds: 1
   maxShakeSeconds: 2
   throwSpeed: 12
@@ -53,16 +56,19 @@ MonoBehaviour:
   stinkHaze: 0.8
   coughIntervalSeconds: 2.5
   activePickups: 4
-  poopPickups: 1
+  poopPickups: 3
+  bombPickups: 2
+  needlePickups: 2
+  serumPickups: 1
   pickupRespawnSeconds: 20
   pickupRadius: 1.6
   pickupSpacing: 2.5
   splatsPerHit: 6
   splatSize: {x: 0.6, y: 0.95}
-  splatOpacity: 0.6
+  splatOpacity: 0.9
   poopSplatsPerHit: 6
   poopSplatSize: {x: 0.65, y: 1}
-  poopSplatOpacity: 0.65
+  poopSplatOpacity: 0.92
   poopDripSeconds: 13
   splatDripSeconds: 10
   wipePerPress: 0.2

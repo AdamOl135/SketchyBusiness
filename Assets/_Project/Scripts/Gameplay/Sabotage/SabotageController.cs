@@ -34,6 +34,8 @@ namespace Scrubble.Gameplay
 
         private NetworkList<PickupState> pickups;
         private NetworkList<CloudState> clouds;
+        private NetworkList<CarryState> carries;
+        private NetworkList<ulong> serumUsers;
         private readonly NetworkVariable<ulong> batHolder = new();
         private NetworkSessionBehaviour session;
 
@@ -50,6 +52,7 @@ namespace Scrubble.Gameplay
         private MatchStateMachine machine;
         private System.Random random;
         private double nextCloudPrune;
+        private Vector3 pendingThrow = Vector3.forward;
 
         // Every peer.
         private ushort nextRequestId;
@@ -67,6 +70,14 @@ namespace Scrubble.Gameplay
         public event Action CloudsChanged;
         /// <summary>Someone picked up, dropped or lost the bat.</summary>
         public event Action BatHolderChanged;
+        /// <summary>A needle injection happened (every peer): the jab animation and sound.</summary>
+        public event Action<NeedleResult> NeedleUsed;
+        /// <summary>A carried player was thrown (every peer; the held player's own machine launches them).</summary>
+        public event Action<PlayerThrown> PlayerThrownEvent;
+        /// <summary>Someone started or stopped carrying a player.</summary>
+        public event Action CarriesChanged;
+        /// <summary>Someone's serum started or wore off (big arms).</summary>
+        public event Action SerumUsersChanged;
 
         public SabotageConfig Config => config;
         public SabotageAmmo LocalAmmo { get; private set; }
@@ -86,7 +97,44 @@ namespace Scrubble.Gameplay
         public bool LocalHoldsBat => BatHolder.IsValid && BatHolder == LocalPlayerId;
 
         /// <summary>The pickup slot that carries the bat (the last one).</summary>
-        public int BatSlot => config.ActivePickups + config.PoopPickups;
+        public int BatSlot => config.BatSlot;
+
+        public int CarryCount => carries.Count;
+        public CarryState GetCarry(int index) => carries[index];
+
+        /// <summary>Whether <paramref name="player"/> has drunk the serum (big arms).</summary>
+        public bool HasSerum(PlayerId player)
+        {
+            for (int i = 0; i < serumUsers.Count; i++)
+            {
+                if (serumUsers[i] == player.Value)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>The player holding <paramref name="target"/> overhead (invalid = nobody).</summary>
+        public PlayerId CarrierOf(PlayerId target)
+        {
+            for (int i = 0; i < carries.Count; i++)
+            {
+                if (carries[i].TargetValue == target.Value)
+                    return carries[i].Carrier;
+            }
+            return default;
+        }
+
+        /// <summary>The player <paramref name="carrier"/> holds overhead (invalid = nobody).</summary>
+        public PlayerId CarriedBy(PlayerId carrier)
+        {
+            for (int i = 0; i < carries.Count; i++)
+            {
+                if (carries[i].CarrierValue == carrier.Value)
+                    return carries[i].Target;
+            }
+            return default;
+        }
+
 
         /// <summary>Host only: the throw log (who threw at whom), for later features.</summary>
         public SabotageLog ServerLog => referee?.Log;
@@ -95,6 +143,8 @@ namespace Scrubble.Gameplay
         {
             pickups = new NetworkList<PickupState>();
             clouds = new NetworkList<CloudState>();
+            carries = new NetworkList<CarryState>();
+            serumUsers = new NetworkList<ulong>();
         }
 
         public override void OnNetworkSpawn()
@@ -102,22 +152,30 @@ namespace Scrubble.Gameplay
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
             pickups.OnListChanged += HandlePickupsChanged;
             clouds.OnListChanged += HandleCloudsChanged;
+            carries.OnListChanged += HandleCarriesChanged;
+            serumUsers.OnListChanged += HandleSerumUsersChanged;
             batHolder.OnValueChanged += HandleBatHolderChanged;
             if (IsServer)
             {
                 pickups.Clear();
                 clouds.Clear();
+                carries.Clear();
+                serumUsers.Clear();
                 batHolder.Value = 0;
             }
             PickupsChanged?.Invoke();
             CloudsChanged?.Invoke();
             BatHolderChanged?.Invoke();
+            CarriesChanged?.Invoke();
+            SerumUsersChanged?.Invoke();
         }
 
         public override void OnNetworkDespawn()
         {
             pickups.OnListChanged -= HandlePickupsChanged;
             clouds.OnListChanged -= HandleCloudsChanged;
+            carries.OnListChanged -= HandleCarriesChanged;
+            serumUsers.OnListChanged -= HandleSerumUsersChanged;
             batHolder.OnValueChanged -= HandleBatHolderChanged;
             if (machine != null)
             {
@@ -130,6 +188,7 @@ namespace Scrubble.Gameplay
                 referee.AmmoChanged -= MarkDirty;
                 referee.BatChanged -= HandleBatChanged;
                 referee.BatLost -= HandleBatLost;
+                referee.CarryChanged -= HandleCarryChanged;
             }
             referee = null;
             machine = null;
@@ -145,7 +204,7 @@ namespace Scrubble.Gameplay
         public bool RequestThrow(SabotageKind kind, Vector3 origin, Vector3 aimPoint, out ushort requestId)
         {
             requestId = 0;
-            if (!IsSpawned || !Enabled || kind == SabotageKind.Bat || ServerTime < LocalAmmo.CooldownEndsAt)
+            if (!IsSpawned || !Enabled || kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum || ServerTime < LocalAmmo.CooldownEndsAt)
                 return false;
             if (!HasAmmoFor(kind))
                 return false;
@@ -158,9 +217,11 @@ namespace Scrubble.Gameplay
         /// <summary>Whether this machine's last ammo update says it can throw <paramref name="kind"/> at all.</summary>
         public bool HasAmmoFor(SabotageKind kind) => kind switch
         {
-            SabotageKind.ShakeBomb => LocalAmmo.ShakeBombs > 0,
+            SabotageKind.ShakeBomb => LocalAmmo.TotalBombs > 0,
             SabotageKind.Poop => LocalAmmo.TotalPoop > 0,
             SabotageKind.Bat => LocalAmmo.HasBat,
+            SabotageKind.Needle => LocalAmmo.Needles > 0,
+            SabotageKind.Serum => LocalAmmo.Serum > 0 && !LocalAmmo.SerumActive,
             _ => LocalAmmo.TotalTomatoes > 0
         };
 
@@ -172,6 +233,52 @@ namespace Scrubble.Gameplay
 
             SwingRpc(forward);
             return true;
+        }
+
+        /// <summary>Jabs the needle towards <paramref name="forward"/>. False (nothing sent) if we know we can't.</summary>
+        public bool RequestInject(Vector3 forward)
+        {
+            if (!IsSpawned || !Enabled || LocalAmmo.Needles <= 0 || ServerTime < LocalAmmo.CooldownEndsAt)
+                return false;
+
+            InjectRpc(forward);
+            return true;
+        }
+
+        /// <summary>Drinks the serum (on yourself).</summary>
+        public bool RequestUseSerum()
+        {
+            if (!IsSpawned || !Enabled || LocalAmmo.Serum <= 0 || LocalAmmo.SerumActive)
+                return false;
+
+            UseSerumRpc();
+            return true;
+        }
+
+        /// <summary>With the serum active, lifts the nearest player in reach.</summary>
+        public bool RequestGrab()
+        {
+            if (!IsSpawned || !Enabled || !LocalAmmo.SerumActive || LocalAmmo.Carrying)
+                return false;
+
+            GrabRpc();
+            return true;
+        }
+
+        /// <summary>Throws the player we are carrying towards <paramref name="forward"/>.</summary>
+        public bool RequestThrowCarried(Vector3 forward)
+        {
+            if (!IsSpawned || !LocalAmmo.Carrying)
+                return false;
+
+            ThrowCarriedRpc(forward);
+            return true;
+        }
+
+        public void RequestPutDown()
+        {
+            if (IsSpawned && LocalAmmo.Carrying)
+                PutDownRpc();
         }
 
         public void RequestDropBat()
@@ -279,6 +386,114 @@ namespace Scrubble.Gameplay
         }
 
         [Rpc(SendTo.Server)]
+        private void InjectRpc(Vector3 forward, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (referee == null || !TryGetPlayerId(sender, out PlayerId injector) || !world.TryGetPlayerPosition(injector, out Vector3 position))
+                return;
+
+            double now = ServerTime;
+            SabotageDenial denial = referee.TryInject(injector, now, out int injectId);
+            if (denial != SabotageDenial.None)
+            {
+                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                return;
+            }
+
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+
+            candidateScratch.Clear();
+            foreach (PlayerId player in machine.Players)
+            {
+                if (player != injector && machine.IsGuesser(player) && world.TryGetPlayerPosition(player, out Vector3 other))
+                    candidateScratch.Add(new BatSwing.Candidate(player, other));
+            }
+            BatSwing.TryPickTarget(position, forward, candidateScratch, config.NeedleReach + config.BatReachSlack, config.NeedleHalfAngleDegrees, out PlayerId target);
+
+            bool applied = referee.ResolveInject(injectId, target, out byte eye);
+            Vector3 point = position + Vector3.up + forward;
+            if (target.IsValid && world.TryGetPlayerPosition(target, out Vector3 victimPosition))
+                point = victimPosition + Vector3.up;
+
+            NeedleRpc(new NeedleResult
+            {
+                Id = (ushort)injectId,
+                InjectorValue = injector.Value,
+                TargetValue = applied ? target.Value : 0UL,
+                Applied = applied,
+                Eye = eye,
+                Point = point
+            });
+        }
+
+        [Rpc(SendTo.Server)]
+        private void UseSerumRpc(RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (referee == null || !TryGetPlayerId(sender, out PlayerId player))
+                return;
+
+            SabotageDenial denial = referee.TryUseSerum(player);
+            if (denial != SabotageDenial.None)
+                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.Server)]
+        private void GrabRpc(RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (referee == null || !TryGetPlayerId(sender, out PlayerId carrier) || !world.TryGetPlayerPosition(carrier, out Vector3 position))
+                return;
+
+            // The nearest player still guessing within reach (a little slack: the host sees others slightly behind).
+            float reach = config.GrabReach + 0.75f;
+            float best = reach * reach;
+            PlayerId target = default;
+            foreach (PlayerId player in machine.Players)
+            {
+                if (player == carrier || !machine.IsGuesser(player) || !world.TryGetPlayerPosition(player, out Vector3 other))
+                    continue;
+                Vector3 offset = other - position;
+                offset.y = 0f;
+                if (offset.sqrMagnitude <= best)
+                {
+                    best = offset.sqrMagnitude;
+                    target = player;
+                }
+            }
+
+            if (!target.IsValid)
+            {
+                DeniedRpc(0, SabotageDenial.NoAmmo, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                return;
+            }
+
+            SabotageDenial denial = referee.TryGrab(carrier, target);
+            if (denial != SabotageDenial.None)
+                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ThrowCarriedRpc(Vector3 forward, RpcParams rpcParams = default)
+        {
+            if (referee == null || !TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId carrier) || !referee.IsCarrying(carrier))
+                return;
+
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+            pendingThrow = forward;
+            referee.Release(carrier, thrown: true, out _);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void PutDownRpc(RpcParams rpcParams = default)
+        {
+            if (referee != null && TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId carrier))
+                referee.Release(carrier, thrown: false, out _);
+        }
+
+        [Rpc(SendTo.Server)]
         private void DropRpc(RpcParams rpcParams = default)
         {
             if (referee != null && TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId player))
@@ -322,6 +537,12 @@ namespace Scrubble.Gameplay
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         private void BatSwingRpc(BatSwingResult result) => BatSwung?.Invoke(result);
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void NeedleRpc(NeedleResult result) => NeedleUsed?.Invoke(result);
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void ThrownRpc(PlayerThrown thrown) => PlayerThrownEvent?.Invoke(thrown);
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         private void DeniedRpc(ushort requestId, SabotageDenial denial, RpcParams rpcParams) => ThrowDenied?.Invoke(requestId, denial);
@@ -367,12 +588,13 @@ namespace Scrubble.Gameplay
             referee.AmmoChanged += MarkDirty;
             referee.BatChanged += HandleBatChanged;
             referee.BatLost += HandleBatLost;
+            referee.CarryChanged += HandleCarryChanged;
             machine.PhaseChanged += HandlePhaseChanged;
             machine.RosterChanged += MarkAllDirty;
             machine.SettingsChanged += RefreshPickupAvailability;
 
-            // Slots: tomato props, then poop piles, then the bat (always last).
-            int slots = config.ActivePickups + config.PoopPickups + 1;
+            // Slots: tomato props, poop piles, shake bombs, needles, serum, then the bat (always last).
+            int slots = config.BatSlot + 1;
             respawnAt.Clear();
             for (int i = 0; i < slots; i++)
             {
@@ -549,9 +771,15 @@ namespace Scrubble.Gameplay
 
         private byte VariantForSlot(int slot)
         {
-            if (slot == BatSlot)
+            if (slot == config.BatSlot)
                 return PickupVariants.Bat;
-            if (slot >= config.ActivePickups)
+            if (slot >= config.FirstSerumSlot)
+                return PickupVariants.Serum;
+            if (slot >= config.FirstNeedleSlot)
+                return PickupVariants.Needle;
+            if (slot >= config.FirstBombSlot)
+                return PickupVariants.ShakeBomb;
+            if (slot >= config.FirstPoopSlot)
                 return PickupVariants.PoopPile;
             return (byte)random.Next(Mathf.Clamp(pickupVariants, 1, PickupVariants.PoopPile));
         }
@@ -568,6 +796,57 @@ namespace Scrubble.Gameplay
         }
 
         private void HandleBatChanged() => batHolder.Value = referee.BatHolder.Value;
+
+        /// <summary>The referee started or ended a carry: keep the replicated list in step, and launch a thrown player.</summary>
+        private void HandleCarryChanged(PlayerId carrier, PlayerId target, bool carrying, bool thrown)
+        {
+            if (carrying)
+            {
+                carries.Add(new CarryState { CarrierValue = carrier.Value, TargetValue = target.Value });
+                world.GrantSpeedGrace(target, 120f); // Held overhead the target moves with the carrier, not by walking.
+                return;
+            }
+
+            for (int i = carries.Count - 1; i >= 0; i--)
+            {
+                if (carries[i].CarrierValue == carrier.Value)
+                    carries.RemoveAt(i);
+            }
+
+            if (thrown)
+            {
+                world.GrantSpeedGrace(target, config.ThrownTumbleSeconds + 3f);
+                ThrownRpc(new PlayerThrown
+                {
+                    ThrowerValue = carrier.Value,
+                    TargetValue = target.Value,
+                    Direction = pendingThrow,
+                    Meters = config.SerumThrowMeters,
+                    TumbleSeconds = config.ThrownTumbleSeconds
+                });
+            }
+            else
+            {
+                world.GrantSpeedGrace(target, 1.5f);
+            }
+        }
+
+        /// <summary>Keeps the replicated "has drunk the serum" list in step with the ledger.</summary>
+        private void UpdateSerumList(PlayerId player)
+        {
+            bool active = referee.Ledger.IsSerumActive(player);
+            int index = -1;
+            for (int i = 0; i < serumUsers.Count; i++)
+            {
+                if (serumUsers[i] == player.Value)
+                    index = i;
+            }
+
+            if (active && index < 0)
+                serumUsers.Add(player.Value);
+            else if (!active && index >= 0)
+                serumUsers.RemoveAt(index);
+        }
 
         private void HandleBatLost(BatLoss how, PlayerId holder)
         {
@@ -619,8 +898,10 @@ namespace Scrubble.Gameplay
 
         private void MarkDirty(PlayerId player)
         {
-            if (player.IsValid)
-                dirtyAmmo.Add(player);
+            if (!player.IsValid)
+                return;
+            dirtyAmmo.Add(player);
+            UpdateSerumList(player);
         }
 
         private void MarkAllDirty()
@@ -653,6 +934,10 @@ namespace Scrubble.Gameplay
         private void HandleCloudsChanged(NetworkListEvent<CloudState> change) => CloudsChanged?.Invoke();
 
         private void HandleBatHolderChanged(ulong previous, ulong current) => BatHolderChanged?.Invoke();
+
+        private void HandleCarriesChanged(NetworkListEvent<CarryState> change) => CarriesChanged?.Invoke();
+
+        private void HandleSerumUsersChanged(NetworkListEvent<ulong> change) => SerumUsersChanged?.Invoke();
 
         private bool TryGetPlayerId(ulong clientId, out PlayerId player)
         {

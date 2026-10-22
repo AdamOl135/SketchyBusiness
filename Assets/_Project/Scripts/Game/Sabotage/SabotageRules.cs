@@ -22,11 +22,22 @@ namespace Scrubble.Game
         public readonly double TumbleSeconds;
         /// <summary>After getting up, a bat victim can't be hit by the bat again for this long.</summary>
         public readonly double BatImmunityExtraSeconds;
+        /// <summary>Shake bombs a player can carry (they only come from pickups now).</summary>
+        public readonly int MaxCarriedBombs;
+        public readonly int MaxCarriedNeedles;
+        public readonly int MaxSerum;
+        /// <summary>Tomatoes one tomato pickup gives (limited by the carry limit).</summary>
+        public readonly int TomatoPickupAmount;
 
         public SabotageRules(int tomatoesPerTurn, int shakeBombsPerTurn, double throwCooldownSeconds, double shakeImmunitySeconds,
             int maxCarried, float minShakeSeconds, float maxShakeSeconds, int poopPerTurn = 2, int maxCarriedPoop = 1, int batHits = 3,
-            double batCooldownSeconds = 1.5d, double tumbleSeconds = 4d, double batImmunityExtraSeconds = 4d)
+            double batCooldownSeconds = 1.5d, double tumbleSeconds = 4d, double batImmunityExtraSeconds = 4d, int maxCarriedBombs = 2,
+            int maxCarriedNeedles = 2, int maxSerum = 1, int tomatoPickupAmount = 1)
         {
+            MaxCarriedBombs = maxCarriedBombs;
+            MaxCarriedNeedles = maxCarriedNeedles;
+            MaxSerum = maxSerum;
+            TomatoPickupAmount = tomatoPickupAmount;
             TomatoesPerTurn = tomatoesPerTurn;
             ShakeBombsPerTurn = shakeBombsPerTurn;
             PoopPerTurn = poopPerTurn;

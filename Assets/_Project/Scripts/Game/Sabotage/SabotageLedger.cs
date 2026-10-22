@@ -19,10 +19,27 @@ namespace Scrubble.Game
         public readonly int BatHitsLeft;
         /// <summary>Clock time when the next bat swing is allowed.</summary>
         public readonly double BatCooldownEndsAt;
+        /// <summary>Shake bombs picked up from the floor (kept across turns).</summary>
+        public readonly int CarriedBombs;
+        public readonly int Needles;
+        public readonly int Serum;
+        /// <summary>The serum has been drunk: big arms, may grab a player, until one throw or the end of the turn.</summary>
+        public readonly bool SerumActive;
+        /// <summary>Holding a player overhead right now.</summary>
+        public readonly bool Carrying;
+        /// <summary>0 = both eyes, 1 = left eye blacked out, 2 = right eye (a needle hit, until the turn ends).</summary>
+        public readonly byte BlindEye;
 
         public SabotageAmmo(int tomatoes, int shakeBombs, int carried, double cooldownEndsAt, int poop = 0, int carriedPoop = 0,
-            int batHitsLeft = 0, double batCooldownEndsAt = 0d)
+            int batHitsLeft = 0, double batCooldownEndsAt = 0d, int carriedBombs = 0, int needles = 0, int serum = 0, bool serumActive = false,
+            bool carrying = false, byte blindEye = 0)
         {
+            CarriedBombs = carriedBombs;
+            Needles = needles;
+            Serum = serum;
+            SerumActive = serumActive;
+            Carrying = carrying;
+            BlindEye = blindEye;
             Tomatoes = tomatoes;
             ShakeBombs = shakeBombs;
             Carried = carried;
@@ -35,6 +52,7 @@ namespace Scrubble.Game
 
         public int TotalTomatoes => Tomatoes + Carried;
         public int TotalPoop => Poop + CarriedPoop;
+        public int TotalBombs => ShakeBombs + CarriedBombs;
         public bool HasBat => BatHitsLeft > 0;
     }
 
@@ -52,6 +70,10 @@ namespace Scrubble.Game
             public int Poop;
             public int Carried;
             public int CarriedPoop;
+            public int CarriedBombs;
+            public int Needles;
+            public int Serum;
+            public bool SerumActive;
             public double CooldownEndsAt;
             public double BatCooldownEndsAt;
             public double ShakeImmuneUntil;
@@ -73,7 +95,7 @@ namespace Scrubble.Game
         {
             Entry entry = Get(player);
             return new SabotageAmmo(entry.Tomatoes, entry.ShakeBombs, entry.Carried, entry.CooldownEndsAt, entry.Poop, entry.CarriedPoop,
-                0, entry.BatCooldownEndsAt);
+                0, entry.BatCooldownEndsAt, entry.CarriedBombs, entry.Needles, entry.Serum, entry.SerumActive);
         }
 
         /// <summary>New turn: everyone's per-turn throws refill; cooldowns and immunity end. Carried items stay.</summary>
@@ -90,6 +112,9 @@ namespace Scrubble.Game
             {
                 entry.Carried = 0;
                 entry.CarriedPoop = 0;
+                entry.CarriedBombs = 0;
+                entry.Needles = 0;
+                entry.Serum = 0;
             }
             BeginTurn();
         }
@@ -104,7 +129,8 @@ namespace Scrubble.Game
 
             bool hasAmmo = kind switch
             {
-                SabotageKind.ShakeBomb => entry.ShakeBombs > 0,
+                SabotageKind.ShakeBomb => entry.ShakeBombs + entry.CarriedBombs > 0,
+                SabotageKind.Needle => entry.Needles > 0,
                 SabotageKind.Poop => entry.Poop + entry.CarriedPoop > 0,
                 _ => entry.Tomatoes + entry.Carried > 0
             };
@@ -118,7 +144,13 @@ namespace Scrubble.Game
             switch (kind)
             {
                 case SabotageKind.ShakeBomb:
-                    entry.ShakeBombs--;
+                    if (entry.ShakeBombs > 0)
+                        entry.ShakeBombs--;
+                    else
+                        entry.CarriedBombs--;
+                    break;
+                case SabotageKind.Needle:
+                    entry.Needles--;
                     break;
                 case SabotageKind.Poop:
                     if (entry.Poop > 0)
@@ -135,6 +167,62 @@ namespace Scrubble.Game
             }
             entry.CooldownEndsAt = now + rules.ThrowCooldownSeconds;
         }
+
+        // ---------- Pickups ----------
+
+        /// <summary>Whether one more pickup of <paramref name="kind"/> fits (the bat is handled by the referee).</summary>
+        public bool CanTakePickup(PlayerId player, PickupKind kind)
+        {
+            Entry entry = Get(player);
+            return kind switch
+            {
+                PickupKind.Poop => entry.CarriedPoop < rules.MaxCarriedPoop,
+                PickupKind.ShakeBomb => entry.CarriedBombs < rules.MaxCarriedBombs,
+                PickupKind.Needle => entry.Needles < rules.MaxCarriedNeedles,
+                PickupKind.Serum => entry.Serum < rules.MaxSerum,
+                _ => entry.Carried < rules.MaxCarried
+            };
+        }
+
+        /// <summary>Adds what one pickup gives (tomatoes come in <see cref="SabotageRules.TomatoPickupAmount"/>, up to the limit).</summary>
+        public void TakePickup(PlayerId player, PickupKind kind)
+        {
+            Entry entry = Get(player);
+            switch (kind)
+            {
+                case PickupKind.Poop:
+                    entry.CarriedPoop = System.Math.Min(rules.MaxCarriedPoop, entry.CarriedPoop + 1);
+                    break;
+                case PickupKind.ShakeBomb:
+                    entry.CarriedBombs = System.Math.Min(rules.MaxCarriedBombs, entry.CarriedBombs + 1);
+                    break;
+                case PickupKind.Needle:
+                    entry.Needles = System.Math.Min(rules.MaxCarriedNeedles, entry.Needles + 1);
+                    break;
+                case PickupKind.Serum:
+                    entry.Serum = System.Math.Min(rules.MaxSerum, entry.Serum + 1);
+                    break;
+                default:
+                    entry.Carried = System.Math.Min(rules.MaxCarried, entry.Carried + System.Math.Max(1, rules.TomatoPickupAmount));
+                    break;
+            }
+        }
+
+        // ---------- Serum ----------
+
+        public bool CanUseSerum(PlayerId player) => Get(player).Serum > 0 && !Get(player).SerumActive;
+
+        /// <summary>Drinks the serum: it is spent and its strength lasts until <see cref="EndSerum"/> (one throw) or the end of the turn.</summary>
+        public void UseSerum(PlayerId player)
+        {
+            Entry entry = Get(player);
+            entry.Serum--;
+            entry.SerumActive = true;
+        }
+
+        public bool IsSerumActive(PlayerId player) => Get(player).SerumActive;
+
+        public void EndSerum(PlayerId player) => Get(player).SerumActive = false;
 
         public bool CanCarryMore(PlayerId player) => Get(player).Carried < rules.MaxCarried;
 
@@ -178,6 +266,7 @@ namespace Scrubble.Game
 
         private void Refill(Entry entry)
         {
+            entry.SerumActive = false; // The serum wears off with the turn.
             entry.Tomatoes = rules.TomatoesPerTurn;
             entry.ShakeBombs = rules.ShakeBombsPerTurn;
             entry.Poop = rules.PoopPerTurn;

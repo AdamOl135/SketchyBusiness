@@ -125,13 +125,29 @@ namespace Scrubble.UI
         public static string SaboteurAmmo(int tomatoes, int carried, int shakeBombs) =>
             Loc.Format(carried > 0 ? "SaboteurAmmoCarried" : "SaboteurAmmo", tomatoes, carried, shakeBombs);
 
+        public static string NeedleHint => Loc.Get(nameof(NeedleHint));
+        public static string NeedleHintGamepad => Loc.Get(nameof(NeedleHintGamepad));
+        public static string SerumHint => Loc.Get(nameof(SerumHint));
+        public static string SerumHintGamepad => Loc.Get(nameof(SerumHintGamepad));
+        public static string SerumActiveHint => Loc.Get(nameof(SerumActiveHint));
+        public static string SerumActiveHintGamepad => Loc.Get(nameof(SerumActiveHintGamepad));
+        public static string CarryingHint => Loc.Get(nameof(CarryingHint));
+        public static string CarryingHintGamepad => Loc.Get(nameof(CarryingHintGamepad));
         public static string SwingHint => Loc.Get(nameof(SwingHint));
         public static string SwingHintGamepad => Loc.Get(nameof(SwingHintGamepad));
 
         /// <summary>The pick-up prompt for a pickup prop (the key or button depends on the device in use).</summary>
         public static string PickUpPromptFor(byte variant)
         {
-            string suffix = variant == Scrubble.Gameplay.PickupVariants.Bat ? "Bat" : variant == Scrubble.Gameplay.PickupVariants.PoopPile ? "Poop" : string.Empty;
+            string suffix = variant switch
+            {
+                Scrubble.Gameplay.PickupVariants.Bat => "Bat",
+                Scrubble.Gameplay.PickupVariants.PoopPile => "Poop",
+                Scrubble.Gameplay.PickupVariants.ShakeBomb => "Bomb",
+                Scrubble.Gameplay.PickupVariants.Needle => "Needle",
+                Scrubble.Gameplay.PickupVariants.Serum => "Serum",
+                _ => string.Empty
+            };
             return Loc.Get((InputPrompts.UsingGamepad ? "PickUpPromptGamepad" : "PickUpPrompt") + suffix);
         }
 
@@ -146,9 +162,12 @@ namespace Scrubble.UI
             {
                 SabotageKind.ShakeBomb => "BlockedNoShakeBombs",
                 SabotageKind.Poop => "BlockedNoPoop",
+                SabotageKind.Needle => "BlockedNoNeedles",
+                SabotageKind.Serum => "BlockedNoSerum",
                 _ => "BlockedNoTomatoes"
             }),
             SabotageDenial.NoBat => Loc.Get("BlockedNoBat"),
+            SabotageDenial.HandsFull when kind == SabotageKind.Serum => Loc.Get("BlockedSerumActive"),
             SabotageDenial.Disabled => Loc.Get("BlockedDisabled"),
             _ => string.Empty
         };

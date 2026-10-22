@@ -31,6 +31,14 @@ namespace Scrubble.World
         private float slideRemaining;
         private float slideSeconds;
         private float slideMeters;
+        private bool carried;
+        private bool launching;
+        private float launchAge;
+        private Vector3 launchHorizontal;
+        private Vector3 launchDirection;
+        private float launchTumbleSeconds;
+
+        private const float LaunchAngleDegrees = 40f;
 
         /// <summary>Yaw (degrees) that "forward" input follows; set by the camera.</summary>
         public float ReferenceYaw { get; set; }
@@ -60,6 +68,71 @@ namespace Scrubble.World
 
         public bool IsGrounded => controller.enabled && controller.isGrounded;
 
+        /// <summary>Held overhead by another player (owner only): their movement is driven by the carrier.</summary>
+        public bool IsCarried => carried;
+
+        /// <summary>Flying after being thrown (owner only).</summary>
+        public bool IsLaunched => launching;
+
+        private float LaunchSpeed(float meters) => Mathf.Sqrt(config.Gravity * meters / Mathf.Sin(2f * LaunchAngleDegrees * Mathf.Deg2Rad));
+
+        /// <summary>How long a throw over <paramref name="meters"/> takes (same on every machine, from the shared gravity).</summary>
+        public float LaunchFlightSeconds(float meters) => 2f * LaunchSpeed(meters) * Mathf.Sin(LaunchAngleDegrees * Mathf.Deg2Rad) / config.Gravity;
+
+        /// <summary>Owner only: lifted overhead. The controller is switched off and <see cref="SetCarriedPose"/> places the body.</summary>
+        public void BeginCarried()
+        {
+            if (!IsOwner || carried)
+                return;
+
+            carried = true;
+            launching = false;
+            velocity = Vector3.zero;
+            slideRemaining = 0f;
+            tumbleElapsed = tumbleTotal;
+            controller.enabled = false;
+        }
+
+        /// <summary>Owner only: where the carrier holds us this frame.</summary>
+        public void SetCarriedPose(Vector3 position, Quaternion rotation)
+        {
+            if (IsOwner && carried)
+                transform.SetPositionAndRotation(position, rotation);
+        }
+
+        /// <summary>Owner only: put down (we drop from where we were held).</summary>
+        public void EndCarried()
+        {
+            if (!IsOwner || !carried)
+                return;
+
+            carried = false;
+            velocity = Vector3.zero;
+            controller.enabled = true;
+        }
+
+        /// <summary>
+        /// Owner only: thrown <paramref name="meters"/> along <paramref name="direction"/> (a fixed arc, walls stop it); on landing
+        /// the avatar is out of control for <paramref name="tumbleSeconds"/>.
+        /// </summary>
+        public void Launch(Vector3 direction, float meters, float tumbleSeconds)
+        {
+            if (!IsOwner)
+                return;
+
+            EndCarried();
+            direction.y = 0f;
+            launchDirection = direction.sqrMagnitude > 1e-4f ? direction.normalized : Vector3.forward;
+            float speed = LaunchSpeed(meters);
+            launchHorizontal = launchDirection * (speed * Mathf.Cos(LaunchAngleDegrees * Mathf.Deg2Rad));
+            velocity = new Vector3(launchHorizontal.x, speed * Mathf.Sin(LaunchAngleDegrees * Mathf.Deg2Rad), launchHorizontal.z);
+            launchTumbleSeconds = tumbleSeconds;
+            launchAge = 0f;
+            launching = true;
+            slideRemaining = 0f;
+            Stamina.Reset();
+        }
+
         public override void OnNetworkSpawn()
         {
             // Netcode instantiates at the prefab's origin and then moves the object to its spawn point. A
@@ -80,14 +153,14 @@ namespace Scrubble.World
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner)
+            if (!IsSpawned || !IsOwner || carried)
                 return;
 
             float deltaTime = Time.deltaTime;
             bool tumbling = IsTumbling;
             if (tumbling)
                 tumbleElapsed += deltaTime;
-            bool acceptInput = !Locked && !TextInputFocus.IsTyping && !tumbling;
+            bool acceptInput = !Locked && !TextInputFocus.IsTyping && !tumbling && !launching;
 
             Vector2 input = acceptInput ? Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f) : Vector2.zero;
             bool wantsSprint = acceptInput && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
@@ -97,7 +170,12 @@ namespace Scrubble.World
             Vector3 desired = yaw * new Vector3(input.x, 0f, input.y) * speed;
 
             Vector3 horizontal;
-            if (slideRemaining > 0f)
+            if (launching)
+            {
+                horizontal = launchHorizontal; // In the air: the throw decides.
+                launchAge += deltaTime;
+            }
+            else if (slideRemaining > 0f)
             {
                 // The knockback slide: fastest at first, easing to a stop (the distances add up to slideMeters).
                 float left = slideRemaining / slideSeconds;
@@ -111,7 +189,11 @@ namespace Scrubble.World
             velocity.x = horizontal.x;
             velocity.z = horizontal.z;
 
-            if (controller.isGrounded)
+            if (launching && launchAge < 0.15f)
+            {
+                velocity.y = Mathf.Max(velocity.y - config.Gravity * deltaTime, -config.MaxFallSpeed); // Lifting off: ignore the floor.
+            }
+            else if (controller.isGrounded)
             {
                 velocity.y = -1f; // Keep a little downward pressure so isGrounded stays stable on slopes.
                 if (acceptInput && jumpAction.action.WasPressedThisFrame())
@@ -122,9 +204,9 @@ namespace Scrubble.World
                 velocity.y = Mathf.Max(velocity.y - config.Gravity * deltaTime, -config.MaxFallSpeed);
             }
 
-            if (tumbling)
+            if (tumbling || launching)
             {
-                // Lying on the ground: the body keeps its facing.
+                // Lying on the ground or flying: the body keeps its facing.
             }
             else if (FaceView || AimFacing)
             {
@@ -138,6 +220,14 @@ namespace Scrubble.World
             }
 
             controller.Move(velocity * deltaTime);
+
+            if (launching && launchAge > 0.15f && controller.isGrounded)
+            {
+                // Landed: a short slide, then out of control for a while.
+                launching = false;
+                velocity = Vector3.zero;
+                StartTumble(launchDirection, 1f, 0.3f, launchTumbleSeconds);
+            }
         }
 
         /// <summary>
@@ -166,6 +256,12 @@ namespace Scrubble.World
                 return;
 
             velocity = Vector3.zero;
+            launching = false;
+            if (carried)
+            {
+                carried = false;
+                controller.enabled = true;
+            }
             tumbleElapsed = tumbleTotal; // A teleport (new turn, podium) ends any tumble.
             slideRemaining = 0f;
             Stamina.Reset();

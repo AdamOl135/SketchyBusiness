@@ -45,7 +45,7 @@ namespace Scrubble.UI
 
             SabotageAmmo ammo = sabotage.LocalAmmo;
             bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby && state.Phase != MatchPhase.GameOver;
-            bool carrying = inMatch && sabotage.Enabled && (ammo.Carried > 0 || ammo.CarriedPoop > 0 || ammo.HasBat);
+            bool carrying = inMatch && sabotage.Enabled && (ammo.Carried > 0 || ammo.CarriedPoop > 0 || ammo.HasBat || ammo.TotalBombs > 0 || ammo.Needles > 0 || ammo.Serum > 0);
             // The drawer's toolbar sits where the item bar would float over the colours.
             bool drawing = state.IsActive && (state.Phase == MatchPhase.ChoosingWord || state.Phase == MatchPhase.Drawing) && state.Drawer == sabotage.LocalPlayerId;
             ammoPanel.SetActive((aim.CanAim || carrying) && !drawing);
@@ -54,11 +54,20 @@ namespace Scrubble.UI
                 bool bat = items.Selected == SabotageItem.Bat;
                 double cooldownEnds = bat ? ammo.BatCooldownEndsAt : ammo.CooldownEndsAt;
                 float cooldown = (float)(cooldownEnds - sabotage.ServerTime);
-                statusText.text = cooldown > 0f
-                    ? MatchText.NextThrowIn(cooldown)
-                    : bat
-                        ? InputPrompts.Pick(MatchText.SwingHint, MatchText.SwingHintGamepad)
-                        : InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad);
+                if (ammo.Carrying)
+                    statusText.text = InputPrompts.Pick(MatchText.CarryingHint, MatchText.CarryingHintGamepad);
+                else if (ammo.SerumActive)
+                    statusText.text = InputPrompts.Pick(MatchText.SerumActiveHint, MatchText.SerumActiveHintGamepad);
+                else if (cooldown > 0f && items.Selected != SabotageItem.Serum)
+                    statusText.text = MatchText.NextThrowIn(cooldown);
+                else
+                    statusText.text = items.Selected switch
+                    {
+                        SabotageItem.Bat => InputPrompts.Pick(MatchText.SwingHint, MatchText.SwingHintGamepad),
+                        SabotageItem.Needle => InputPrompts.Pick(MatchText.NeedleHint, MatchText.NeedleHintGamepad),
+                        SabotageItem.Serum => InputPrompts.Pick(MatchText.SerumHint, MatchText.SerumHintGamepad),
+                        _ => InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad)
+                    };
             }
             else if (carrying)
             {

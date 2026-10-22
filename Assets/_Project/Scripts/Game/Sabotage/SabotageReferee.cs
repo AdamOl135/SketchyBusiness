@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Scrubble.Core;
 
 namespace Scrubble.Game
@@ -16,6 +17,8 @@ namespace Scrubble.Game
         private MatchPhase lastPhase;
         private int nextThrowId;
         private int turn;
+        private readonly Dictionary<PlayerId, byte> blind = new();
+        private readonly Dictionary<PlayerId, PlayerId> carries = new();
 
         public SabotageReferee(MatchStateMachine machine, SabotageRules rules, int seed)
         {
@@ -28,6 +31,9 @@ namespace Scrubble.Game
 
         /// <summary>A player's ammo, cooldown or bat changed (the network layer tells that player).</summary>
         public event Action<PlayerId> AmmoChanged;
+
+        /// <summary>A player started carrying another (true) or put them down / threw them (false): carrier, target, thrown.</summary>
+        public event Action<PlayerId, PlayerId, bool, bool> CarryChanged;
 
         /// <summary>The bat has a new holder or none (<see cref="BatHolder"/>).</summary>
         public event Action BatChanged;
@@ -52,7 +58,7 @@ namespace Scrubble.Game
             SabotageAmmo ammo = Ledger.AmmoOf(player);
             int bat = player == BatHolder ? BatHitsLeft : 0;
             return new SabotageAmmo(ammo.Tomatoes, ammo.ShakeBombs, ammo.Carried, ammo.CooldownEndsAt, ammo.Poop, ammo.CarriedPoop, bat,
-                ammo.BatCooldownEndsAt);
+                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player));
         }
 
         /// <summary>Call after every phase change: a match start resets carried items and the log, each turn refills ammo.</summary>
@@ -74,9 +80,12 @@ namespace Scrubble.Game
                 Ledger.BeginTurn();
             }
 
-            // The bat only lives within a turn: whoever still holds it when the turn ends loses it.
+            // The bat and the needle's blindness only live within a turn: they end with it, and anyone still carried is put down.
             if (lastPhase == MatchPhase.Drawing || phase == MatchPhase.Lobby)
+            {
                 ReturnBat();
+                EndTurnEffects();
+            }
             lastPhase = phase;
 
             foreach (PlayerId player in machine.Players)
@@ -85,6 +94,14 @@ namespace Scrubble.Game
 
         public void RemovePlayer(PlayerId player)
         {
+            if (carries.ContainsKey(player))
+                Release(player, thrown: false, out _);
+            foreach (KeyValuePair<PlayerId, PlayerId> pair in new List<KeyValuePair<PlayerId, PlayerId>>(carries))
+            {
+                if (pair.Value == player)
+                    Release(pair.Key, thrown: false, out _);
+            }
+            blind.Remove(player);
             Ledger.Remove(player);
             if (player == BatHolder)
                 LoseBat(BatLoss.Returned);
@@ -97,8 +114,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(thrower))
                 return SabotageDenial.NotSaboteur;
-            if (kind == SabotageKind.Bat)
-                return SabotageDenial.NoAmmo; // The bat is swung, not thrown.
+            if (kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum)
+                return SabotageDenial.NoAmmo; // The bat and the needle are used up close, the serum on yourself.
 
             SabotageDenial denial = Ledger.CanThrow(thrower, kind, now);
             if (denial != SabotageDenial.None)
@@ -139,6 +156,121 @@ namespace Scrubble.Game
 
             Log.RecordHit(throwId, target, applied);
             return applied;
+        }
+
+        // ---------- Needle ----------
+
+        /// <summary>Which eye of <paramref name="player"/> is blacked out (0 = neither).</summary>
+        public byte BlindEyeOf(PlayerId player) => blind.TryGetValue(player, out byte eye) ? eye : (byte)0;
+
+        /// <summary>Starts an injection (it costs the needle and the throw cooldown, hit or miss).</summary>
+        public SabotageDenial TryInject(PlayerId injector, double now, out int injectId)
+        {
+            injectId = 0;
+            if (!Enabled)
+                return SabotageDenial.Disabled;
+            if (!machine.IsSaboteur(injector))
+                return SabotageDenial.NotSaboteur;
+
+            SabotageDenial denial = Ledger.CanThrow(injector, SabotageKind.Needle, now);
+            if (denial != SabotageDenial.None)
+                return denial;
+
+            Ledger.Consume(injector, SabotageKind.Needle, now);
+            injectId = ++nextThrowId;
+            Log.RecordThrow(injectId, turn, now, injector, SabotageKind.Needle);
+            AmmoChanged?.Invoke(injector);
+            return SabotageDenial.None;
+        }
+
+        /// <summary>
+        /// The needle reached <paramref name="target"/> (invalid = nobody). It counts on a player still guessing who is not
+        /// already blind; one random eye goes dark until the turn ends. <paramref name="eye"/> is 1 (left) or 2 (right).
+        /// </summary>
+        public bool ResolveInject(int injectId, PlayerId target, out byte eye)
+        {
+            eye = 0;
+            if (!Log.TryGet(injectId, out SabotageLogEntry entry))
+                return false;
+
+            bool applied = Enabled && target.IsValid && machine.CanSabotage(entry.Thrower, target) && !blind.ContainsKey(target);
+            if (applied)
+            {
+                eye = (byte)(random.Next(2) + 1);
+                blind[target] = eye;
+                AmmoChanged?.Invoke(target);
+            }
+
+            Log.RecordHit(injectId, target, applied);
+            return applied;
+        }
+
+        // ---------- Serum and carrying ----------
+
+        /// <summary>Drinks the serum (saboteurs only, on themselves).</summary>
+        public SabotageDenial TryUseSerum(PlayerId player)
+        {
+            if (!Enabled)
+                return SabotageDenial.Disabled;
+            if (!machine.IsSaboteur(player))
+                return SabotageDenial.NotSaboteur;
+            if (!Ledger.CanUseSerum(player))
+                return Ledger.IsSerumActive(player) ? SabotageDenial.HandsFull : SabotageDenial.NoAmmo;
+
+            Ledger.UseSerum(player);
+            AmmoChanged?.Invoke(player);
+            return SabotageDenial.None;
+        }
+
+        public bool IsCarrying(PlayerId player) => carries.ContainsKey(player);
+
+        public bool IsCarried(PlayerId player) => carries.ContainsValue(player);
+
+        /// <summary>Who <paramref name="carrier"/> holds (invalid = nobody).</summary>
+        public PlayerId CarriedBy(PlayerId carrier) => carries.TryGetValue(carrier, out PlayerId target) ? target : default;
+
+        /// <summary>Lifts <paramref name="target"/> overhead: needs the serum active, free hands, and a player still guessing who is not already held.</summary>
+        public SabotageDenial TryGrab(PlayerId carrier, PlayerId target)
+        {
+            if (!Enabled)
+                return SabotageDenial.Disabled;
+            if (!machine.IsSaboteur(carrier) || !Ledger.IsSerumActive(carrier))
+                return SabotageDenial.NotSaboteur;
+            if (carries.ContainsKey(carrier) || carrier == target || IsCarried(target) || carries.ContainsKey(target) || !machine.CanSabotage(carrier, target))
+                return SabotageDenial.HandsFull;
+
+            carries[carrier] = target;
+            CarryChanged?.Invoke(carrier, target, true, false);
+            AmmoChanged?.Invoke(carrier);
+            return SabotageDenial.None;
+        }
+
+        /// <summary>Puts the held player down (<paramref name="thrown"/> false) or throws them (true: the serum is used up).</summary>
+        public bool Release(PlayerId carrier, bool thrown, out PlayerId target)
+        {
+            target = default;
+            if (!carries.TryGetValue(carrier, out target))
+                return false;
+
+            carries.Remove(carrier);
+            if (thrown)
+                Ledger.EndSerum(carrier);
+            CarryChanged?.Invoke(carrier, target, false, thrown);
+            AmmoChanged?.Invoke(carrier);
+            return true;
+        }
+
+        private void EndTurnEffects()
+        {
+            foreach (KeyValuePair<PlayerId, PlayerId> pair in new List<KeyValuePair<PlayerId, PlayerId>>(carries))
+                Release(pair.Key, thrown: false, out _);
+
+            if (blind.Count == 0)
+                return;
+            var healed = new List<PlayerId>(blind.Keys);
+            blind.Clear();
+            foreach (PlayerId player in healed)
+                AmmoChanged?.Invoke(player);
         }
 
         // ---------- Bat ----------
@@ -255,18 +387,9 @@ namespace Scrubble.Game
             if (machine.Phase == MatchPhase.Drawing && player == machine.Drawer)
                 return SabotageDenial.IsDrawer;
 
-            if (kind == PickupKind.Poop)
-            {
-                if (!Ledger.CanCarryMorePoop(player))
-                    return SabotageDenial.HandsFull;
-                Ledger.AddCarriedPoop(player);
-            }
-            else
-            {
-                if (!Ledger.CanCarryMore(player))
-                    return SabotageDenial.HandsFull;
-                Ledger.AddCarried(player);
-            }
+            if (!Ledger.CanTakePickup(player, kind))
+                return SabotageDenial.HandsFull;
+            Ledger.TakePickup(player, kind);
 
             AmmoChanged?.Invoke(player);
             return SabotageDenial.None;

@@ -155,6 +155,40 @@ namespace Scrubble.EditorTools
             b.Sphere(new Vector3(0f, 0.26f, 0f), new Vector3(0.07f, 0.04f, 0.07f), C("d8f5a8"), 6, 10);
         });
 
+        /// <summary>A cartoon syringe lying along +Y from its plunger to its needle tip (about 0.4 m): clear barrel, green liquid, grip rings.</summary>
+        private static Mesh NeedleMesh() => ItemMesh("Needle", b =>
+        {
+            Color32 glass = C("d6f1ff");
+            Color32 liquid = C("63e38a");
+            Color32 plastic = C("f2f2f5");
+            Color32 steel = C("c9ced6");
+            b.Cylinder(new Vector3(0f, 0.14f, 0f), 0.034f, 0.22f, 14, glass);
+            b.Cylinder(new Vector3(0f, 0.12f, 0f), 0.028f, 0.16f, 14, liquid);
+            b.Cylinder(new Vector3(0f, 0.255f, 0f), 0.05f, 0.016f, 14, plastic);
+            b.Cylinder(new Vector3(0f, 0.285f, 0f), 0.012f, 0.06f, 8, plastic);
+            b.Cylinder(new Vector3(0f, 0.32f, 0f), 0.034f, 0.014f, 14, plastic);
+            b.Cylinder(new Vector3(0f, 0.012f, 0f), 0.045f, 0.012f, 14, plastic);
+            b.Cylinder(new Vector3(0f, -0.045f, 0f), 0.022f, 0.05f, 10, steel, topRadius: 0.006f);
+            b.Cylinder(new Vector3(0f, -0.115f, 0f), 0.006f, 0.1f, 8, steel, topRadius: 0.002f);
+            b.Torus(new Vector3(0f, 0.2f, 0f), 0.035f, 0.004f, C("1fa760"), 16, 5);
+            b.Torus(new Vector3(0f, 0.08f, 0f), 0.035f, 0.004f, C("1fa760"), 16, 5);
+        });
+
+        /// <summary>A round purple flask with a cork (about 0.3 m), the glow comes from its material's emission-free bright colours.</summary>
+        private static Mesh SerumMesh() => ItemMesh("Serum", b =>
+        {
+            b.Sphere(new Vector3(0f, 0.11f, 0f), new Vector3(0.1f, 0.1f, 0.1f), C("a64cf0"), 10, 16);
+            b.Sphere(new Vector3(0.04f, 0.15f, 0.07f), new Vector3(0.03f, 0.02f, 0.012f), C("efd9ff"), 5, 8, Quaternion.Euler(0f, 25f, -40f));
+            b.Cylinder(new Vector3(0f, 0.235f, 0f), 0.034f, 0.09f, 12, C("cdb9e8"), topRadius: 0.03f);
+            b.Cylinder(new Vector3(0f, 0.295f, 0f), 0.03f, 0.04f, 10, C("a8783f"));
+            b.Torus(new Vector3(0f, 0.19f, 0f), 0.04f, 0.006f, C("f2d24a"), 18, 5);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i / 4f * Mathf.PI * 2f + 0.5f;
+                b.Sphere(new Vector3(Mathf.Cos(angle) * 0.075f, 0.09f + i * 0.02f, Mathf.Sin(angle) * 0.075f), Vector3.one * 0.012f, C("f3dcff"), 4, 6);
+            }
+        });
+
         /// <summary>A flat splat that faces +Z: a blob with droplets around it, in a tint.</summary>
         private static Mesh SplatMesh(string name, string colour, string highlight, int seed) => ItemMesh(name, b =>
         {

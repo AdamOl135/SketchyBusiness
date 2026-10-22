@@ -44,8 +44,41 @@ namespace Scrubble.World
             NearestVariant = NearestSlot >= 0 ? sabotage.GetPickup(NearestSlot).Variant : (byte)0;
             HandsFull = NearestSlot >= 0 && IsFull(PickupVariants.KindOf(NearestVariant));
 
-            if (NearestSlot >= 0 && !HandsFull && !TextInputFocus.IsTyping && pickUpAction.action.WasPressedThisFrame())
+            bool pressed = !TextInputFocus.IsTyping && pickUpAction.action.WasPressedThisFrame();
+            SabotageAmmo ammo = sabotage.LocalAmmo;
+            if (pressed && ammo.Carrying)
+            {
+                sabotage.RequestPutDown(); // E while holding a player puts them down.
+                return;
+            }
+            if (pressed && ammo.SerumActive && PlayerInReach())
+            {
+                sabotage.RequestGrab(); // With the serum active, E near a player lifts them.
+                return;
+            }
+
+            if (NearestSlot >= 0 && !HandsFull && pressed)
                 sabotage.RequestPickUp(NearestSlot);
+        }
+
+        /// <summary>Another player is within grabbing reach of our avatar (the host decides who exactly).</summary>
+        public bool PlayerInReach()
+        {
+            PlayerAvatar local = PlayerAvatar.Local;
+            if (local == null)
+                return false;
+
+            float reach = sabotage.Config.GrabReach;
+            foreach (PlayerAvatar avatar in PlayerAvatar.Active)
+            {
+                if (avatar == local || !avatar.PlayerId.IsValid)
+                    continue;
+                Vector3 offset = avatar.transform.position - local.transform.position;
+                offset.y = 0f;
+                if (offset.sqrMagnitude <= reach * reach)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>Can't take this kind of pickup right now: at the carry limit, or someone (maybe us) already has the bat.</summary>
@@ -57,6 +90,9 @@ namespace Scrubble.World
             {
                 PickupKind.Poop => ammo.CarriedPoop >= rules.MaxCarriedPoop,
                 PickupKind.Bat => sabotage.BatHolder.IsValid,
+                PickupKind.ShakeBomb => ammo.CarriedBombs >= rules.MaxCarriedBombs,
+                PickupKind.Needle => ammo.Needles >= rules.MaxCarriedNeedles,
+                PickupKind.Serum => ammo.Serum >= rules.MaxSerum,
                 _ => ammo.Carried >= rules.MaxCarried
             };
         }
@@ -93,7 +129,7 @@ namespace Scrubble.World
         private void HandleAmmoChanged()
         {
             SabotageAmmo ammo = sabotage.LocalAmmo;
-            int carried = ammo.Carried + ammo.CarriedPoop + (ammo.HasBat ? 1 : 0);
+            int carried = ammo.Carried + ammo.CarriedPoop + ammo.CarriedBombs + ammo.Needles + ammo.Serum + (ammo.HasBat ? 1 : 0);
             if (carried > lastCarried && SfxPlayer.Instance != null)
                 SfxPlayer.Instance.Play2D(Sfx.PickUp, 0.8f);
             lastCarried = carried;

@@ -19,6 +19,9 @@ namespace Scrubble.Gameplay
         /// <summary>The floor point straight below <paramref name="point"/> (where a stink cloud or a dropped bat sits).</summary>
         public abstract Vector3 GroundAt(Vector3 point);
 
+        /// <summary>The host's speed check ignores <paramref name="player"/> for a while (carried and thrown players move faster than anyone can walk).</summary>
+        public abstract void GrantSpeedGrace(PlayerId player, float seconds);
+
         /// <summary>A random free spot for a pickup, at least <paramref name="spacing"/> from every point in <paramref name="avoid"/>.</summary>
         public abstract bool TryPickPickupSpot(System.Random random, IReadOnlyList<Vector3> avoid, float spacing, out Vector3 spot);
     }

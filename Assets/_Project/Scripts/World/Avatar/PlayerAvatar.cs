@@ -40,6 +40,9 @@ namespace Scrubble.World
         /// <summary>Where a throw leaves the right hand (world space).</summary>
         public Vector3 HandPosition => transform.TransformPoint(new Vector3(0.45f, 0.9f, 0.25f));
 
+        /// <summary>Host only: until this server time the speed check skips this avatar (it is being carried or thrown).</summary>
+        public double SpeedGraceUntil { get; set; }
+
         /// <summary>This avatar's own body is hidden from its owner's camera (first person, the drawer's eyes).</summary>
         public bool BodyHidden { get; private set; }
 

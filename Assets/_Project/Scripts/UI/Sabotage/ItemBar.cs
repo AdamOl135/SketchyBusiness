@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// The saboteur's four item slots (tomato, poop, shake bomb, bat) with what is left of each. The item in hand is
+    /// The saboteur's six item slots (tomato, poop, shake bomb, bat, needle, serum) with what is left of each. The item in hand is
     /// highlighted; empty slots are dimmed. For the bat the number is the hits it has left.
     /// </summary>
     public sealed class ItemBar : MonoBehaviour
@@ -28,7 +28,7 @@ namespace Scrubble.UI
         [SerializeField] private Color selected = new(0.35f, 0.8f, 0.45f, 0.7f);
         [SerializeField] private Color empty = new(1f, 1f, 1f, 0.45f);
 
-        private static readonly string[] NameKeys = { "ItemTomato", "ItemPoop", "ItemShake", "ItemBat" };
+        private static readonly string[] NameKeys = { "ItemTomato", "ItemPoop", "ItemShake", "ItemBat", "ItemNeedle", "ItemSerum" };
 
         private void Start()
         {

@@ -175,7 +175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333539
-    m_Localized: "Left click: throw  \xB7  1-4 / Q: change item  \xB7  Hold right mouse to aim"
+    m_Localized: "Left click: throw  \xB7  1-6 / Q: change item  \xB7  Hold right mouse to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333540
@@ -715,7 +715,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175353019490311
-    m_Localized: "Left click: swing the bat  \xB7  G: drop it  \xB7  1-4 / Q: change item"
+    m_Localized: "Left click: swing the bat  \xB7  G: drop it  \xB7  1-6 / Q: change item"
     m_Metadata:
       m_Items: []
   - m_Id: 175353019490312
@@ -740,6 +740,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 270601582272512
     m_Localized: Fill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904651411456
+    m_Localized: Needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326016
+    m_Localized: Serum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326017
+    m_Localized: '[E] Pick up a shake bomb'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326018
+    m_Localized: '[X] Pick up a shake bomb'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326019
+    m_Localized: '[E] Pick up a sleep needle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326020
+    m_Localized: '[X] Pick up a sleep needle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326021
+    m_Localized: '[E] Pick up the purple serum'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326022
+    m_Localized: '[X] Pick up the purple serum'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326023
+    m_Localized: No needles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326024
+    m_Localized: No serum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326025
+    m_Localized: The serum is already working
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326026
+    m_Localized: "Left click: jab the needle (get close)  \xB7  1-6 / Q: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326027
+    m_Localized: "RT: jab the needle (get close)  \xB7  LB / RB: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326028
+    m_Localized: "Left click: drink the purple serum  \xB7  1-6 / Q: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326029
+    m_Localized: "RT: drink the purple serum  \xB7  LB / RB: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326030
+    m_Localized: So strong! Press E next to a player to grab them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326031
+    m_Localized: So strong! Press X next to a player to grab them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520320
+    m_Localized: "Left click: throw them far  \xB7  E: put them down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520321
+    m_Localized: "RT: throw them far  \xB7  X: put them down"
     m_Metadata:
       m_Items: []
   references:

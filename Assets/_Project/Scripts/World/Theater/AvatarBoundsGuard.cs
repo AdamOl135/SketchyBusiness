@@ -58,7 +58,8 @@ namespace Scrubble.World
             SpawnArea spawnArea = map.SpawnArea;
             bool outside = !map.Bounds.Contains(position);
             bool legitTeleport = spawnArea.Contains(position) || map.Podium.Contains(position) || InExtraZone(map.StagePlaces, position);
-            bool tooFast = hadPrevious && !legitTeleport &&
+            bool graced = NetworkManager.ServerTime.Time < avatar.SpeedGraceUntil;
+            bool tooFast = hadPrevious && !legitTeleport && !graced &&
                            MovementCheck.IsTooFast(previous, position, config.CheckIntervalSeconds, maxSpeed);
             if (!outside && !tooFast)
                 return;

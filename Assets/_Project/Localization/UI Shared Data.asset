@@ -739,6 +739,82 @@ MonoBehaviour:
     m_Key: Fill
     m_Metadata:
       m_Items: []
+  - m_Id: 285904651411456
+    m_Key: ItemNeedle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326016
+    m_Key: ItemSerum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326017
+    m_Key: PickUpPromptBomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326018
+    m_Key: PickUpPromptGamepadBomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326019
+    m_Key: PickUpPromptNeedle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326020
+    m_Key: PickUpPromptGamepadNeedle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326021
+    m_Key: PickUpPromptSerum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326022
+    m_Key: PickUpPromptGamepadSerum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326023
+    m_Key: BlockedNoNeedles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326024
+    m_Key: BlockedNoSerum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326025
+    m_Key: BlockedSerumActive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326026
+    m_Key: NeedleHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326027
+    m_Key: NeedleHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326028
+    m_Key: SerumHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326029
+    m_Key: SerumHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326030
+    m_Key: SerumActiveHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326031
+    m_Key: SerumActiveHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520320
+    m_Key: CarryingHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520321
+    m_Key: CarryingHintGamepad
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

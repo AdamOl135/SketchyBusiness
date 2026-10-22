@@ -99,6 +99,22 @@ namespace Scrubble.UI
             return Sprite.Create(texture, new Rect(0, 0, 4, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
+        /// <summary>A soft edge for a half-screen mask: solid at the left (x = 0), fading to clear at the right.</summary>
+        public static Sprite CreateHalfEdge(int width = 64)
+        {
+            var texture = new Texture2D(width, 4, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Half Edge" };
+            var pixels = new Color32[width * 4];
+            for (int x = 0; x < width; x++)
+            {
+                float alpha = 1f - Mathf.SmoothStep(0f, 1f, x / (width - 1f));
+                for (int y = 0; y < 4; y++)
+                    pixels[y * width + x] = new Color32(0, 0, 0, (byte)(alpha * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, width, 4), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
         /// <summary>Transparent centre fading to opaque edges.</summary>
         public static Sprite CreateVignette(int size = 128)
         {

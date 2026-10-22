@@ -104,9 +104,22 @@ namespace Scrubble.Gameplay
         public byte BatHitsLeft;
         /// <summary>Server time when the next bat swing is allowed.</summary>
         public double BatCooldownEndsAt;
+        public byte CarriedBombs;
+        public byte Needles;
+        public byte Serum;
+        public bool SerumActive;
+        public bool Carrying;
+        /// <summary>0 = both eyes, 1 = left blacked out, 2 = right.</summary>
+        public byte BlindEye;
 
         public static NetSabotageAmmo From(SabotageAmmo ammo) => new()
         {
+            CarriedBombs = (byte)Mathf.Clamp(ammo.CarriedBombs, 0, byte.MaxValue),
+            Needles = (byte)Mathf.Clamp(ammo.Needles, 0, byte.MaxValue),
+            Serum = (byte)Mathf.Clamp(ammo.Serum, 0, byte.MaxValue),
+            SerumActive = ammo.SerumActive,
+            Carrying = ammo.Carrying,
+            BlindEye = ammo.BlindEye,
             Tomatoes = (byte)Mathf.Clamp(ammo.Tomatoes, 0, byte.MaxValue),
             ShakeBombs = (byte)Mathf.Clamp(ammo.ShakeBombs, 0, byte.MaxValue),
             Carried = (byte)Mathf.Clamp(ammo.Carried, 0, byte.MaxValue),
@@ -117,7 +130,8 @@ namespace Scrubble.Gameplay
             BatCooldownEndsAt = ammo.BatCooldownEndsAt
         };
 
-        public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt, Poop, CarriedPoop, BatHitsLeft, BatCooldownEndsAt);
+        public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt, Poop, CarriedPoop, BatHitsLeft, BatCooldownEndsAt,
+            CarriedBombs, Needles, Serum, SerumActive, Carrying, BlindEye);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -129,6 +143,12 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref CarriedPoop);
             serializer.SerializeValue(ref BatHitsLeft);
             serializer.SerializeValue(ref BatCooldownEndsAt);
+            serializer.SerializeValue(ref CarriedBombs);
+            serializer.SerializeValue(ref Needles);
+            serializer.SerializeValue(ref Serum);
+            serializer.SerializeValue(ref SerumActive);
+            serializer.SerializeValue(ref Carrying);
+            serializer.SerializeValue(ref BlindEye);
         }
     }
 
@@ -137,8 +157,19 @@ namespace Scrubble.Gameplay
     {
         public const byte PoopPile = 3;
         public const byte Bat = 4;
+        public const byte ShakeBomb = 5;
+        public const byte Needle = 6;
+        public const byte Serum = 7;
 
-        public static PickupKind KindOf(byte variant) => variant == PoopPile ? PickupKind.Poop : variant == Bat ? PickupKind.Bat : PickupKind.Tomato;
+        public static PickupKind KindOf(byte variant) => variant switch
+        {
+            PoopPile => PickupKind.Poop,
+            Bat => PickupKind.Bat,
+            ShakeBomb => PickupKind.ShakeBomb,
+            Needle => PickupKind.Needle,
+            Serum => PickupKind.Serum,
+            _ => PickupKind.Tomato
+        };
     }
 
     /// <summary>One stink cloud in the replicated list (late joiners see the clouds that are still alive).</summary>
@@ -199,6 +230,74 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref KnockbackSeconds);
             serializer.SerializeValue(ref TumbleSeconds);
             serializer.SerializeValue(ref Point);
+        }
+    }
+
+    /// <summary>The host's verdict on one needle injection, sent to everyone (the jab animation and sound).</summary>
+    public struct NeedleResult : INetworkSerializable
+    {
+        public ushort Id;
+        public ulong InjectorValue;
+        public ulong TargetValue;
+        public bool Applied;
+        /// <summary>1 = the victim's left eye went dark, 2 = right.</summary>
+        public byte Eye;
+        public Vector3 Point;
+
+        public PlayerId Injector => new(InjectorValue);
+        public PlayerId Target => new(TargetValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref InjectorValue);
+            serializer.SerializeValue(ref TargetValue);
+            serializer.SerializeValue(ref Applied);
+            serializer.SerializeValue(ref Eye);
+            serializer.SerializeValue(ref Point);
+        }
+    }
+
+    /// <summary>One player held overhead by another (replicated, so every machine poses them and the held player follows).</summary>
+    public struct CarryState : INetworkSerializable, IEquatable<CarryState>
+    {
+        public ulong CarrierValue;
+        public ulong TargetValue;
+
+        public PlayerId Carrier => new(CarrierValue);
+        public PlayerId Target => new(TargetValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref CarrierValue);
+            serializer.SerializeValue(ref TargetValue);
+        }
+
+        public bool Equals(CarryState other) => CarrierValue == other.CarrierValue && TargetValue == other.TargetValue;
+        public override bool Equals(object obj) => obj is CarryState other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(CarrierValue, TargetValue);
+    }
+
+    /// <summary>A carried player was thrown: the held player's own machine launches them.</summary>
+    public struct PlayerThrown : INetworkSerializable
+    {
+        public ulong ThrowerValue;
+        public ulong TargetValue;
+        /// <summary>Unit direction (horizontal).</summary>
+        public Vector3 Direction;
+        public float Meters;
+        public float TumbleSeconds;
+
+        public PlayerId Thrower => new(ThrowerValue);
+        public PlayerId Target => new(TargetValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref ThrowerValue);
+            serializer.SerializeValue(ref TargetValue);
+            serializer.SerializeValue(ref Direction);
+            serializer.SerializeValue(ref Meters);
+            serializer.SerializeValue(ref TumbleSeconds);
         }
     }
 

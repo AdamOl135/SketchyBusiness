@@ -10,7 +10,11 @@ namespace Scrubble.Game
         /// <summary>Splats the victim's screen brown and leaves a stink cloud wherever it lands, visible to everyone.</summary>
         Poop = 2,
         /// <summary>Melee: knocks the victim over (the one bat in the match).</summary>
-        Bat = 3
+        Bat = 3,
+        /// <summary>Melee: injected into a player within reach; blacks out one eye (half the screen) until the turn ends.</summary>
+        Needle = 4,
+        /// <summary>Used on yourself: your arms grow and you can grab a player and throw them far (one throw).</summary>
+        Serum = 5
     }
 
     /// <summary>Which kind of pickup a player takes from the floor.</summary>
@@ -21,7 +25,10 @@ namespace Scrubble.Game
         /// <summary>An extra poop.</summary>
         Poop = 1,
         /// <summary>The bat (only one exists).</summary>
-        Bat = 2
+        Bat = 2,
+        ShakeBomb = 3,
+        Needle = 4,
+        Serum = 5
     }
 
     /// <summary>Why the host refused a throw, swing or pickup.</summary>

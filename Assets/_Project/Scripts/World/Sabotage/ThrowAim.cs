@@ -85,8 +85,14 @@ namespace Scrubble.World
 
             if (throwAction.action.WasPressedThisFrame())
             {
-                if (items.Selected == SabotageItem.Bat)
+                if (sabotage.LocalAmmo.Carrying)
+                    sabotage.RequestThrowCarried(viewCamera.transform.forward); // Holding a player: the click throws them.
+                else if (items.Selected == SabotageItem.Bat)
                     Swing(local);
+                else if (items.Selected == SabotageItem.Needle)
+                    Inject(local);
+                else if (items.Selected == SabotageItem.Serum)
+                    DrinkSerum();
                 else
                     Throw(local, ItemSelection.KindOf(items.Selected));
             }
@@ -102,6 +108,23 @@ namespace Scrubble.World
             }
 
             local.Animator.PlaySwing(); // Our own swing shows at once; the host's result adds the hit.
+        }
+
+        private void Inject(PlayerAvatar local)
+        {
+            if (!sabotage.RequestInject(viewCamera.transform.forward))
+            {
+                Blocked?.Invoke(LocalReason(SabotageKind.Needle), SabotageKind.Needle);
+                return;
+            }
+
+            local.Animator.PlaySwing(); // A quick jab; the host's result adds the hit.
+        }
+
+        private void DrinkSerum()
+        {
+            if (!sabotage.RequestUseSerum())
+                Blocked?.Invoke(LocalReason(SabotageKind.Serum), SabotageKind.Serum);
         }
 
         private void Throw(PlayerAvatar local, SabotageKind kind)
@@ -152,6 +175,8 @@ namespace Scrubble.World
                 return sabotage.ServerTime < ammo.BatCooldownEndsAt ? SabotageDenial.Cooldown : SabotageDenial.Disabled;
             }
 
+            if (kind == SabotageKind.Serum)
+                return ammo.SerumActive ? SabotageDenial.HandsFull : SabotageDenial.NoAmmo;
             if (sabotage.ServerTime < ammo.CooldownEndsAt)
                 return SabotageDenial.Cooldown;
             return sabotage.HasAmmoFor(kind) ? SabotageDenial.Disabled : SabotageDenial.NoAmmo;

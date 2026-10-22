@@ -13,22 +13,26 @@ namespace Scrubble.World
         Tomato = 0,
         Poop = 1,
         ShakeBomb = 2,
-        Bat = 3
+        Bat = 3,
+        Needle = 4,
+        Serum = 5
     }
 
     /// <summary>
-    /// Which item the local saboteur has in hand: keys 1-4 pick one directly, Q (gamepad RB / LB) cycles. Picking up the
+    /// Which item the local saboteur has in hand: keys 1-6 pick one directly, Q (gamepad RB / LB) cycles. Picking up the
     /// bat selects it; when the bat is gone the selection falls back to tomatoes.
     /// </summary>
     public sealed class ItemSelection : MonoBehaviour
     {
-        public const int ItemCount = 4;
+        public const int ItemCount = 6;
 
         [SerializeField] private SabotageController sabotage;
         [SerializeField] private InputActionReference item1Action;
         [SerializeField] private InputActionReference item2Action;
         [SerializeField] private InputActionReference item3Action;
         [SerializeField] private InputActionReference item4Action;
+        [SerializeField] private InputActionReference item5Action;
+        [SerializeField] private InputActionReference item6Action;
         [SerializeField] private InputActionReference nextAction;
         [SerializeField] private InputActionReference previousAction;
 
@@ -40,7 +44,7 @@ namespace Scrubble.World
 
         private void OnEnable()
         {
-            foreach (InputActionReference action in new[] { item1Action, item2Action, item3Action, item4Action, nextAction, previousAction })
+            foreach (InputActionReference action in new[] { item1Action, item2Action, item3Action, item4Action, item5Action, item6Action, nextAction, previousAction })
                 action.action.Enable();
             sabotage.LocalAmmoChanged += HandleAmmoChanged;
         }
@@ -56,6 +60,8 @@ namespace Scrubble.World
             SabotageItem.Poop => SabotageKind.Poop,
             SabotageItem.ShakeBomb => SabotageKind.ShakeBomb,
             SabotageItem.Bat => SabotageKind.Bat,
+            SabotageItem.Needle => SabotageKind.Needle,
+            SabotageItem.Serum => SabotageKind.Serum,
             _ => SabotageKind.Tomato
         };
 
@@ -63,8 +69,10 @@ namespace Scrubble.World
         public static int CountOf(SabotageAmmo ammo, SabotageItem item) => item switch
         {
             SabotageItem.Poop => ammo.TotalPoop,
-            SabotageItem.ShakeBomb => ammo.ShakeBombs,
+            SabotageItem.ShakeBomb => ammo.TotalBombs,
             SabotageItem.Bat => ammo.BatHitsLeft,
+            SabotageItem.Needle => ammo.Needles,
+            SabotageItem.Serum => ammo.Serum,
             _ => ammo.TotalTomatoes
         };
 
@@ -89,6 +97,10 @@ namespace Scrubble.World
                 Select(SabotageItem.ShakeBomb);
             else if (item4Action.action.WasPressedThisFrame())
                 Select(SabotageItem.Bat);
+            else if (item5Action.action.WasPressedThisFrame())
+                Select(SabotageItem.Needle);
+            else if (item6Action.action.WasPressedThisFrame())
+                Select(SabotageItem.Serum);
             else if (nextAction.action.WasPressedThisFrame())
                 Cycle(1);
             else if (previousAction.action.WasPressedThisFrame())

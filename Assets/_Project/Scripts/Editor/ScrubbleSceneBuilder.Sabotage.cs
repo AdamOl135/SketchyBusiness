@@ -90,6 +90,16 @@ namespace Scrubble.EditorTools
             GameObject batTemplate = Template("Bat Template", root.transform);
             ItemObject("Bat", batTemplate.transform, batMesh);
 
+            // Pickups for the other items: a shake bomb, a needle and the purple serum (variants 5, 6, 7).
+            GameObject bombPickupTemplate = Template("Pickup Bomb", pickupVisuals.transform);
+            ItemObject("Bomb", bombPickupTemplate.transform, BombMesh(), position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
+            ItemObject("Spark", bombPickupTemplate.transform, SparkMesh(), spark: true, position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
+            GameObject needlePickupTemplate = Template("Pickup Needle", pickupVisuals.transform);
+            ItemObject("Needle", needlePickupTemplate.transform, NeedleMesh(), position: new Vector3(0f, 0.06f, 0f), scale: Vector3.one * 1.2f,
+                rotation: Quaternion.Euler(0f, 30f, 90f));
+            GameObject serumPickupTemplate = Template("Pickup Serum", pickupVisuals.transform);
+            ItemObject("Serum", serumPickupTemplate.transform, SerumMesh(), position: new Vector3(0f, 0f, 0f), scale: Vector3.one * 1.1f);
+
             // Droplet / puff bursts for impacts and coughs: one inactive particle template, cloned per burst.
             var bursts = new GameObject("Bursts").AddComponent<BurstEffects>();
             bursts.transform.SetParent(root.transform, false);
@@ -102,6 +112,8 @@ namespace Scrubble.EditorTools
             clouds.transform.SetParent(root.transform, false);
 
             var items = root.AddComponent<ItemSelection>();
+            var carryVisuals = root.AddComponent<CarryVisuals>();
+            Wire(carryVisuals, ("sabotage", sabotage));
             var batVisuals = root.AddComponent<BatVisuals>();
 
             spawner.Configure(maps, 1 << theater.EnvironmentLayer);
@@ -115,11 +127,12 @@ namespace Scrubble.EditorTools
                 ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
-                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate });
+                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
             Wire(items, ("sabotage", sabotage),
                 ("item1Action", ActionReference("Sabotage", "Item1")), ("item2Action", ActionReference("Sabotage", "Item2")),
                 ("item3Action", ActionReference("Sabotage", "Item3")), ("item4Action", ActionReference("Sabotage", "Item4")),
+                ("item5Action", ActionReference("Sabotage", "Item5")), ("item6Action", ActionReference("Sabotage", "Item6")),
                 ("nextAction", ActionReference("Sabotage", "ItemNext")), ("previousAction", ActionReference("Sabotage", "ItemPrev")));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),
                 ("firstPersonArms", cameraController.GetComponent<FirstPersonArms>()));
@@ -290,7 +303,7 @@ namespace Scrubble.EditorTools
             ammo.raycastTarget = false;
             ammo.rectTransform.anchorMin = ammo.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             ammo.rectTransform.pivot = new Vector2(0.5f, 0f);
-            ammo.rectTransform.sizeDelta = new Vector2(480f, 82f);
+            ammo.rectTransform.sizeDelta = new Vector2(760f, 82f);
             ammo.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
             AddVerticalLayout(ammo.gameObject, 6, 4f, TextAnchor.MiddleCenter);
 
@@ -391,8 +404,39 @@ namespace Scrubble.EditorTools
             Stretch(eyelids);
             (RectTransform topLid, Image topImage) = Lid("Top Lid", eyelids, top: true);
             (RectTransform bottomLid, Image bottomImage) = Lid("Bottom Lid", eyelids, top: false);
+            // A needle hit: one half of the screen goes black (the left or right eye), until the turn ends.
+            RectTransform blindRoot = CreateRect("One Eye Blind", canvas.transform);
+            Stretch(blindRoot);
+            (GameObject leftHalf, Image leftEdge) = BlindHalf("Left Half", blindRoot, left: true);
+            (GameObject rightHalf, Image rightEdge) = BlindHalf("Right Half", blindRoot, left: false);
+            var blind = blindRoot.gameObject.AddComponent<OneEyeBlind>();
+            Wire(blind, ("sabotage", sabotage), ("leftHalf", leftHalf), ("rightHalf", rightHalf), ("leftEdge", leftEdge), ("rightEdge", rightEdge));
+
             var blink = eyelids.gameObject.AddComponent<EyelidBlink>();
             Wire(blink, ("sabotage", sabotage), ("topLid", topLid), ("bottomLid", bottomLid), ("topImage", topImage), ("bottomImage", bottomImage));
+        }
+
+        /// <summary>Half the screen in black with a soft edge towards the middle (the blinded eye).</summary>
+        private static (GameObject, Image) BlindHalf(string name, Transform parent, bool left)
+        {
+            RectTransform half = CreateRect(name, parent);
+            half.anchorMin = new Vector2(left ? 0f : 0.5f, 0f);
+            half.anchorMax = new Vector2(left ? 0.5f : 1f, 1f);
+            half.offsetMin = half.offsetMax = Vector2.zero;
+            Image body = CreateImage("Body", half, Color.black, false);
+            Stretch(body.rectTransform);
+
+            // The soft edge sits just past the middle line, fading towards the seeing eye.
+            Image edge = CreateImage("Edge", half, Color.white, false);
+            edge.color = Color.black;
+            edge.rectTransform.anchorMin = new Vector2(left ? 1f : 0f, 0f);
+            edge.rectTransform.anchorMax = new Vector2(left ? 1f : 0f, 1f);
+            edge.rectTransform.pivot = new Vector2(left ? 0f : 1f, 0.5f);
+            edge.rectTransform.sizeDelta = new Vector2(120f, 0f);
+            edge.rectTransform.anchoredPosition = Vector2.zero;
+            if (!left)
+                edge.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            return (half.gameObject, edge);
         }
 
         /// <summary>A lid anchored to the top or bottom edge; its height is driven by <see cref="EyelidBlink"/>.</summary>

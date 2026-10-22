@@ -60,6 +60,13 @@ namespace Scrubble.World
             return found;
         }
 
+        public override void GrantSpeedGrace(PlayerId player, float seconds)
+        {
+            PlayerAvatar avatar = PlayerAvatar.Find(player);
+            if (avatar != null && Unity.Netcode.NetworkManager.Singleton != null)
+                avatar.SpeedGraceUntil = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time + seconds;
+        }
+
         public override Vector3 GroundAt(Vector3 point)
         {
             // Straight down onto level geometry; with nothing below, the point itself on the floor plane.

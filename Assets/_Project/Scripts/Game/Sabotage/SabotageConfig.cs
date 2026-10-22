@@ -7,17 +7,24 @@ namespace Scrubble.Game
     public sealed class SabotageConfig : ScriptableObject
     {
         [Header("Rules")]
-        [SerializeField] private int tomatoesPerTurn = 3;
-        [SerializeField] private int shakeBombsPerTurn = 1;
-        [SerializeField] private int poopPerTurn = 2;
+        [Tooltip("Items start at zero: everything comes from pickups on the floor, so these stay 0.")]
+        [SerializeField] private int tomatoesPerTurn;
+        [SerializeField] private int shakeBombsPerTurn;
+        [SerializeField] private int poopPerTurn;
         [Tooltip("Seconds between a saboteur's throws.")]
         [SerializeField] private float throwCooldownSeconds = 3f;
         [Tooltip("After a shake ends, the victim can't be shaken again for this long.")]
         [SerializeField] private float shakeImmunitySeconds = 4f;
         [Tooltip("Extra tomatoes a player can carry from pickups.")]
-        [SerializeField] private int maxCarried = 3;
+        [SerializeField] private int maxCarried = 4;
+        [Tooltip("Tomatoes one tomato pickup gives.")]
+        [SerializeField] private int tomatoPickupAmount = 2;
+        [Tooltip("Shake bombs a player can carry.")]
+        [SerializeField] private int maxCarriedBombs = 2;
+        [Tooltip("Needles a player can carry.")]
+        [SerializeField] private int maxCarriedNeedles = 2;
         [Tooltip("Extra poop a player can carry from pickups.")]
-        [SerializeField] private int maxCarriedPoop = 1;
+        [SerializeField] private int maxCarriedPoop = 2;
         [SerializeField] private float minShakeSeconds = 1f;
         [SerializeField] private float maxShakeSeconds = 2f;
 
@@ -61,6 +68,23 @@ namespace Scrubble.Game
         [Tooltip("Slow blinks over the tumble.")]
         [SerializeField] private int blinkCount = 2;
 
+        [Header("Needle")]
+        [Tooltip("How close the injector must be, in metres.")]
+        [SerializeField] private float needleReach = 2f;
+        [SerializeField] private float needleHalfAngleDegrees = 55f;
+
+        [Header("Serum")]
+        [Tooltip("How close a player must be to be grabbed, in metres.")]
+        [SerializeField] private float grabReach = 2.5f;
+        [Tooltip("How far a thrown player flies, in metres.")]
+        [SerializeField] private float serumThrowMeters = 12f;
+        [Tooltip("A thrown player is out of control for this long after landing.")]
+        [SerializeField] private float thrownTumbleSeconds = 3f;
+        [Tooltip("How much bigger the arms get while the serum is active.")]
+        [SerializeField] private float serumArmScale = 2f;
+        [Tooltip("Height above the carrier's feet where the carried player is held.")]
+        [SerializeField] private float carryHeight = 2.2f;
+
         [Header("Stink cloud (poop)")]
         [SerializeField] private float stinkSeconds = 12f;
         [SerializeField] private float stinkRadius = 2.5f;
@@ -81,9 +105,13 @@ namespace Scrubble.Game
         [SerializeField] private float coughIntervalSeconds = 2.5f;
 
         [Header("Pickups")]
+        [Tooltip("Tomato pickups (crates, cabbages, big tomatoes) on the map.")]
         [SerializeField] private int activePickups = 4;
         [Tooltip("Poop-pile pickups on the map.")]
-        [SerializeField] private int poopPickups = 1;
+        [SerializeField] private int poopPickups = 3;
+        [SerializeField] private int bombPickups = 2;
+        [SerializeField] private int needlePickups = 2;
+        [SerializeField] private int serumPickups = 1;
         [SerializeField] private float pickupRespawnSeconds = 20f;
         [Tooltip("How close a player must be to pick something up.")]
         [SerializeField] private float pickupRadius = 1.6f;
@@ -96,12 +124,12 @@ namespace Scrubble.Game
         [SerializeField] private Vector2 splatSize = new(0.6f, 0.95f);
         [Tooltip("Opacity of a fresh splat; below 1 so the player can see through it.")]
         [Range(0f, 1f)]
-        [SerializeField] private float splatOpacity = 0.6f;
+        [SerializeField] private float splatOpacity = 0.9f;
         [Header("Poop splat (victim's screen)")]
         [SerializeField] private int poopSplatsPerHit = 6;
         [SerializeField] private Vector2 poopSplatSize = new(0.65f, 1f);
         [Range(0f, 1f)]
-        [SerializeField] private float poopSplatOpacity = 0.65f;
+        [SerializeField] private float poopSplatOpacity = 0.92f;
         [SerializeField] private float poopDripSeconds = 13f;
         [Header("Splat common")]
         [SerializeField] private float splatDripSeconds = 10f;
@@ -125,7 +153,15 @@ namespace Scrubble.Game
 
         public SabotageRules Rules => new(tomatoesPerTurn, shakeBombsPerTurn, throwCooldownSeconds, shakeImmunitySeconds,
             maxCarried, minShakeSeconds, maxShakeSeconds, poopPerTurn, maxCarriedPoop, batHits, batCooldownSeconds, tumbleSeconds,
-            batImmunityExtraSeconds);
+            batImmunityExtraSeconds, maxCarriedBombs, maxCarriedNeedles, 1, tomatoPickupAmount);
+
+        public float NeedleReach => needleReach;
+        public float NeedleHalfAngleDegrees => needleHalfAngleDegrees;
+        public float GrabReach => grabReach;
+        public float SerumThrowMeters => serumThrowMeters;
+        public float ThrownTumbleSeconds => thrownTumbleSeconds;
+        public float SerumArmScale => serumArmScale;
+        public float CarryHeight => carryHeight;
 
         public float BatReach => batReach;
         public float BatReachSlack => batReachSlack;
@@ -161,6 +197,16 @@ namespace Scrubble.Game
         public float MaxFlightLifetime => maxFlightLifetime;
         public float OriginTolerance => originTolerance;
         public int ActivePickups => activePickups;
+        public int BombPickups => bombPickups;
+        public int NeedlePickups => needlePickups;
+        public int SerumPickups => serumPickups;
+
+        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, then the bat (always last).
+        public int FirstPoopSlot => activePickups;
+        public int FirstBombSlot => activePickups + poopPickups;
+        public int FirstNeedleSlot => FirstBombSlot + bombPickups;
+        public int FirstSerumSlot => FirstNeedleSlot + needlePickups;
+        public int BatSlot => FirstSerumSlot + serumPickups;
         public float PickupRespawnSeconds => pickupRespawnSeconds;
         public float PickupRadius => pickupRadius;
         public float PickupSpacing => pickupSpacing;

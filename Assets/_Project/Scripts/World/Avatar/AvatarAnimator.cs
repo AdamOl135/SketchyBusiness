@@ -23,6 +23,11 @@ namespace Scrubble.World
         private float squashTimer;
         private float throwTimer;
         private float swingTimer;
+        private float armScaleCurrent = 1f;
+        private float armScaleTarget = 1f;
+        private float carryBlend;
+        private bool carrying;
+        private bool heldDown;
         private float tumbleElapsed = 999f;
         private float tumbleTotal;
         private Vector3 tumbleDirection = Vector3.forward;
@@ -70,6 +75,20 @@ namespace Scrubble.World
             tumbleElapsed = 0f;
         }
 
+        /// <summary>Arm size (the serum makes them big); eased, so they grow and shrink visibly.</summary>
+        public void SetArmScale(float scale) => armScaleTarget = scale;
+
+        /// <summary>Holding a player overhead: both arms up.</summary>
+        public void SetCarrying(bool value) => carrying = value;
+
+        /// <summary>Being carried: lies flat and flails until released.</summary>
+        public void SetCarriedHold(bool value)
+        {
+            if (value && !heldDown)
+                tumbleDirection = transform.right;
+            heldDown = value;
+        }
+
         /// <summary>Overhand throw with the right arm (triggered on every machine when a launch arrives).</summary>
         public void PlayThrow()
         {
@@ -108,6 +127,22 @@ namespace Scrubble.World
 
             ApplyLimbs(walk);
             ApplyBody(walk, deltaTime);
+            ApplyCarryAndSize(deltaTime);
+        }
+
+        private void ApplyCarryAndSize(float deltaTime)
+        {
+            armScaleCurrent = Mathf.MoveTowards(armScaleCurrent, armScaleTarget, 2.5f * deltaTime);
+            rig.LeftArm.localScale = Vector3.one * armScaleCurrent;
+            rig.RightArm.localScale = Vector3.one * armScaleCurrent;
+
+            carryBlend = Mathf.MoveTowards(carryBlend, carrying ? 1f : 0f, 5f * deltaTime);
+            if (carryBlend <= 0f)
+                return;
+
+            // Both arms straight up (and a little forward), holding the player overhead.
+            rig.LeftArm.localRotation = Quaternion.Slerp(rig.LeftArm.localRotation, Quaternion.Euler(-165f, 0f, 10f), carryBlend);
+            rig.RightArm.localRotation = Quaternion.Slerp(rig.RightArm.localRotation, Quaternion.Euler(-165f, 0f, -10f), carryBlend);
         }
 
         private void ApplyLimbs(float walk)
@@ -168,13 +203,21 @@ namespace Scrubble.World
 
         private void ApplyTumble(float deltaTime)
         {
-            if (tumbleElapsed >= tumbleTotal)
-                return;
+            float blend;
+            if (heldDown)
+            {
+                blend = 1f; // Carried: lying flat for as long as we are held.
+            }
+            else
+            {
+                if (tumbleElapsed >= tumbleTotal)
+                    return;
 
-            tumbleElapsed += deltaTime;
-            float blend = TumbleCurve.Blend(tumbleElapsed, tumbleTotal);
-            if (blend <= 0f)
-                return;
+                tumbleElapsed += deltaTime;
+                blend = TumbleCurve.Blend(tumbleElapsed, tumbleTotal);
+                if (blend <= 0f)
+                    return;
+            }
 
             // Fall over towards the knock direction, pivoting about the feet; the arms flop around while down.
             Vector3 axis = Vector3.Cross(Vector3.up, tumbleDirection);
