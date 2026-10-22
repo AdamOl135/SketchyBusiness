@@ -202,12 +202,12 @@ namespace Scrubble.EditorTools
         /// <summary>Assigns every Sfx that has a file in Audio/Sfx (named after the Sfx); the rest stay generated.</summary>
         private static void AssignSfxClips(SfxPlayer player)
         {
-            var found = new System.Collections.Generic.List<(int index, AudioClip clip)>();
+            var found = new System.Collections.Generic.List<(string name, AudioClip clip)>();
             foreach (Sfx sfx in System.Enum.GetValues(typeof(Sfx)))
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.ogg") ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.wav") ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.mp3");
                 if (clip != null)
-                    found.Add(((int)sfx, clip));
+                    found.Add((sfx.ToString(), clip));
             }
 
             var serialized = new SerializedObject(player);
@@ -216,7 +216,7 @@ namespace Scrubble.EditorTools
             for (int i = 0; i < found.Count; i++)
             {
                 SerializedProperty entry = clips.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("Sfx").enumValueIndex = found[i].index;
+                entry.FindPropertyRelative("Name").stringValue = found[i].name;
                 entry.FindPropertyRelative("Clip").objectReferenceValue = found[i].clip;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();

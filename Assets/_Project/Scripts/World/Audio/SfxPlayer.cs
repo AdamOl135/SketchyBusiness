@@ -11,10 +11,14 @@ namespace Scrubble.World
     /// </summary>
     public sealed class SfxPlayer : MonoBehaviour
     {
+        /// <summary>
+        /// A clip for one sound, matched by the sound's NAME. (Matching by the enum's number broke whenever the enum changed between
+        /// the saved scene and the running code: a stale copy of the project played the wrong sound, e.g. the poop hit for footsteps.)
+        /// </summary>
         [System.Serializable]
         private struct ClipOverride
         {
-            public Sfx Sfx;
+            public string Name;
             public AudioClip Clip;
         }
 
@@ -24,6 +28,7 @@ namespace Scrubble.World
         [SerializeField] private float maxDistance = 30f;
 
         private readonly List<AudioSource> pool = new();
+        private readonly Dictionary<Sfx, AudioClip> assigned = new();
         private int next;
 
         public static SfxPlayer Instance { get; private set; }
@@ -38,6 +43,14 @@ namespace Scrubble.World
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            if (clips != null)
+            {
+                foreach (ClipOverride entry in clips)
+                {
+                    if (entry.Clip != null && System.Enum.TryParse(entry.Name, out Sfx sfx))
+                        assigned[sfx] = entry.Clip;
+                }
+            }
             for (int i = 0; i < poolSize; i++)
             {
                 var source = new GameObject("Sfx Source " + i).AddComponent<AudioSource>();
@@ -62,8 +75,18 @@ namespace Scrubble.World
 
         private void Play(Sfx sfx, Vector3 position, float spatialBlend, float volume)
         {
+            // Prefer a source that is not busy: changing the pitch or position of one still playing would bend its sound.
             AudioSource source = pool[next];
-            next = (next + 1) % pool.Count;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                AudioSource candidate = pool[(next + i) % pool.Count];
+                if (!candidate.isPlaying)
+                {
+                    source = candidate;
+                    break;
+                }
+            }
+            next = (pool.IndexOf(source) + 1) % pool.Count;
             source.transform.position = position;
             source.spatialBlend = spatialBlend;
             source.pitch = Random.Range(0.94f, 1.06f);
@@ -79,15 +102,7 @@ namespace Scrubble.World
 
         private AudioClip ClipFor(Sfx sfx)
         {
-            if (clips != null)
-            {
-                foreach (ClipOverride entry in clips)
-                {
-                    if (entry.Sfx == sfx && entry.Clip != null)
-                        return entry.Clip;
-                }
-            }
-            return PlaceholderClips.Get(sfx);
+            return assigned.TryGetValue(sfx, out AudioClip clip) ? clip : PlaceholderClips.Get(sfx);
         }
     }
 }
