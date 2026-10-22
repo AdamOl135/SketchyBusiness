@@ -9,7 +9,7 @@ namespace Scrubble.UI
     /// <summary>
     /// Gamepad menu navigation on top of the EventSystem (stick / D-pad move, A selects):
     /// keeps a control selected in the focused <see cref="FocusRoot"/>, presses its cancel button on B,
-    /// lets Start enter non-modal panels (the lobby) and B leave them, and pauses gameplay controls while a menu has
+    /// lets D-pad down enter non-modal panels (the lobby) and B leave them, and pauses gameplay controls while a menu has
     /// focus. Also tracks the last-used device for <see cref="InputPrompts"/>.
     /// </summary>
     public sealed class GamepadNavigator : MonoBehaviour
@@ -32,8 +32,8 @@ namespace Scrubble.UI
             Gamepad pad = Gamepad.current;
             if (top == null)
                 enteredPanel = false;
-            else if (!top.Modal && pad != null && pad.startButton.wasPressedThisFrame)
-                enteredPanel = !enteredPanel;
+            else if (!top.Modal && pad != null && pad.dpad.down.wasPressedThisFrame)
+                enteredPanel = true; // D-pad down opens the lobby panel / toolbar for the gamepad (B leaves).
 
             bool focused = top != null && (top.Modal || enteredPanel);
             TextInputFocus.MenuFocus = focused && InputPrompts.UsingGamepad;

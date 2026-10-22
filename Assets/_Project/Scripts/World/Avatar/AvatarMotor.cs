@@ -22,8 +22,10 @@ namespace Scrubble.World
         [Header("Input")]
         [SerializeField] private InputActionReference moveAction;
         [SerializeField] private InputActionReference jumpAction;
+        [SerializeField] private InputActionReference sprintAction;
 
         private Vector3 velocity;
+        private Stamina stamina;
 
         /// <summary>Yaw (degrees) that "forward" input follows; set by the camera.</summary>
         public float ReferenceYaw { get; set; }
@@ -31,8 +33,16 @@ namespace Scrubble.World
         /// <summary>When locked (e.g. drawing at the podium) input is ignored and the avatar stays put.</summary>
         public bool Locked { get; set; }
 
-        /// <summary>When set (aiming a throw), the avatar turns to this yaw instead of its walking direction.</summary>
-        public float? FacingYawOverride { get; set; }
+        /// <summary>First person: the body always faces where the camera looks, instead of the walking direction.</summary>
+        public bool FaceView { get; set; }
+
+        /// <summary>Aiming a throw: the body turns to face where the camera looks.</summary>
+        public bool AimFacing { get; set; }
+
+        /// <summary>Sprint stamina (0..1); only meaningful on the owner's machine.</summary>
+        public Stamina Stamina => stamina ??= new Stamina(config.SprintSeconds, config.RefillSeconds, config.RefillDelaySeconds, config.ResumeThreshold);
+
+        public bool IsSprinting { get; private set; }
 
         public bool IsGrounded => controller.enabled && controller.isGrounded;
 
@@ -49,6 +59,7 @@ namespace Scrubble.World
             {
                 moveAction.action.Enable();
                 jumpAction.action.Enable();
+                sprintAction.action.Enable();
                 ReferenceYaw = transform.eulerAngles.y;
             }
         }
@@ -62,10 +73,13 @@ namespace Scrubble.World
             bool acceptInput = !Locked && !TextInputFocus.IsTyping;
 
             Vector2 input = acceptInput ? Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f) : Vector2.zero;
+            bool wantsSprint = acceptInput && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
+            IsSprinting = Stamina.Tick(deltaTime, wantsSprint);
             Quaternion yaw = Quaternion.Euler(0f, ReferenceYaw, 0f);
-            Vector3 desired = yaw * new Vector3(input.x, 0f, input.y) * config.WalkSpeed;
+            float speed = config.WalkSpeed * (IsSprinting ? config.SprintMultiplier : 1f);
+            Vector3 desired = yaw * new Vector3(input.x, 0f, input.y) * speed;
 
-            Vector3 horizontal = Vector3.MoveTowards(new Vector3(velocity.x, 0f, velocity.z), desired, config.Acceleration * deltaTime);
+            Vector3 horizontal = Vector3.MoveTowards(new Vector3(velocity.x, 0f, velocity.z), desired, config.Acceleration * (IsSprinting ? config.SprintMultiplier : 1f) * deltaTime);
             velocity.x = horizontal.x;
             velocity.z = horizontal.z;
 
@@ -80,9 +94,9 @@ namespace Scrubble.World
                 velocity.y = Mathf.Max(velocity.y - config.Gravity * deltaTime, -config.MaxFallSpeed);
             }
 
-            if (FacingYawOverride.HasValue)
+            if (FaceView || AimFacing)
             {
-                Quaternion facing = Quaternion.Euler(0f, FacingYawOverride.Value, 0f);
+                Quaternion facing = Quaternion.Euler(0f, ReferenceYaw, 0f);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, config.TurnSpeed * deltaTime);
             }
             else if (horizontal.sqrMagnitude > 0.01f)
@@ -101,6 +115,7 @@ namespace Scrubble.World
                 return;
 
             velocity = Vector3.zero;
+            Stamina.Reset();
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             controller.enabled = false;
             transform.SetPositionAndRotation(position, rotation);

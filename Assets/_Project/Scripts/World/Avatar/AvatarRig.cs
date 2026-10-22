@@ -14,12 +14,10 @@ namespace Scrubble.World
         [SerializeField] private Transform rightArm;
         [SerializeField] private Transform leftFoot;
         [SerializeField] private Transform rightFoot;
-        [Tooltip("Renderers tinted with the player's color (body, ears, arms, tail).")]
+        [Tooltip("Renderers tinted with the player's color (body, ears, arms).")]
         [SerializeField] private Renderer[] tintedRenderers;
-        [Tooltip("Mecha trim in a darker shade of the player's color (crest, eye turrets, tail tip).")]
+        [Tooltip("Mecha trim in a darker shade of the player's color (crest, eye turrets).")]
         [SerializeField] private Renderer[] accentRenderers;
-        [Tooltip("Sways side to side (may be empty).")]
-        [SerializeField] private Transform tail;
         [Tooltip("Where the accessory sits (top of the head).")]
         [SerializeField] private Transform accessorySocket;
 
@@ -30,7 +28,6 @@ namespace Scrubble.World
         public Transform RightFoot => rightFoot;
         public Renderer[] TintedRenderers => tintedRenderers;
         public Renderer[] AccentRenderers => accentRenderers;
-        public Transform Tail => tail;
         public Transform AccessorySocket => accessorySocket;
     }
 }

@@ -163,7 +163,8 @@ namespace Scrubble.EditorTools
             Wire(motor,
                 ("config", avatarConfig), ("controller", controller), ("remoteCollider", remoteCollider),
                 ("networkTransform", networkTransform),
-                ("moveAction", ActionReference("Player", "Move")), ("jumpAction", ActionReference("Player", "Jump")));
+                ("moveAction", ActionReference("Player", "Move")), ("jumpAction", ActionReference("Player", "Jump")),
+                ("sprintAction", ActionReference("Player", "Sprint")));
             Wire(appearance, ("avatar", avatar), ("rig", rig), ("catalog", accessories));
             Wire(nameTag, ("avatar", avatar), ("label", label));
 
@@ -182,7 +183,7 @@ namespace Scrubble.EditorTools
 
         /// <summary>
         /// The placeholder mecha-chameleon on <paramref name="root"/>: egg body with panel seams, round ears, turret
-        /// eyes, a fin crest, a curled tail, little arms and clawed feet, plus an accessory socket. Adds and wires the
+        /// eyes, a fin crest, little arms and clawed feet, plus an accessory socket. Adds and wires the
         /// rig, procedural animator and wandering eyes. Shared by the networked avatar and the Customize preview.
         /// </summary>
         private static AvatarRig BuildAvatarVisuals(GameObject root, AvatarConfig config)
@@ -223,23 +224,6 @@ namespace Scrubble.EditorTools
             Transform armRight = Pivot("Arm R", body, new Vector3(0.41f, 0.6f, 0f));
             tinted.Add(Part("Hand", armRight, new Vector3(0.04f, -0.13f, 0f), new Vector3(0f, 0f, 12f), new Vector3(0.1f, 0.22f, 0.1f), partMaterial));
 
-            // Curled chameleon tail: segments along a shrinking spiral that droops down, back and up behind the body.
-            Transform tail = Pivot("Tail", body, new Vector3(0f, 0.3f, -0.36f));
-            const int segments = 9;
-            for (int i = 0; i < segments; i++)
-            {
-                float t = i / (float)(segments - 1);
-                float angle = t * 1.6f * Mathf.PI;
-                float radius = 0.2f * (1f - 0.6f * t);
-                var position = new Vector3(0f, 0.02f - radius * Mathf.Sin(angle), -0.24f + radius * Mathf.Cos(angle));
-                float size = Mathf.Lerp(0.13f, 0.05f, t);
-                Renderer segment = Part("Tail " + (i + 1), tail, position, Vector3.zero, Vector3.one * size, partMaterial);
-                if (i == segments - 1)
-                    accents.Add(segment);
-                else
-                    tinted.Add(segment);
-            }
-
             Transform footLeft = Foot("Foot L", root.transform, -1f, feetMaterial, clawMaterial);
             Transform footRight = Foot("Foot R", root.transform, 1f, feetMaterial, clawMaterial);
             Transform socket = Pivot("Accessory Socket", body, new Vector3(0f, 1.17f, 0.03f));
@@ -248,7 +232,7 @@ namespace Scrubble.EditorTools
             var animator = root.AddComponent<AvatarAnimator>();
             var eyes = root.AddComponent<ChameleonEyes>();
             Wire(rig, ("body", body), ("leftArm", armLeft), ("rightArm", armRight), ("leftFoot", footLeft), ("rightFoot", footRight),
-                ("tail", tail), ("accessorySocket", socket));
+                ("accessorySocket", socket));
             WireArray(rig, "tintedRenderers", tinted.ToArray());
             WireArray(rig, "accentRenderers", accents.ToArray());
             Wire(animator, ("config", config), ("rig", rig));

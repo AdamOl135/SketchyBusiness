@@ -41,7 +41,7 @@ namespace Scrubble.UI
 
         private void Update()
         {
-            crosshair.SetActive(aim.IsAiming);
+            crosshair.SetActive(aim.ShowCrosshair);
 
             SabotageAmmo ammo = sabotage.LocalAmmo;
             bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby && state.Phase != MatchPhase.GameOver;
@@ -53,9 +53,7 @@ namespace Scrubble.UI
                 float cooldown = (float)(ammo.CooldownEndsAt - sabotage.ServerTime);
                 statusText.text = cooldown > 0f
                     ? MatchText.NextThrowIn(cooldown)
-                    : aim.IsAiming
-                        ? InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad)
-                        : InputPrompts.Pick(MatchText.AimHint, MatchText.AimHintGamepad);
+                    : InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad);
             }
             else if (carrying)
             {

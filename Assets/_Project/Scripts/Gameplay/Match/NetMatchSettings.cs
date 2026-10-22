@@ -20,6 +20,7 @@ namespace Scrubble.Gameplay
         public bool CustomWordsOnly;
         public bool ChatFilterEnabled;
         public SabotageMode Sabotage;
+        public ViewMode View;
         public FixedString32Bytes LanguageCode;
 
         public static NetMatchSettings From(MatchSettings settings)
@@ -40,6 +41,7 @@ namespace Scrubble.Gameplay
                 CustomWordsOnly = settings.CustomWordsOnly,
                 ChatFilterEnabled = settings.ChatFilterEnabled,
                 Sabotage = settings.Sabotage,
+                View = settings.View,
                 LanguageCode = language
             };
         }
@@ -58,6 +60,7 @@ namespace Scrubble.Gameplay
             CustomWordsOnly = CustomWordsOnly,
             ChatFilterEnabled = ChatFilterEnabled,
             Sabotage = Sabotage,
+            View = View,
             LanguageCode = LanguageCode.ToString()
         };
 
@@ -75,6 +78,7 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref CustomWordsOnly);
             serializer.SerializeValue(ref ChatFilterEnabled);
             serializer.SerializeValue(ref Sabotage);
+            serializer.SerializeValue(ref View);
             serializer.SerializeValue(ref LanguageCode);
         }
 
@@ -83,7 +87,7 @@ namespace Scrubble.Gameplay
             WordChoices == other.WordChoices && Hints == other.Hints && MaxPlayers == other.MaxPlayers &&
             RoundIntroSeconds == other.RoundIntroSeconds && ResultsSeconds == other.ResultsSeconds &&
             GameOverSeconds == other.GameOverSeconds && CustomWordsOnly == other.CustomWordsOnly &&
-            ChatFilterEnabled == other.ChatFilterEnabled && Sabotage == other.Sabotage && LanguageCode.Equals(other.LanguageCode);
+            ChatFilterEnabled == other.ChatFilterEnabled && Sabotage == other.Sabotage && View == other.View && LanguageCode.Equals(other.LanguageCode);
 
         public override bool Equals(object obj) => obj is NetMatchSettings other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(Rounds, DrawSeconds, WordChoices, MaxPlayers);

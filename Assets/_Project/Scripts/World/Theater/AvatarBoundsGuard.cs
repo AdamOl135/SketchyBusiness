@@ -44,7 +44,7 @@ namespace Scrubble.World
                 return;
 
             nextCheckTime = Time.unscaledTime + config.CheckIntervalSeconds;
-            float maxSpeed = config.WalkSpeed * config.SpeedTolerance;
+            float maxSpeed = config.MaxLegitSpeed;
 
             foreach (PlayerAvatar avatar in PlayerAvatar.Active)
                 Check(avatar, maxSpeed);

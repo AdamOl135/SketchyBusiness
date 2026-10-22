@@ -59,6 +59,7 @@ namespace Scrubble.World
             PlayerId player = avatar.PlayerId;
             byte accessory = roster != null && roster.TryGet(player, out RosterEntry entry) ? entry.Accessory : (byte)0;
             look.Apply(MatchRoster.ColorOf(player), accessory);
+            avatar.RefreshBodyHidden();
         }
     }
 }

@@ -30,11 +30,13 @@ namespace Scrubble.UI
         [SerializeField] private Slider mouseSensitivity;
         [SerializeField] private Toggle invertY;
         [SerializeField] private Slider stickSensitivity;
+        [SerializeField] private Slider firstPersonFov;
 
         [Header("Display")]
         [SerializeField] private TMP_Dropdown windowMode;
         [SerializeField] private TMP_Dropdown resolution;
         [SerializeField] private Toggle vsync;
+        [SerializeField] private Slider frameRateLimit;
         [SerializeField] private TMP_Dropdown quality;
         [SerializeField] private Slider uiScale;
 
@@ -57,8 +59,14 @@ namespace Scrubble.UI
             BindSlider(mouseSensitivity, (s, v) => s.MouseSensitivity = v);
             BindSlider(stickSensitivity, (s, v) => s.StickSensitivity = v);
             BindSlider(uiScale, (s, v) => s.UiScale = v);
+            BindSlider(firstPersonFov, (s, v) => s.FirstPersonFov = v);
+            BindSlider(frameRateLimit, (s, v) => s.FrameRateLimit = Mathf.RoundToInt(v));
             BindToggle(invertY, (s, v) => s.InvertY = v);
-            BindToggle(vsync, (s, v) => s.VSync = v);
+            BindToggle(vsync, (s, v) =>
+            {
+                s.VSync = v;
+                frameRateLimit.interactable = !v; // With VSync on the monitor sets the frame rate.
+            });
             BindToggle(screenShake, (s, v) => s.ScreenShake = v);
             windowMode.onValueChanged.AddListener(i => Change(s => s.WindowMode = WindowModes[Mathf.Clamp(i, 0, WindowModes.Length - 1)]));
             resolution.onValueChanged.AddListener(i => Change(s =>
@@ -93,13 +101,16 @@ namespace Scrubble.UI
             mouseSensitivity.SetValueWithoutNotify(settings.MouseSensitivity);
             stickSensitivity.SetValueWithoutNotify(settings.StickSensitivity);
             uiScale.SetValueWithoutNotify(settings.UiScale);
+            firstPersonFov.SetValueWithoutNotify(settings.FirstPersonFov);
+            frameRateLimit.SetValueWithoutNotify(settings.FrameRateLimit);
+            frameRateLimit.interactable = !settings.VSync;
             invertY.SetIsOnWithoutNotify(settings.InvertY);
             vsync.SetIsOnWithoutNotify(settings.VSync);
             screenShake.SetIsOnWithoutNotify(settings.ScreenShake);
             windowMode.SetValueWithoutNotify(Mathf.Max(0, Array.IndexOf(WindowModes, settings.WindowMode)));
             resolution.SetValueWithoutNotify(Mathf.Max(0, resolutions.IndexOf(new Vector2Int(settings.ResolutionWidth, settings.ResolutionHeight)) + 1));
             quality.SetValueWithoutNotify(Mathf.Clamp(settings.QualityLevel + 1, 0, quality.options.Count - 1));
-            foreach (Slider slider in new[] { masterVolume, musicVolume, effectsVolume, uiVolume, mouseSensitivity, stickSensitivity, uiScale })
+            foreach (Slider slider in new[] { masterVolume, musicVolume, effectsVolume, uiVolume, mouseSensitivity, stickSensitivity, uiScale, firstPersonFov, frameRateLimit })
                 UpdateValueLabel(slider);
         }
 
@@ -154,7 +165,9 @@ namespace Scrubble.UI
             Transform label = slider.transform.parent.Find("Value");
             if (label == null || !label.TryGetComponent(out TMP_Text text))
                 return;
-            text.text = slider.maxValue <= 1f ? $"{Mathf.RoundToInt(slider.value * 100f)}%" : $"×{slider.value:0.00}";
+            text.text = slider.wholeNumbers
+                ? (slider.maxValue > 200f ? Loc.Format("FpsValue", Mathf.RoundToInt(slider.value)) : Loc.Format("DegreesValue", Mathf.RoundToInt(slider.value)))
+                : slider.maxValue <= 1f ? $"{Mathf.RoundToInt(slider.value * 100f)}%" : $"×{slider.value:0.00}";
         }
     }
 }

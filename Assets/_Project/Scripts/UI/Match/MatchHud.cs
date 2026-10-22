@@ -39,7 +39,7 @@ namespace Scrubble.UI
         private void Start()
         {
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
-            leaveButton.onClick.AddListener(HandleLeave);
+            leaveButton.onClick.AddListener(RequestLeave);
             Redraw();
         }
 
@@ -84,7 +84,8 @@ namespace Scrubble.UI
             }
         }
 
-        private void HandleLeave()
+        /// <summary>Leave (or close the lobby), asking for confirmation when a game is in progress.</summary>
+        public void RequestLeave()
         {
             bool inGame = state.IsActive && state.Phase != MatchPhase.Lobby;
             if (session.IsHost)

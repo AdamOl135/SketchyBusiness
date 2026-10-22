@@ -1,6 +1,8 @@
+using Scrubble.Game;
 using Scrubble.UI;
 using Scrubble.World;
 using TMPro;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -49,8 +51,13 @@ namespace Scrubble.EditorTools
             Size(joinButton, height: 60f);
 
             Size(CreateRect("Spacer", left.transform), height: 16f);
-            Button hostButton = CreateTextButton("Host Button", left.transform, MatchText.HostAGame, Vector2.zero, 26f);
-            Size(hostButton, height: 60f);
+            RectTransform hostRow = CreateRect("Host Row", left.transform);
+            AddHorizontalLayout(hostRow.gameObject, 0, 12f);
+            Size(hostRow, height: 60f);
+            Button hostButton = CreateTextButton("Host Button", hostRow, MatchText.HostAGame, Vector2.zero, 26f);
+            Size(hostButton, height: 60f, flexibleWidth: 1f);
+            Button viewButton = CreateTextButton("View Button", hostRow, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 18f);
+            Size(viewButton, 230f, 60f);
 
             TMP_Text status = CreateText("Status", left.transform, string.Empty, 20f, FontStyles.Italic);
             Size(status, height: 90f);
@@ -80,6 +87,8 @@ namespace Scrubble.EditorTools
             var menu = canvas.gameObject.AddComponent<MenuScreen>();
             Wire(menu,
                 ("nameField", nameField), ("joinField", joinField), ("hostButton", hostButton), ("joinButton", joinButton),
+                ("viewButton", viewButton), ("viewLabel", viewButton.GetComponentInChildren<TMP_Text>()),
+                ("rules", AssetDatabase.LoadAssetAtPath<MatchRulesConfig>(MatchRulesPath)),
                 ("statusText", status), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty));
 
             CreateCustomizePanel(canvas.transform, preview, customize);

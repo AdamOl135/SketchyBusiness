@@ -29,7 +29,12 @@ namespace Scrubble.Core
         /// <summary>0 = keep the current (native) resolution.</summary>
         public int ResolutionWidth;
         public int ResolutionHeight;
-        public bool VSync = true;
+        /// <summary>On: the monitor's refresh rate sets the frame rate (the limit below is ignored).</summary>
+        public bool VSync;
+        /// <summary>Frame rate cap when VSync is off (30 to 240).</summary>
+        public int FrameRateLimit = 60;
+        /// <summary>First-person vertical field of view in degrees.</summary>
+        public float FirstPersonFov = 75f;
         /// <summary>-1 = the project's default quality level.</summary>
         public int QualityLevel = -1;
         /// <summary>UI size multiplier (0.8 to 1.2).</summary>
@@ -53,6 +58,8 @@ namespace Scrubble.Core
             MouseSensitivity = Mathf.Clamp(MouseSensitivity, 0.25f, 3f);
             StickSensitivity = Mathf.Clamp(StickSensitivity, 0.25f, 3f);
             UiScale = Mathf.Clamp(UiScale, 0.8f, 1.2f);
+            FrameRateLimit = Mathf.Clamp(FrameRateLimit, 30, 240);
+            FirstPersonFov = Mathf.Clamp(FirstPersonFov, 60f, 100f);
             if (!Enum.IsDefined(typeof(FullScreenMode), WindowMode))
                 WindowMode = FullScreenMode.FullScreenWindow;
         }

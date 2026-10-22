@@ -18,7 +18,12 @@ MonoBehaviour:
   jumpSpeed: 5.5
   gravity: 20
   maxFallSpeed: 30
-  speedTolerance: 2
+  sprintMultiplier: 1.6
+  sprintSeconds: 4
+  refillSeconds: 5
+  refillDelaySeconds: 1
+  resumeThreshold: 0.25
+  speedTolerance: 1.3
   checkIntervalSeconds: 0.5
   strideFrequency: 0.9
   armSwingDegrees: 40
@@ -30,3 +35,5 @@ MonoBehaviour:
   idleSwaySpeed: 1.6
   landingSquash: 0.18
   landingSquashSeconds: 0.18
+  throwSwingSeconds: 0.45
+  throwSwingDegrees: 150

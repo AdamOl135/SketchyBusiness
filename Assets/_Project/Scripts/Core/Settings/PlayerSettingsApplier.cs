@@ -53,6 +53,8 @@ namespace Scrubble.Core
         {
             AudioListener.volume = settings.MasterVolume;
             QualitySettings.vSyncCount = settings.VSync ? 1 : 0;
+            // With VSync on the monitor decides (-1 = no cap of our own); otherwise cap at the chosen limit.
+            Application.targetFrameRate = settings.VSync ? -1 : settings.FrameRateLimit;
             if (settings.QualityLevel >= 0 && settings.QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != settings.QualityLevel)
                 QualitySettings.SetQualityLevel(settings.QualityLevel, true);
         }

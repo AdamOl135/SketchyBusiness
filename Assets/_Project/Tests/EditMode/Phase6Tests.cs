@@ -100,7 +100,9 @@ namespace Scrubble.Tests
             Assert.AreEqual(1f, settings.MasterVolume);
             Assert.AreEqual(0.8f, settings.MusicVolume);
             Assert.AreEqual(1f, settings.MouseSensitivity);
-            Assert.IsTrue(settings.VSync);
+            Assert.IsFalse(settings.VSync, "VSync is off by default so the frame rate limit applies.");
+            Assert.AreEqual(60, settings.FrameRateLimit);
+            Assert.AreEqual(75f, settings.FirstPersonFov);
             Assert.AreEqual(-1, settings.QualityLevel);
             Assert.AreEqual(FullScreenMode.FullScreenWindow, settings.WindowMode);
             Assert.IsFalse(settings.Appearance.HasColor);

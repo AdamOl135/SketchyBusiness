@@ -22,6 +22,8 @@ namespace Scrubble.Game
         public bool ChatFilterEnabled;
         /// <summary>Whether saboteurs can throw, and how strong the effects are.</summary>
         public SabotageMode Sabotage;
+        /// <summary>First or third person for everyone (the host's rule).</summary>
+        public ViewMode View;
         /// <summary>Word pack language, e.g. "en".</summary>
         public string LanguageCode;
     }

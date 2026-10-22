@@ -11,7 +11,7 @@ namespace Scrubble.EditorTools
         private const float SettingRowHeight = 40f;
 
         /// <summary>The player's own settings dialog (menu and in-game), opened by <paramref name="openButton"/>.</summary>
-        private static void CreateSettingsPanel(Transform parent, Button openButton)
+        private static SettingsPanel CreateSettingsPanel(Transform parent, Button openButton)
         {
             RectTransform holder = CreateRect("Settings Panel", parent);
             Stretch(holder);
@@ -36,6 +36,7 @@ namespace Scrubble.EditorTools
 
             Section(list, MatchText.ControlsSection);
             Slider mouse = SliderRow(list, MatchText.MouseSensitivity, 0.25f, 3f);
+            Slider fov = SliderRow(list, MatchText.FirstPersonFov, 60f, 100f, wholeNumbers: true);
             Toggle invert = ToggleRow(list, MatchText.InvertY);
             Slider stick = SliderRow(list, MatchText.StickSensitivity, 0.25f, 3f);
 
@@ -43,6 +44,7 @@ namespace Scrubble.EditorTools
             TMP_Dropdown window = DropdownRow(list, MatchText.WindowMode);
             TMP_Dropdown resolution = DropdownRow(list, MatchText.Resolution);
             Toggle vsync = ToggleRow(list, MatchText.VSync);
+            Slider frameRate = SliderRow(list, MatchText.FrameRateLimit, 30f, 240f, wholeNumbers: true);
             TMP_Dropdown quality = DropdownRow(list, MatchText.Quality);
             Slider scale = SliderRow(list, MatchText.UiScale, 0.8f, 1.2f);
 
@@ -58,9 +60,10 @@ namespace Scrubble.EditorTools
             Wire(panel, ("openButton", openButton), ("root", dim.gameObject), ("closeButton", close),
                 ("masterVolume", master), ("musicVolume", music), ("effectsVolume", effects), ("uiVolume", ui),
                 ("mouseSensitivity", mouse), ("invertY", invert), ("stickSensitivity", stick),
-                ("windowMode", window), ("resolution", resolution), ("vsync", vsync), ("quality", quality), ("uiScale", scale),
+                ("windowMode", window), ("resolution", resolution), ("vsync", vsync), ("frameRateLimit", frameRate), ("firstPersonFov", fov), ("quality", quality), ("uiScale", scale),
                 ("screenShake", shake));
             AddFocusRoot(dim.gameObject, 30, modal: true, first: master, cancel: close);
+            return panel;
         }
 
         private static void Section(Transform list, string title)
@@ -71,7 +74,7 @@ namespace Scrubble.EditorTools
         }
 
         /// <summary>Label, slider and a "Value" text the panel keeps up to date.</summary>
-        private static Slider SliderRow(Transform list, string label, float min, float max)
+        private static Slider SliderRow(Transform list, string label, float min, float max, bool wholeNumbers = false)
         {
             RectTransform row = SettingRow(list, label);
             GameObject sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources { standard = UiSprite, background = BackgroundSprite, knob = KnobSprite });
@@ -81,6 +84,7 @@ namespace Scrubble.EditorTools
             Highlight(slider);
             slider.minValue = min;
             slider.maxValue = max;
+            slider.wholeNumbers = wholeNumbers;
             slider.fillRect.GetComponent<Image>().color = Tint(ThemeColor.Accent);
             Size(slider, height: 22f, flexibleWidth: 1f);
             TMP_Text value = CreateText("Value", row, string.Empty, 17f, FontStyles.Normal, TextAlignmentOptions.MidlineRight);

@@ -647,6 +647,38 @@ MonoBehaviour:
     m_Key: Kick
     m_Metadata:
       m_Items: []
+  - m_Id: 165745647411200
+    m_Key: ViewThirdPerson
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325760
+    m_Key: ViewFirstPerson
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325761
+    m_Key: PauseTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325762
+    m_Key: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325763
+    m_Key: FrameRateLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325764
+    m_Key: FirstPersonFov
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520064
+    m_Key: FpsValue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520065
+    m_Key: DegreesValue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -19,6 +19,9 @@ namespace Scrubble.UI
         [Tooltip("Cycles Sabotage: Normal → Low → Off.")]
         [SerializeField] private Button sabotageButton;
         [SerializeField] private TMP_Text sabotageLabel;
+        [Tooltip("Cycles the camera rule: third / first person.")]
+        [SerializeField] private Button viewButton;
+        [SerializeField] private TMP_Text viewLabel;
         [SerializeField] private GameObject customWordsGroup;
         [SerializeField] private TMP_InputField customWordsField;
         [SerializeField] private TMP_Text customWordCountText;
@@ -36,6 +39,7 @@ namespace Scrubble.UI
             customWordsOnlyToggle.onValueChanged.AddListener(controller.SetCustomWordsOnly);
             chatFilterToggle.onValueChanged.AddListener(controller.SetChatFilterEnabled);
             sabotageButton.onClick.AddListener(controller.CycleSabotageMode);
+            viewButton.onClick.AddListener(controller.CycleViewMode);
             customWordsField.onEndEdit.AddListener(text => controller.SetCustomWords(text));
         }
 
@@ -53,6 +57,8 @@ namespace Scrubble.UI
             chatFilterToggle.interactable = editable;
             sabotageLabel.text = MatchText.SabotageButton(settings.Sabotage);
             sabotageButton.interactable = editable;
+            viewLabel.text = MatchText.ViewButton(settings.View);
+            viewButton.interactable = editable;
 
             // Custom words stay private to the host; others only see how many there are.
             customWordsGroup.SetActive(editable);

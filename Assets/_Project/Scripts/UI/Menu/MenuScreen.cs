@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Scrubble.Game;
 using Scrubble.Networking;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,10 @@ namespace Scrubble.UI
         [SerializeField] private TMP_InputField nameField;
         [SerializeField] private TMP_InputField joinField;
         [SerializeField] private Button hostButton;
+        [Tooltip("Cycles the camera rule for the lobby you are about to host (third / first person).")]
+        [SerializeField] private Button viewButton;
+        [SerializeField] private TMP_Text viewLabel;
+        [SerializeField] private MatchRulesConfig rules;
         [SerializeField] private Button joinButton;
         [SerializeField] private TMP_Text statusText;
 
@@ -25,6 +30,8 @@ namespace Scrubble.UI
         [SerializeField] private TMP_Text noListingsText;
 
         private readonly List<Button> listingButtons = new();
+        private MatchSettings hostSettings;
+        private string hostWords = string.Empty;
         private SessionServices services;
 
         private void Start()
@@ -40,6 +47,19 @@ namespace Scrubble.UI
             nameField.interactable = services.Identity.AllowsCustomName;
             nameField.characterLimit = services.Config.MaxDisplayNameLength;
             listingTemplate.gameObject.SetActive(false);
+
+            // The host's saved rules (the view rule is chosen here, before the lobby exists).
+            if (HostPreferencesStore.TryLoad(out MatchSettings saved, out string words))
+            {
+                hostSettings = rules.Clamp(saved);
+                hostWords = words;
+            }
+            else
+            {
+                hostSettings = rules.CreateDefaults();
+            }
+            viewButton.onClick.AddListener(HandleCycleView);
+            RefreshView();
 
             hostButton.onClick.AddListener(HandleHost);
             joinButton.onClick.AddListener(HandleJoin);
@@ -67,6 +87,15 @@ namespace Scrubble.UI
             services.Browser.ListingsChanged -= RebuildListings;
             services.Browser.StopBrowsing();
         }
+
+        private void HandleCycleView()
+        {
+            hostSettings.View = ViewModes.Next(hostSettings.View);
+            HostPreferencesStore.Save(hostSettings, hostWords);
+            RefreshView();
+        }
+
+        private void RefreshView() => viewLabel.text = MatchText.ViewButton(hostSettings.View);
 
         private void HandleHost()
         {

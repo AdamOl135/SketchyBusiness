@@ -104,6 +104,13 @@ namespace Scrubble.UI
         public static string AreYouSure => Loc.Get(nameof(AreYouSure));
         public static string Kick => Loc.Get(nameof(Kick));
 
+        public static string PauseTitle => Loc.Get(nameof(PauseTitle));
+        public static string Resume => Loc.Get(nameof(Resume));
+        public static string FrameRateLimit => Loc.Get(nameof(FrameRateLimit));
+        public static string FirstPersonFov => Loc.Get(nameof(FirstPersonFov));
+
+        public static string ViewButton(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewFirstPerson" : "ViewThirdPerson");
+
         public static string SabotageButton(SabotageMode mode) => Loc.Get(mode switch
         {
             SabotageMode.Low => "SabotageLow",

@@ -15,9 +15,22 @@ namespace Scrubble.World
         [SerializeField] private float gravity = 20f;
         [SerializeField] private float maxFallSpeed = 30f;
 
+        [Header("Sprint")]
+        [Tooltip("Walk speed multiplier while sprinting.")]
+        [SerializeField] private float sprintMultiplier = 1.6f;
+        [Tooltip("How long a full stamina bar lasts while sprinting.")]
+        [SerializeField] private float sprintSeconds = 4f;
+        [Tooltip("How long an empty bar takes to refill (after the rest delay).")]
+        [SerializeField] private float refillSeconds = 5f;
+        [Tooltip("Rest time after sprinting before stamina refills.")]
+        [SerializeField] private float refillDelaySeconds = 1f;
+        [Tooltip("After running out, sprinting is locked until the bar reaches this much (0-1).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float resumeThreshold = 0.25f;
+
         [Header("Host sanity checks")]
-        [Tooltip("Allowed speed is walk speed times this, to absorb network jitter.")]
-        [SerializeField] private float speedTolerance = 2f;
+        [Tooltip("Allowed speed is sprint speed times this, to absorb network jitter.")]
+        [SerializeField] private float speedTolerance = 1.3f;
         [SerializeField] private float checkIntervalSeconds = 0.5f;
 
         [Header("Animation")]
@@ -36,8 +49,6 @@ namespace Scrubble.World
         [SerializeField] private float throwSwingSeconds = 0.45f;
         [Tooltip("How far forward and up the right arm swings when throwing.")]
         [SerializeField] private float throwSwingDegrees = 150f;
-        [SerializeField] private float tailSwayDegrees = 12f;
-        [SerializeField] private float tailSwaySpeed = 2.2f;
 
         public float WalkSpeed => walkSpeed;
         public float Acceleration => acceleration;
@@ -45,6 +56,13 @@ namespace Scrubble.World
         public float JumpSpeed => jumpSpeed;
         public float Gravity => gravity;
         public float MaxFallSpeed => maxFallSpeed;
+        public float SprintMultiplier => sprintMultiplier;
+        public float SprintSeconds => sprintSeconds;
+        public float RefillSeconds => refillSeconds;
+        public float RefillDelaySeconds => refillDelaySeconds;
+        public float ResumeThreshold => resumeThreshold;
+        /// <summary>The fastest an avatar may legitimately move horizontally (the host's cheat check).</summary>
+        public float MaxLegitSpeed => walkSpeed * Mathf.Max(1f, sprintMultiplier) * speedTolerance;
         public float SpeedTolerance => speedTolerance;
         public float CheckIntervalSeconds => checkIntervalSeconds;
         public float StrideFrequency => strideFrequency;
@@ -59,7 +77,5 @@ namespace Scrubble.World
         public float LandingSquashSeconds => landingSquashSeconds;
         public float ThrowSwingSeconds => throwSwingSeconds;
         public float ThrowSwingDegrees => throwSwingDegrees;
-        public float TailSwayDegrees => tailSwayDegrees;
-        public float TailSwaySpeed => tailSwaySpeed;
     }
 }

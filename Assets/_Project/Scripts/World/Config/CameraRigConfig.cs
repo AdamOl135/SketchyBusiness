@@ -34,6 +34,15 @@ namespace Scrubble.World
         [SerializeField] private float followFieldOfView = 60f;
         [SerializeField] private float modeBlendSpeed = 6f;
 
+        [Header("First person")]
+        [Tooltip("Camera height above the avatar's feet (egg height is 1.2 m).")]
+        [SerializeField] private float firstPersonEyeHeight = 1f;
+        [SerializeField] private float firstPersonMinPitch = -85f;
+        [SerializeField] private float firstPersonMaxPitch = 85f;
+        [Tooltip("Aiming narrows the first-person field of view to this fraction.")]
+        [Range(0.3f, 1f)]
+        [SerializeField] private float firstPersonAimFovScale = 0.7f;
+
         [Header("Aiming (saboteurs)")]
         [Tooltip("Camera distance while aiming a throw.")]
         [SerializeField] private float aimDistance = 2.6f;
@@ -58,6 +67,10 @@ namespace Scrubble.World
         public float DrawingFieldOfView => drawingFieldOfView;
         public float FollowFieldOfView => followFieldOfView;
         public float ModeBlendSpeed => modeBlendSpeed;
+        public float FirstPersonEyeHeight => firstPersonEyeHeight;
+        public float FirstPersonMinPitch => firstPersonMinPitch;
+        public float FirstPersonMaxPitch => firstPersonMaxPitch;
+        public float FirstPersonAimFovScale => firstPersonAimFovScale;
         public float AimDistance => aimDistance;
         public float AimShoulderOffset => aimShoulderOffset;
         public float AimFieldOfView => aimFieldOfView;

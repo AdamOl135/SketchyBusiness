@@ -23,6 +23,8 @@ namespace Scrubble.EditorTools
         private const float ScreenCenterY = 5.2f;
         private const float ScreenZ = 14.6f;
         private const float PodiumZ = 6.4f;
+        /// <summary>Matches CameraRigConfig's first-person eye height, so the drawer's view is their avatar's eyes.</summary>
+        private const float DrawerEyeHeight = 1f;
 
         private struct TheaterRefs
         {
@@ -99,9 +101,9 @@ namespace Scrubble.EditorTools
             podium.transform.SetParent(root, false);
             podium.transform.localPosition = new Vector3(0f, 0f, PodiumZ);
             Transform stand = Pivot("Stand Point", podium.transform, Vector3.zero);
-            float drawDistance = (ScreenHeight * 0.5f + 0.5f) / Mathf.Tan(25f * Mathf.Deg2Rad);
-            // Slightly right of centre so the screen appears between the narrower player list and the wider chat.
-            Transform cameraPose = Pivot("Camera Pose", podium.transform, new Vector3(0.5f, ScreenCenterY, ScreenZ - PodiumZ - drawDistance));
+            // First person: the drawer's own eyes (eye height from CameraRigConfig), looking up at the middle of the screen.
+            Transform cameraPose = Pivot("Camera Pose", podium.transform, new Vector3(0f, DrawerEyeHeight, 0f));
+            cameraPose.LookAt(new Vector3(0f, ScreenCenterY, ScreenZ));
             Box("Lectern", podium.transform, new Vector3(0f, 0.5f, 0.9f), new Vector3(0.9f, 1f, 0.5f), wood);
             Wire(podium, ("standPoint", stand), ("cameraPose", cameraPose));
 

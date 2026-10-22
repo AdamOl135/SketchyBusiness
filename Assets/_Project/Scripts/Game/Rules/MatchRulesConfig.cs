@@ -103,6 +103,8 @@ namespace Scrubble.Game
                 settings.LanguageCode = defaultLanguageCode;
             if (settings.Sabotage > SabotageMode.Off)
                 settings.Sabotage = SabotageMode.Normal;
+            if (settings.View > ViewMode.FirstPerson)
+                settings.View = ViewMode.ThirdPerson;
             return settings;
         }
 

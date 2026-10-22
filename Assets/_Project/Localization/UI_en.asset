@@ -151,11 +151,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333533
-    m_Localized: "Left stick move  \xB7  A jump  \xB7  Right stick look  \xB7  LT look at screen  \xB7  Start menu  \xB7  View help"
+    m_Localized: "Left stick move  \xB7  L3 sprint  \xB7  A jump  \xB7  Right stick look  \xB7  LT look at screen  \xB7  D-pad down panels  \xB7  Start menu  \xB7  View help"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333534
-    m_Localized: "WASD move  \xB7  Space jump  \xB7  Hold right mouse to look  \xB7  Scroll zoom  \xB7  F look at screen  \xB7  Enter chat"
+    m_Localized: "WASD move  \xB7  Shift sprint  \xB7  Space jump  \xB7  Mouse look  \xB7  Scroll zoom  \xB7  F look at screen  \xB7  Tab free cursor  \xB7  Enter chat  \xB7  Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333535
@@ -175,11 +175,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333539
-    m_Localized: "Left click: tomato  \xB7  Q: shake bomb"
+    m_Localized: "Left click: tomato  \xB7  Q: shake bomb  \xB7  Hold right mouse to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333540
-    m_Localized: "RT: tomato  \xB7  LB: shake bomb"
+    m_Localized: "RT: tomato  \xB7  LB: shake bomb  \xB7  Hold LT to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333541
@@ -648,6 +648,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 387168497664
     m_Localized: Kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745647411200
+    m_Localized: 'View: Third person'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325760
+    m_Localized: 'View: First person'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325761
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325762
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325763
+    m_Localized: Frame rate limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325764
+    m_Localized: First-person field of view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520064
+    m_Localized: '{0} fps'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520065
+    m_Localized: "{0}\xB0"
     m_Metadata:
       m_Items: []
   references:

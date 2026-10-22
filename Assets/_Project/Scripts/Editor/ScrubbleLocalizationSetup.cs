@@ -69,17 +69,24 @@ namespace Scrubble.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>Adds English entries for keys the table doesn't have yet (used to import text). Returns how many were added.</summary>
-        public static int AddMissingEnglish(IReadOnlyDictionary<string, string> entries)
+        /// <summary>
+        /// Adds English entries for keys the table doesn't have yet. With <paramref name="overwrite"/>, entries that exist
+        /// are reworded instead of skipped. Returns how many were added or changed.
+        /// </summary>
+        public static int AddMissingEnglish(IReadOnlyDictionary<string, string> entries, bool overwrite = false)
         {
             Ensure();
             StringTable table = EnglishTable();
             int added = 0;
             foreach (KeyValuePair<string, string> entry in entries)
             {
-                if (table.GetEntry(entry.Key) != null)
+                StringTableEntry existing = table.GetEntry(entry.Key);
+                if (existing == null)
+                    table.AddEntry(entry.Key, entry.Value);
+                else if (overwrite && existing.Value != entry.Value)
+                    existing.Value = entry.Value;
+                else
                     continue;
-                table.AddEntry(entry.Key, entry.Value);
                 added++;
             }
             EditorUtility.SetDirty(table);

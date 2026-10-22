@@ -35,6 +35,37 @@ namespace Scrubble.World
         /// <summary>Where a throw leaves the right hand (world space).</summary>
         public Vector3 HandPosition => transform.TransformPoint(new Vector3(0.45f, 0.9f, 0.25f));
 
+        /// <summary>This avatar's own body is hidden from its owner's camera (first person, the drawer's eyes).</summary>
+        public bool BodyHidden { get; private set; }
+
+        /// <summary>
+        /// Hides or shows the whole body for the local camera: meshes keep casting shadows, text and accessory parts
+        /// are switched off. Only ever used on the local player's avatar.
+        /// </summary>
+        public void SetBodyHidden(bool hidden)
+        {
+            BodyHidden = hidden;
+            ApplyBodyHidden();
+        }
+
+        /// <summary>Re-applies the hidden state after parts were added (a new accessory).</summary>
+        public void RefreshBodyHidden()
+        {
+            if (BodyHidden)
+                ApplyBodyHidden();
+        }
+
+        private void ApplyBodyHidden()
+        {
+            foreach (Renderer part in GetComponentsInChildren<Renderer>(true))
+            {
+                if (part.GetComponent<TMPro.TMP_Text>() != null)
+                    part.enabled = !BodyHidden;
+                else
+                    part.shadowCastingMode = BodyHidden ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
+
         /// <summary>Raised when the player id arrives or changes.</summary>
         public event Action IdentityChanged;
 

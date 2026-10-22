@@ -8,9 +8,11 @@ using UnityEngine.InputSystem;
 namespace Scrubble.World
 {
     /// <summary>
-    /// The local saboteur's aiming and throwing: hold Aim (right mouse / LT) for an over-the-shoulder view with a
-    /// centre crosshair, then Throw (left click / RT) a tomato or ThrowShake (Q / LB) a shake bomb at whatever is under
-    /// the crosshair. No lock-on: the arc goes to the point aimed at when the button is pressed.
+    /// The local saboteur's aiming and throwing. The crosshair is always shown while the game has the mouse; Throw
+    /// (left click / RT) throws a tomato and ThrowShake (Q / LB) a shake bomb at whatever is under it. Hold Aim
+    /// (right mouse / LT) for a tighter view: over the shoulder in third person, zoomed in first person. No
+    /// lock-on: the arc goes to the point aimed at when the button is pressed. Nothing throws while the cursor is
+    /// free (clicking the UI).
     /// </summary>
     public sealed class ThrowAim : MonoBehaviour
     {
@@ -32,8 +34,11 @@ namespace Scrubble.World
         /// <summary>The local player is a saboteur right now (may throw).</summary>
         public bool CanAim { get; private set; }
 
-        /// <summary>Holding aim: show the crosshair.</summary>
+        /// <summary>Holding aim (right mouse / LT): the view is tightened.</summary>
         public bool IsAiming { get; private set; }
+
+        /// <summary>The crosshair is shown: a saboteur who is free-looking with the game having the mouse.</summary>
+        public bool ShowCrosshair => CanAim && CursorPolicy.Locked;
 
         /// <summary>A throw button was pressed but this machine already knew it wouldn't be allowed (for HUD feedback).</summary>
         public event Action<SabotageDenial, SabotageKind> Blocked;
@@ -55,17 +60,23 @@ namespace Scrubble.World
             PlayerAvatar local = PlayerAvatar.Local;
             CanAim = local != null && sabotage.IsSpawned && sabotage.Enabled && IsLocalSaboteur() && cameraController.IsFollowing;
 
-            bool aiming = CanAim && !TextInputFocus.IsTyping && aimAction.action.IsPressed();
-            if (!aiming)
+            bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.IsTyping;
+            if (!active)
             {
                 StopAiming();
                 return;
             }
 
-            IsAiming = true;
-            cameraController.Aiming = true;
-            Vector3 forward = viewCamera.transform.forward;
-            local.Motor.FacingYawOverride = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            if (aimAction.action.IsPressed())
+            {
+                IsAiming = true;
+                cameraController.Aiming = true;
+                local.Motor.AimFacing = true;
+            }
+            else
+            {
+                StopAiming();
+            }
 
             if (throwAction.action.WasPressedThisFrame())
                 Throw(local, SabotageKind.Tomato);
@@ -130,7 +141,7 @@ namespace Scrubble.World
             IsAiming = false;
             cameraController.Aiming = false;
             if (PlayerAvatar.Local != null)
-                PlayerAvatar.Local.Motor.FacingYawOverride = null;
+                PlayerAvatar.Local.Motor.AimFacing = false;
         }
     }
 }

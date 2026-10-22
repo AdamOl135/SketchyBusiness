@@ -76,6 +76,8 @@ namespace Scrubble.EditorTools
             ScorePopups popups = CreateScorePopups();
 
             Canvas canvas = CreateCanvas("Game HUD");
+            var viewRule = cameraController.gameObject.AddComponent<ViewRuleApplier>();
+            Wire(viewRule, ("state", state), ("cameraController", cameraController));
             var sounds = canvas.gameObject.AddComponent<MatchSounds>();
             Wire(sounds, ("state", state), ("chat", chat));
             ConfirmDialog confirm;
@@ -91,9 +93,11 @@ namespace Scrubble.EditorTools
             CreateBannerOverlay(overlays, state, roster, controller);
             DebugOverlay debugOverlay = CreateDebugOverlay(canvas.transform);
             confirm = CreateConfirmDialog(canvas.transform);
-            Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm);
+            Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm, out MatchHud hud);
             CreateCustomizePanel(canvas.transform, avatarPreview, customizeButton);
-            CreateSettingsPanel(canvas.transform, settingsButton);
+            SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton);
+            CreatePauseAndCursor(canvas.transform, state, cameraController, settingsPanel, hud);
+            CreateStaminaBar(canvas.transform);
             CreateSabotageOverlay(sabotage.Controller, state);
 
             // Wiring.
@@ -133,7 +137,8 @@ namespace Scrubble.EditorTools
         }
 
         /// <summary>Round, word, timer, Settings and Leave. Returns the Settings button.</summary>
-        private static Button CreateTopBar(Transform parent, MatchNetworkState state, MatchRoster roster, WordDelivery words, ConfirmDialog confirm)
+        private static Button CreateTopBar(Transform parent, MatchNetworkState state, MatchRoster roster, WordDelivery words, ConfirmDialog confirm,
+            out MatchHud matchHud)
         {
             Image bar = CreatePanel("Top Bar", parent, ThemeColor.HudPanel);
             Place(bar.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), Margin, -(Margin + TopBarHeight), Margin, Margin);
@@ -152,6 +157,7 @@ namespace Scrubble.EditorTools
             Size(leave, 150f, TopBarHeight - 16f);
 
             var hud = bar.gameObject.AddComponent<MatchHud>();
+            matchHud = hud;
             Wire(hud, ("state", state), ("roster", roster), ("words", words), ("roundText", round), ("wordText", word),
                 ("timerText", timer), ("leaveButton", leave), ("leaveButtonLabel", leave.GetComponentInChildren<TMP_Text>()),
                 ("confirmDialog", confirm));
@@ -173,10 +179,31 @@ namespace Scrubble.EditorTools
             var controller = cameraObject.AddComponent<CameraModeController>();
             Wire(controller,
                 ("config", config), ("screenFocus", theater.Screen), ("overviewPose", theater.OverviewPose),
-                ("lookAction", PlayerAction("Look")), ("lookHoldAction", PlayerAction("LookHold")),
+                ("lookAction", PlayerAction("Look")),
                 ("zoomAction", PlayerAction("Zoom")), ("focusAction", PlayerAction("FocusScreen")));
             SetLayerMask(controller, "collisionMask", 1 << theater.EnvironmentLayer);
+            BuildFirstPersonArms(cameraObject.transform, controller);
             return controller;
+        }
+
+        /// <summary>Placeholder first-person arms, children of the camera, shown only in first person.</summary>
+        private static void BuildFirstPersonArms(Transform camera, CameraModeController controller)
+        {
+            Material skin = ToonMaterial("Toon_AvatarPart", Color.white);
+            Transform root = Pivot("First Person Arms", camera, Vector3.zero);
+            // Little arms reaching forward from the lower corners (a capsule's long axis is Y, so +70 degrees about X points it ahead).
+            Transform left = Pivot("Arm L", root, new Vector3(-0.26f, -0.27f, 0.36f));
+            Transform right = Pivot("Arm R", root, new Vector3(0.26f, -0.27f, 0.36f));
+            left.localRotation = Quaternion.Euler(72f, 10f, 0f);
+            right.localRotation = Quaternion.Euler(72f, -10f, 0f);
+            var tinted = new Object[2];
+            tinted[0] = Part("Hand", left, new Vector3(0f, 0.1f, 0f), Vector3.zero, new Vector3(0.07f, 0.1f, 0.07f), skin);
+            tinted[1] = Part("Hand", right, new Vector3(0f, 0.1f, 0f), Vector3.zero, new Vector3(0.07f, 0.1f, 0.07f), skin);
+            // Tinted with the player's colour while shown (see FirstPersonArms).
+            var arms = camera.gameObject.AddComponent<FirstPersonArms>();
+            Wire(arms, ("cameraController", controller), ("root", root), ("leftArm", left), ("rightArm", right));
+            WireArray(arms, "tintedRenderers", tinted);
+            root.gameObject.SetActive(false);
         }
 
         private static ScorePopups CreateScorePopups()
@@ -404,14 +431,16 @@ namespace Scrubble.EditorTools
                 steppers[i] = CreateStepper(grid, fields[i]);
 
             RectTransform toggles = CreateRect("Toggles", root.transform);
-            AddHorizontalLayout(toggles.gameObject, 0, 24f);
+            AddHorizontalLayout(toggles.gameObject, 0, 12f);
             Size(toggles, height: 34f);
             Toggle customOnly = CreateToggle("Custom Only", toggles, MatchText.CustomWordsOnly);
-            Size(customOnly, 250f, 36f);
+            Size(customOnly, 200f, 36f);
             Toggle filter = CreateToggle("Chat Filter", toggles, MatchText.ChatFilter);
-            Size(filter, 190f, 36f);
-            Button sabotageMode = CreateTextButton("Sabotage Mode", toggles, MatchText.SabotageButton(SabotageMode.Normal), Vector2.zero, 18f);
-            Size(sabotageMode, 240f, 36f);
+            Size(filter, 140f, 36f);
+            Button sabotageMode = CreateTextButton("Sabotage Mode", toggles, MatchText.SabotageButton(SabotageMode.Normal), Vector2.zero, 16f);
+            Size(sabotageMode, 190f, 36f);
+            Button viewMode = CreateTextButton("View Mode", toggles, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 16f);
+            Size(viewMode, 200f, 36f);
 
             RectTransform customGroup = CreateRect("Custom Words", root.transform);
             AddHorizontalLayout(customGroup.gameObject, 0, 10f);
@@ -441,6 +470,7 @@ namespace Scrubble.EditorTools
             var settingsView = root.gameObject.AddComponent<LobbySettingsView>();
             Wire(settingsView, ("controller", controller), ("customWordsOnlyToggle", customOnly), ("chatFilterToggle", filter),
                 ("sabotageButton", sabotageMode), ("sabotageLabel", sabotageMode.GetComponentInChildren<TMP_Text>()),
+                ("viewButton", viewMode), ("viewLabel", viewMode.GetComponentInChildren<TMP_Text>()),
                 ("customWordsGroup", customGroup.gameObject), ("customWordsField", customWords), ("customWordCountText", wordCount));
             WireArray(settingsView, "steppers", steppers);
 
@@ -541,6 +571,64 @@ namespace Scrubble.EditorTools
             var cursor = host.AddComponent<GamepadCursor>();
             Wire(cursor, ("moveAction", ActionReference("Drawing", "CursorMove")), ("visual", ring.rectTransform));
             return cursor;
+        }
+
+        /// <summary>The pause menu (Esc / Start) and the controller that owns the cursor rules and opens it.</summary>
+        private static void CreatePauseAndCursor(Transform parent, MatchNetworkState state, CameraModeController cameraController,
+            SettingsPanel settingsPanel, MatchHud hud)
+        {
+            RectTransform holder = CreateRect("Pause Menu", parent);
+            Stretch(holder);
+            var pause = holder.gameObject.AddComponent<PauseMenu>();
+
+            Image dim = CreateImage("Dim", holder, ThemeColor.Dim);
+            Stretch(dim.rectTransform);
+            Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
+            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            box.rectTransform.sizeDelta = new Vector2(440f, 380f);
+            AddVerticalLayout(box.gameObject, 28, 14f, TextAnchor.MiddleCenter);
+            Size(CreateText("Title", box.transform, MatchText.PauseTitle, 34f, FontStyles.Bold, TextAlignmentOptions.Center), height: 46f);
+            Button resume = CreateTextButton("Resume", box.transform, MatchText.Resume, Vector2.zero, 24f);
+            Size(resume, height: 54f);
+            Button settings = CreateTextButton("Settings", box.transform, MatchText.Settings, Vector2.zero, 24f);
+            Size(settings, height: 54f);
+            Button leave = CreateTextButton("Leave", box.transform, MatchText.Leave, Vector2.zero, 24f);
+            Size(leave, height: 54f);
+
+            Wire(pause, ("root", dim.gameObject), ("resumeButton", resume), ("settingsButton", settings), ("leaveButton", leave),
+                ("settings", settingsPanel), ("hud", hud));
+            AddFocusRoot(dim.gameObject, 25, modal: true, first: resume, cancel: resume);
+
+            var cursor = holder.gameObject.AddComponent<CursorController>();
+            Wire(cursor, ("state", state), ("cameraController", cameraController), ("pauseMenu", pause),
+                ("toggleCursorAction", PlayerAction("ToggleCursor")), ("pauseAction", PlayerAction("Pause")));
+        }
+
+        /// <summary>A slim sprint stamina bar above the bottom HUD, hidden while full.</summary>
+        private static void CreateStaminaBar(Transform parent)
+        {
+            RectTransform bar = CreateRect("Stamina Bar", parent);
+            bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.sizeDelta = new Vector2(260f, 12f);
+            bar.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, ToolbarHeight + Margin + 30f);
+            var group = bar.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            group.alpha = 0f;
+
+            Image background = CreateImage("Background", bar, new Color(0f, 0f, 0f, 0.45f), false);
+            background.sprite = UiSprite;
+            background.type = Image.Type.Sliced;
+            Stretch(background.rectTransform);
+            Image fill = CreateImage("Fill", bar, new Color(0.35f, 0.85f, 0.5f), false);
+            fill.sprite = UiSprite;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            Stretch(fill.rectTransform, 2f);
+
+            var staminaBar = bar.gameObject.AddComponent<StaminaBar>();
+            Wire(staminaBar, ("group", group), ("fill", fill));
         }
 
         private static DebugOverlay CreateDebugOverlay(Transform parent)

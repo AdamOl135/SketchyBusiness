@@ -46,8 +46,8 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   guessers earned that turn. Players who guessed are marked *Saboteur* for the rest of the turn (sabotage actions
   arrive in Phase 5). At game over the top three are placed on the gold/silver/bronze stage blocks.
   Tunables: `MatchRulesConfig` > Scoring.
-- Sabotage (saboteurs only): **hold right mouse** to aim (crosshair), **left click** throws a tomato, **Q** a shake
-  bomb (gamepad: hold LT, RT / LB). 3 tomatoes + 1 shake bomb per turn, 3 s between throws. A tomato splats the
+- Sabotage (saboteurs only): a crosshair is always shown; **left click** throws a tomato, **Q** a shake bomb, **hold
+  right mouse** to aim (over-the-shoulder view, zoomed in first person); gamepad: RT / LB, hold LT to aim. 3 tomatoes + 1 shake bomb per turn, 3 s between throws. A tomato splats the
   victim's whole screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per press); a shake bomb shakes their
   view for 1-2 s, then they can't be shaken again for 4 s. Only players still guessing are affected; the drawer and
   the canvas never are. Anyone but the drawer can pick up props on the floor (**E** / X) for extra tomatoes (max 3);
@@ -57,18 +57,23 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   3D preview. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be
   changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
 - **Settings** (menu and in-game top bar): Audio (master, music, effects, interface), Controls (mouse/stick
-  sensitivity, invert Y), Display (window mode, resolution, vsync, quality, UI scale) and Accessibility (screen shake:
+  sensitivity, first-person field of view, invert Y), Display (window mode, resolution, vsync, frame rate limit
+  30-240 when vsync is off, quality, UI scale) and Accessibility (screen shake:
   off replaces shakes with a still edge pulse). Changes apply live and are saved on Close to `player-settings.json`.
 - **Look of the UI:** `Config/UiTheme` holds colours and the font (applied live) and the gameplay HUD sizes (applied
   by Build Scenes). The gameplay HUD is compact: slim top bar, small player list, see-through chat in the corner.
 - **Text / languages:** every player-facing string is in the "UI" string table (Window > Asset Management >
   Localization Tables). To add a language: add a Locale in Localization Settings and fill in its column; code looks
   text up by key (`MatchText`, `SessionMessages`, `Loc.Get`), and a test fails if a key is missing.
-- Controls: **WASD** move, **Space** jump, **hold right mouse** to look (gamepad: sticks, A to jump),
-  **scroll** zoom, **F** look at the screen, **Enter** jump into chat, **Esc** leave chat, **F1** / View shows the
-  controls line during play.
-- Gamepad: menus and dialogs take focus automatically (stick / D-pad, A select, B back); **Start** enters the lobby
-  panel or the drawing toolbar, **B** leaves it. The drawer draws with the left stick cursor and **RT**; bumpers
+- Controls: **WASD** move, **Shift** sprint (stamina bar: about 4 s, locks out at empty until 25% is back),
+  **Space** jump, **mouse** look (no button needed), **scroll** zoom (third person), **F** look at the screen,
+  **Enter** chat, **Tab** frees/locks the cursor (the lobby starts free), **Esc** pause menu (or leaves chat),
+  **F1** / View shows the controls line during play.
+- **View rule:** the host picks First or Third person before creating the lobby (button next to Host a game; also in
+  the lobby settings). In first person you see only your arms. The drawer is always first person: the camera sits at
+  their avatar's eyes on the podium, looking up at the screen, and the cursor draws as before.
+- Gamepad: menus and dialogs take focus automatically (stick / D-pad, A select, B back); **D-pad down** enters the
+  lobby panel or the drawing toolbar, **B** leaves it; **Start** opens the pause menu; **L3** sprints. The drawer draws with the left stick cursor and **RT**; bumpers
   change brush size, X toggles the eraser. Prompts switch between keyboard and gamepad wording.
 - Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **[ / ]** brush size (ignored while typing in chat).
 - Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
