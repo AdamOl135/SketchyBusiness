@@ -815,6 +815,10 @@ MonoBehaviour:
     m_Key: CarryingHintGamepad
     m_Metadata:
       m_Items: []
+  - m_Id: 336373063081984
+    m_Key: ShowFps
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

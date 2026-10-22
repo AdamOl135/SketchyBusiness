@@ -45,6 +45,13 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   velvet seats, a balcony, a proscenium with curtains, the 4:3 canvas screen on the stage, the drawer's podium, winners' blocks,
   lounges, a snack bar, pillars, rope lines and chandeliers. With more than one map in the catalog the host gets a Map button in the
   lobby (each map, then Random; Random is drawn when the match starts). Adding a map = a prefab with a `MapRoot` + a `MapDefinition`.
+- The second map is the **Sci-Fi Hangar** (`Maps/Hangar.prefab`, generated from `Scripts/Editor/Art/HangarBuilder*.cs`): a 42 x 54 m, 18 m
+  tall cargo hangar built from the Asset Store pack "Sci-Fi Construction Kit Modular" (kit floor/wall/ceiling tiles, a catwalk gallery on
+  three sides with two staircases per side, shelf aisles, pallets, ducts, sprinkler lines, pipe runs), plus the screen on a raised
+  control deck. **The pack (`Assets/SciFi Warehouse Kit`, ~480 MB) is not in Git.** After cloning, import "Sci-Fi Construction Kit
+  Modular" from your Asset Store library, then run `Tools > Scrubble > Build Scenes` (it converts the pack's materials to URP and caps its
+  textures; `Tools > Scrubble > Prepare Sci-Fi Kit` does just that step). Without the pack the hangar is skipped and the game has one map.
+- An FPS counter shows in the top-right corner (Settings > Display > Show FPS counter turns it off).
 - Look: `Scrubble/Toon` shader (banded light, shadows, additional lights, outline), URP Forward+ with 2x MSAA, SSAO and a post volume
   (bloom, neutral tonemapping, colour grading, vignette; switched off on the Mobile quality level). Props come from generated meshes
   and 48 CC0 models of the Kenney Furniture Kit (`Art/ASSET-LICENSES.md`). New art goes in `Art/Incoming/`; the modeller spec for the
@@ -79,7 +86,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
 - **Settings** (menu and in-game top bar): Audio (master, music, effects, interface), Controls (mouse/stick
   sensitivity, first-person field of view, invert Y), Display (window mode, resolution, vsync, frame rate limit
-  30-240 when vsync is off, quality, UI scale) and Accessibility (screen shake:
+  30-240 when vsync is off, quality, UI scale, FPS counter) and Accessibility (screen shake:
   off replaces shakes with a still edge pulse). Changes apply live and are saved on Close to `player-settings.json`.
 - **Look of the UI:** `Config/UiTheme` holds colours and the font (applied live) and the gameplay HUD sizes (applied
   by Build Scenes). The gameplay HUD is compact: slim top bar, small player list, see-through chat in the corner.

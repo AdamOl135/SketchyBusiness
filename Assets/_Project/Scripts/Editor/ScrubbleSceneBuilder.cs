@@ -235,6 +235,7 @@ namespace Scrubble.EditorTools
             var sfx = audio.AddComponent<SfxPlayer>();
             AssignSfxClips(sfx);
             audio.AddComponent<PlayerSettingsApplier>();
+            audio.AddComponent<Scrubble.UI.FpsCounter>();
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
         }
 

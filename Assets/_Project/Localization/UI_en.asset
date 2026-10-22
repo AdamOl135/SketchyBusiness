@@ -818,6 +818,10 @@ MonoBehaviour:
     m_Localized: "RT: throw them far  \xB7  X: put them down"
     m_Metadata:
       m_Items: []
+  - m_Id: 336373063081984
+    m_Localized: Show FPS counter
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

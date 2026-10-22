@@ -43,6 +43,9 @@ namespace Scrubble.Core
         /// <summary>Accessibility: camera shake from sabotage (off replaces it with a still screen-edge pulse).</summary>
         public bool ScreenShake = true;
 
+        /// <summary>Shows the frames-per-second counter in the top-right corner.</summary>
+        public bool ShowFps = true;
+
         /// <summary>Avatar colour and accessory (sent to the host when joining, changeable in the lobby).</summary>
         public PlayerAppearance Appearance;
 

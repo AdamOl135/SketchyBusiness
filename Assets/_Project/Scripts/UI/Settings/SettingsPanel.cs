@@ -42,6 +42,7 @@ namespace Scrubble.UI
 
         [Header("Accessibility")]
         [SerializeField] private Toggle screenShake;
+        [SerializeField] private Toggle showFps;
 
         private readonly List<Vector2Int> resolutions = new();
         private PlayerSettings working;
@@ -68,6 +69,7 @@ namespace Scrubble.UI
                 frameRateLimit.interactable = !v; // With VSync on the monitor sets the frame rate.
             });
             BindToggle(screenShake, (s, v) => s.ScreenShake = v);
+            BindToggle(showFps, (s, v) => s.ShowFps = v);
             windowMode.onValueChanged.AddListener(i => Change(s => s.WindowMode = WindowModes[Mathf.Clamp(i, 0, WindowModes.Length - 1)]));
             resolution.onValueChanged.AddListener(i => Change(s =>
             {
@@ -107,6 +109,7 @@ namespace Scrubble.UI
             invertY.SetIsOnWithoutNotify(settings.InvertY);
             vsync.SetIsOnWithoutNotify(settings.VSync);
             screenShake.SetIsOnWithoutNotify(settings.ScreenShake);
+            showFps.SetIsOnWithoutNotify(settings.ShowFps);
             windowMode.SetValueWithoutNotify(Mathf.Max(0, Array.IndexOf(WindowModes, settings.WindowMode)));
             resolution.SetValueWithoutNotify(Mathf.Max(0, resolutions.IndexOf(new Vector2Int(settings.ResolutionWidth, settings.ResolutionHeight)) + 1));
             quality.SetValueWithoutNotify(Mathf.Clamp(settings.QualityLevel + 1, 0, quality.options.Count - 1));

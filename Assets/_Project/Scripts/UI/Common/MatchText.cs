@@ -61,6 +61,7 @@ namespace Scrubble.UI
         public static string Settings => Loc.Get(nameof(Settings));
         public static string Close => Loc.Get(nameof(Close));
         public static string Accessibility => Loc.Get(nameof(Accessibility));
+        public static string ShowFps => Loc.Get(nameof(ShowFps));
         public static string ScreenShakeOption => Loc.Get(nameof(ScreenShakeOption));
         public static string AudioSection => Loc.Get(nameof(AudioSection));
         public static string ControlsSection => Loc.Get(nameof(ControlsSection));

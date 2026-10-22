@@ -53,6 +53,7 @@ namespace Scrubble.EditorTools
 
             // The map (a prefab built by BuildTheaterMap) is instantiated at runtime by the MapLoader; the canvas lives on its big screen.
             TheaterRefs theater = BuildTheaterMap();
+            BuildHangarMap();
             var mapLoader = new GameObject("Map Loader").AddComponent<MapLoader>();
             CameraModeController cameraController = CreateGameCamera(cameraConfig, theater, mapLoader);
             AvatarPreview avatarPreview = BuildAvatarPreview(addLight: false);

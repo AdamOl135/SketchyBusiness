@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scrubble.Game::Scrubble.Game.MapCatalog
   maps:
   - {fileID: 11400000, guid: 8e1d21f4053a9be44995423553233dec, type: 2}
+  - {fileID: 11400000, guid: cbfbaefa294aa2c4dbd7d9444dfdb893, type: 2}
