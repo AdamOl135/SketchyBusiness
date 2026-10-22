@@ -90,7 +90,7 @@ namespace Scrubble.Gameplay
         public override int GetHashCode() => HashCode.Combine(Position, Available, Variant);
     }
 
-    /// <summary>A player's ammo as sent to them by the host.</summary>
+    /// <summary>A player's ammo and bat as sent to them by the host.</summary>
     public struct NetSabotageAmmo : INetworkSerializable
     {
         public byte Tomatoes;
@@ -98,16 +98,26 @@ namespace Scrubble.Gameplay
         public byte Carried;
         /// <summary>Server time when the next throw is allowed.</summary>
         public double CooldownEndsAt;
+        public byte Poop;
+        public byte CarriedPoop;
+        /// <summary>Hits left on the bat this player holds; 0 = none.</summary>
+        public byte BatHitsLeft;
+        /// <summary>Server time when the next bat swing is allowed.</summary>
+        public double BatCooldownEndsAt;
 
         public static NetSabotageAmmo From(SabotageAmmo ammo) => new()
         {
             Tomatoes = (byte)Mathf.Clamp(ammo.Tomatoes, 0, byte.MaxValue),
             ShakeBombs = (byte)Mathf.Clamp(ammo.ShakeBombs, 0, byte.MaxValue),
             Carried = (byte)Mathf.Clamp(ammo.Carried, 0, byte.MaxValue),
-            CooldownEndsAt = ammo.CooldownEndsAt
+            CooldownEndsAt = ammo.CooldownEndsAt,
+            Poop = (byte)Mathf.Clamp(ammo.Poop, 0, byte.MaxValue),
+            CarriedPoop = (byte)Mathf.Clamp(ammo.CarriedPoop, 0, byte.MaxValue),
+            BatHitsLeft = (byte)Mathf.Clamp(ammo.BatHitsLeft, 0, byte.MaxValue),
+            BatCooldownEndsAt = ammo.BatCooldownEndsAt
         };
 
-        public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt);
+        public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt, Poop, CarriedPoop, BatHitsLeft, BatCooldownEndsAt);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -115,6 +125,80 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref ShakeBombs);
             serializer.SerializeValue(ref Carried);
             serializer.SerializeValue(ref CooldownEndsAt);
+            serializer.SerializeValue(ref Poop);
+            serializer.SerializeValue(ref CarriedPoop);
+            serializer.SerializeValue(ref BatHitsLeft);
+            serializer.SerializeValue(ref BatCooldownEndsAt);
+        }
+    }
+
+    /// <summary>Which prop a <see cref="PickupState.Variant"/> shows: 0-2 tomato props, then the poop pile and the bat.</summary>
+    public static class PickupVariants
+    {
+        public const byte PoopPile = 3;
+        public const byte Bat = 4;
+
+        public static PickupKind KindOf(byte variant) => variant == PoopPile ? PickupKind.Poop : variant == Bat ? PickupKind.Bat : PickupKind.Tomato;
+    }
+
+    /// <summary>One stink cloud in the replicated list (late joiners see the clouds that are still alive).</summary>
+    public struct CloudState : INetworkSerializable, IEquatable<CloudState>
+    {
+        public ushort Id;
+        public Vector3 Position;
+        public double StartTime;
+        public double EndTime;
+        public bool Fading;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref Position);
+            serializer.SerializeValue(ref StartTime);
+            serializer.SerializeValue(ref EndTime);
+            serializer.SerializeValue(ref Fading);
+        }
+
+        public bool Equals(CloudState other) =>
+            Id == other.Id && Position == other.Position && StartTime == other.StartTime && EndTime == other.EndTime && Fading == other.Fading;
+
+        public override bool Equals(object obj) => obj is CloudState other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(Id, Position, StartTime, EndTime, Fading);
+    }
+
+    /// <summary>The host's verdict on one bat swing, sent to everyone (the swing animation, the sound and the victim's fall).</summary>
+    public struct BatSwingResult : INetworkSerializable
+    {
+        public ushort Id;
+        public ulong SwingerValue;
+        /// <summary>The player hit (0 = nobody).</summary>
+        public ulong TargetValue;
+        /// <summary>The hit counted (the victim falls over).</summary>
+        public bool Applied;
+        /// <summary>That hit broke the bat.</summary>
+        public bool Broke;
+        /// <summary>Unit direction the victim is sent in (horizontal).</summary>
+        public Vector3 Direction;
+        public float KnockbackMeters;
+        public float KnockbackSeconds;
+        public float TumbleSeconds;
+        public Vector3 Point;
+
+        public PlayerId Swinger => new(SwingerValue);
+        public PlayerId Target => new(TargetValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref SwingerValue);
+            serializer.SerializeValue(ref TargetValue);
+            serializer.SerializeValue(ref Applied);
+            serializer.SerializeValue(ref Broke);
+            serializer.SerializeValue(ref Direction);
+            serializer.SerializeValue(ref KnockbackMeters);
+            serializer.SerializeValue(ref KnockbackSeconds);
+            serializer.SerializeValue(ref TumbleSeconds);
+            serializer.SerializeValue(ref Point);
         }
     }
 

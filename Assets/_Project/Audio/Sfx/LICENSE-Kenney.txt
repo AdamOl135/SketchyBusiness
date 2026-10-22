@@ -8,4 +8,5 @@ Mapping (file here <- original file):
   UiClick <- click_002 | CorrectGuess <- confirmation_001 | GameOver <- confirmation_004
   CloseGuess <- question_002 | TurnStart <- bong_001 | TimerTick <- tick_001
   PickUp <- pluck_001 | Wipe <- scratch_002 | TomatoPlop <- impactSoft_heavy_000 | ShakeBoom <- impactWood_heavy_001
-The "Throw" whoosh stays generated in code (the packs have no whoosh).
+  BatHit <- impactWood_heavy_000 | BatBreak <- impactPlank_medium_000 | PoopSplat <- impactSoft_medium_000
+The "Throw", "BatSwing" and "Cough" sounds stay generated in code (the packs have no whoosh).

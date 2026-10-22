@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace Scrubble.Game
 {
     /// <summary>
-    /// The tomato splats on a victim's screen, as amounts from 1 (fresh) to 0 (gone). Each splat drips away on its
-    /// own over <c>dripSeconds</c>; every wipe press takes a fixed chunk off all of them, so mashing the wipe button
-    /// clears the screen faster. The UI draws one image per splat from these amounts.
+    /// The splats on a victim's screen, as amounts from 1 (fresh) to 0 (gone). Each splat drips away on its own
+    /// (tomato: about 10 s, poop: a bit slower); every wipe press takes a fixed chunk off all of them, so mashing the
+    /// wipe button clears the screen faster. The UI draws one image per splat from these amounts.
     /// </summary>
     public sealed class SplatModel
     {
@@ -14,17 +14,21 @@ namespace Scrubble.Game
             public int Id;
             /// <summary>1 = fresh, 0 = gone.</summary>
             public float Amount;
+            /// <summary>What it is, so the UI can colour it (0 = tomato, 1 = poop).</summary>
+            public int Kind;
+            /// <summary>Amount lost per second by dripping.</summary>
+            public float DripPerSecond;
         }
 
         private readonly List<Splat> splats = new();
-        private readonly float dripSeconds;
+        private readonly float defaultDripSeconds;
         private readonly float wipePerPress;
         private readonly int maxSplats;
         private int nextId;
 
         public SplatModel(float dripSeconds, float wipePerPress, int maxSplats)
         {
-            this.dripSeconds = dripSeconds > 0f ? dripSeconds : 1f;
+            defaultDripSeconds = dripSeconds > 0f ? dripSeconds : 1f;
             this.wipePerPress = wipePerPress;
             this.maxSplats = maxSplats > 0 ? maxSplats : 1;
         }
@@ -45,31 +49,37 @@ namespace Scrubble.Game
         }
 
         /// <summary>Adds a fresh splat and returns its id. Past the cap, the oldest one is dropped.</summary>
-        public int Add()
+        public int Add(int kind = 0, float dripSeconds = 0f)
         {
             if (splats.Count >= maxSplats)
                 splats.RemoveAt(0);
-            splats.Add(new Splat { Id = ++nextId, Amount = 1f });
+            float seconds = dripSeconds > 0f ? dripSeconds : defaultDripSeconds;
+            splats.Add(new Splat { Id = ++nextId, Amount = 1f, Kind = kind, DripPerSecond = 1f / seconds });
             return nextId;
         }
 
-        public void Tick(float deltaSeconds) => Reduce(deltaSeconds / dripSeconds);
+        public void Tick(float deltaSeconds)
+        {
+            for (int i = splats.Count - 1; i >= 0; i--)
+                Reduce(i, deltaSeconds * splats[i].DripPerSecond);
+        }
 
-        public void Wipe() => Reduce(wipePerPress);
+        public void Wipe()
+        {
+            for (int i = splats.Count - 1; i >= 0; i--)
+                Reduce(i, wipePerPress);
+        }
 
         public void Clear() => splats.Clear();
 
-        private void Reduce(float amount)
+        private void Reduce(int index, float amount)
         {
-            for (int i = splats.Count - 1; i >= 0; i--)
-            {
-                Splat splat = splats[i];
-                splat.Amount -= amount;
-                if (splat.Amount <= 0.001f) // Float leftovers from repeated wipes count as gone.
-                    splats.RemoveAt(i);
-                else
-                    splats[i] = splat;
-            }
+            Splat splat = splats[index];
+            splat.Amount -= amount;
+            if (splat.Amount <= 0.001f) // Float leftovers from repeated wipes count as gone.
+                splats.RemoveAt(index);
+            else
+                splats[index] = splat;
         }
     }
 }

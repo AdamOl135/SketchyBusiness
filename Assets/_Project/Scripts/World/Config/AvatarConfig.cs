@@ -49,6 +49,13 @@ namespace Scrubble.World
         [SerializeField] private float throwSwingSeconds = 0.45f;
         [Tooltip("How far forward and up the right arm swings when throwing.")]
         [SerializeField] private float throwSwingDegrees = 150f;
+        [Header("Bat and tumble")]
+        [Tooltip("Length of a bat swing (seconds).")]
+        [SerializeField] private float swingSeconds = 0.4f;
+        [SerializeField] private float swingRaiseDegrees = 80f;
+        [SerializeField] private float swingSweepDegrees = 70f;
+        [Tooltip("How far the body tips over when knocked down (90 = flat).")]
+        [SerializeField] private float tumbleFallDegrees = 82f;
 
         public float WalkSpeed => walkSpeed;
         public float Acceleration => acceleration;
@@ -77,5 +84,9 @@ namespace Scrubble.World
         public float LandingSquashSeconds => landingSquashSeconds;
         public float ThrowSwingSeconds => throwSwingSeconds;
         public float ThrowSwingDegrees => throwSwingDegrees;
+        public float SwingSeconds => swingSeconds;
+        public float SwingRaiseDegrees => swingRaiseDegrees;
+        public float SwingSweepDegrees => swingSweepDegrees;
+        public float TumbleFallDegrees => tumbleFallDegrees;
     }
 }

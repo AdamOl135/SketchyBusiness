@@ -17,8 +17,8 @@ namespace Scrubble.UI
         [SerializeField] private ThrowAim aim;
         [SerializeField] private PickupInput pickups;
         [SerializeField] private GameObject crosshair;
+        [SerializeField] private ItemSelection items;
         [SerializeField] private GameObject ammoPanel;
-        [SerializeField] private TMP_Text ammoText;
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private GameObject pickupPrompt;
         [SerializeField] private TMP_Text pickupText;
@@ -45,26 +45,28 @@ namespace Scrubble.UI
 
             SabotageAmmo ammo = sabotage.LocalAmmo;
             bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby && state.Phase != MatchPhase.GameOver;
-            bool carrying = inMatch && sabotage.Enabled && ammo.Carried > 0;
+            bool carrying = inMatch && sabotage.Enabled && (ammo.Carried > 0 || ammo.CarriedPoop > 0 || ammo.HasBat);
             ammoPanel.SetActive(aim.CanAim || carrying);
             if (aim.CanAim)
             {
-                ammoText.text = MatchText.SaboteurAmmo(ammo.Tomatoes, ammo.Carried, ammo.ShakeBombs);
-                float cooldown = (float)(ammo.CooldownEndsAt - sabotage.ServerTime);
+                bool bat = items.Selected == SabotageItem.Bat;
+                double cooldownEnds = bat ? ammo.BatCooldownEndsAt : ammo.CooldownEndsAt;
+                float cooldown = (float)(cooldownEnds - sabotage.ServerTime);
                 statusText.text = cooldown > 0f
                     ? MatchText.NextThrowIn(cooldown)
-                    : InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad);
+                    : bat
+                        ? InputPrompts.Pick(MatchText.SwingHint, MatchText.SwingHintGamepad)
+                        : InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad);
             }
             else if (carrying)
             {
-                ammoText.text = MatchText.Carrying(ammo.Carried);
                 statusText.text = MatchText.CarryHint;
             }
 
             bool nearPickup = pickups.NearestSlot >= 0;
             pickupPrompt.SetActive(nearPickup);
             if (nearPickup)
-                pickupText.text = pickups.HandsFull ? MatchText.HandsFull : InputPrompts.Pick(MatchText.PickUpPrompt, MatchText.PickUpPromptGamepad);
+                pickupText.text = pickups.HandsFull ? MatchText.HandsFull : MatchText.PickUpPromptFor(pickups.NearestVariant);
 
             if (feedbackRemaining > 0f)
             {

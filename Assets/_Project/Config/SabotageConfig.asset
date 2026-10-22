@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scrubble.Game::Scrubble.Game.SabotageConfig
   tomatoesPerTurn: 3
   shakeBombsPerTurn: 1
+  poopPerTurn: 2
   throwCooldownSeconds: 3
   shakeImmunitySeconds: 4
   maxCarried: 3
+  maxCarriedPoop: 1
   minShakeSeconds: 1
   maxShakeSeconds: 2
   throwSpeed: 12
@@ -27,16 +29,44 @@ MonoBehaviour:
   hitRadius: 0.3
   maxFlightLifetime: 4
   originTolerance: 2.5
+  batHits: 3
+  batCooldownSeconds: 1.5
+  batReach: 2
+  batReachSlack: 0.5
+  batHalfAngleDegrees: 55
+  knockbackMeters: 3
+  knockbackSeconds: 0.5
+  tumbleSeconds: 4
+  batImmunityExtraSeconds: 4
+  batRespawnSeconds: 30
+  blinkClosed: 0.92
+  blinkCount: 2
+  stinkSeconds: 12
+  stinkRadius: 2.5
+  stinkHeight: 3
+  maxClouds: 4
+  cloudFadeInSeconds: 1.2
+  cloudFadeOutSeconds: 2.5
+  cloudEarlyFadeSeconds: 1.5
+  cloudParticlesPerSecond: 26
+  stinkTint: 0.4
+  stinkHaze: 0.8
+  coughIntervalSeconds: 2.5
   activePickups: 4
+  poopPickups: 1
   pickupRespawnSeconds: 20
   pickupRadius: 1.6
   pickupSpacing: 2.5
-  splatsPerHit: 3
-  splatSize: {x: 0.2, y: 0.34}
-  splatOpacity: 0.85
+  splatsPerHit: 6
+  splatSize: {x: 0.6, y: 0.95}
+  splatOpacity: 0.6
+  poopSplatsPerHit: 6
+  poopSplatSize: {x: 0.65, y: 1}
+  poopSplatOpacity: 0.65
+  poopDripSeconds: 13
   splatDripSeconds: 10
   wipePerPress: 0.2
-  maxSplats: 15
+  maxSplats: 24
   shakePositionAmplitude: 0.12
   shakeRotationAmplitude: 3
   shakeFrequency: 18

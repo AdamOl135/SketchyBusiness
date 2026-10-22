@@ -679,6 +679,54 @@ MonoBehaviour:
     m_Key: DegreesValue
     m_Metadata:
       m_Items: []
+  - m_Id: 175352956575744
+    m_Key: ItemTomato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490304
+    m_Key: ItemPoop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490305
+    m_Key: ItemShake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490306
+    m_Key: ItemBat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490307
+    m_Key: PickUpPromptPoop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490308
+    m_Key: PickUpPromptBat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490309
+    m_Key: PickUpPromptGamepadPoop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490310
+    m_Key: PickUpPromptGamepadBat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490311
+    m_Key: SwingHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490312
+    m_Key: SwingHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490313
+    m_Key: BlockedNoPoop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490314
+    m_Key: BlockedNoBat
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

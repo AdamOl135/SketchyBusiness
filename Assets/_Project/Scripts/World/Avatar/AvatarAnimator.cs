@@ -1,3 +1,4 @@
+using Scrubble.Core;
 using UnityEngine;
 
 namespace Scrubble.World
@@ -17,6 +18,10 @@ namespace Scrubble.World
         private float verticalSpeed;
         private float squashTimer;
         private float throwTimer;
+        private float swingTimer;
+        private float tumbleElapsed = 999f;
+        private float tumbleTotal;
+        private Vector3 tumbleDirection = Vector3.forward;
         private Vector3 leftFootRest;
         private Vector3 rightFootRest;
         private Vector3 bodyRest;
@@ -33,8 +38,33 @@ namespace Scrubble.World
             rightArmRest = rig.RightArm.localRotation;
         }
 
+        /// <summary>A cough: the body squashes and bounces once (stink clouds).</summary>
+        public void PlayCough() => squashTimer = config.LandingSquashSeconds;
+
         /// <summary>A throw started (the first-person arms mirror it).</summary>
         public event System.Action Thrown;
+
+        /// <summary>A bat swing started (the first-person arms mirror it).</summary>
+        public event System.Action Swung;
+
+        /// <summary>Swing the bat: the right arm sweeps across and the body twists with it.</summary>
+        public void PlaySwing()
+        {
+            swingTimer = config.SwingSeconds;
+            Swung?.Invoke();
+        }
+
+        /// <summary>
+        /// Knocked over (every machine plays this): the body falls towards <paramref name="direction"/> (world), lies there
+        /// flailing, then gets up. Purely visual; the owner's movement lock is the motor's tumble.
+        /// </summary>
+        public void PlayTumble(Vector3 direction, float seconds)
+        {
+            direction.y = 0f;
+            tumbleDirection = direction.sqrMagnitude > 1e-4f ? direction.normalized : Vector3.forward;
+            tumbleTotal = Mathf.Max(0.1f, seconds);
+            tumbleElapsed = 0f;
+        }
 
         /// <summary>Overhand throw with the right arm (triggered on every machine when a launch arrives).</summary>
         public void PlayThrow()
@@ -70,7 +100,8 @@ namespace Scrubble.World
         {
             float swing = Mathf.Sin(phase) * config.ArmSwingDegrees * walk;
             rig.LeftArm.localRotation = leftArmRest * Quaternion.Euler(swing, 0f, 0f);
-            rig.RightArm.localRotation = rightArmRest * Quaternion.Euler(-swing - ThrowAngle(), 0f, 0f);
+            float swingBlend = SwingBlend();
+            rig.RightArm.localRotation = rightArmRest * Quaternion.Euler(-swing - ThrowAngle() - swingBlend * config.SwingRaiseDegrees, 0f, -swingBlend * config.SwingSweepDegrees);
 
             float step = Mathf.Sin(phase) * config.FootStride * walk;
             float liftLeft = Mathf.Max(0f, Mathf.Cos(phase)) * config.FootLift * walk;
@@ -90,6 +121,17 @@ namespace Scrubble.World
             return Mathf.Sin(t * Mathf.PI) * config.ThrowSwingDegrees;
         }
 
+        /// <summary>0 → 1 → 0 over the swing: wind up, whip across, settle.</summary>
+        private float SwingBlend()
+        {
+            if (swingTimer <= 0f)
+                return 0f;
+
+            swingTimer -= Time.deltaTime;
+            float t = 1f - Mathf.Clamp01(swingTimer / config.SwingSeconds);
+            return Mathf.Sin(t * Mathf.PI);
+        }
+
         private void ApplyBody(float walk, float deltaTime)
         {
             float idle = Mathf.Sin(Time.time * config.IdleSwaySpeed) * config.IdleSwayDegrees * (1f - walk);
@@ -106,6 +148,27 @@ namespace Scrubble.World
                 squash = Mathf.Sin(Mathf.Clamp01(squashTimer / config.LandingSquashSeconds) * Mathf.PI) * config.LandingSquash;
             }
             rig.Body.localScale = new Vector3(1f + squash, 1f - squash, 1f + squash);
+
+            ApplyTumble(deltaTime);
+        }
+
+        private void ApplyTumble(float deltaTime)
+        {
+            if (tumbleElapsed >= tumbleTotal)
+                return;
+
+            tumbleElapsed += deltaTime;
+            float blend = TumbleCurve.Blend(tumbleElapsed, tumbleTotal);
+            if (blend <= 0f)
+                return;
+
+            // Fall over towards the knock direction, pivoting about the feet; the arms flop around while down.
+            Vector3 axis = Vector3.Cross(Vector3.up, tumbleDirection);
+            rig.Body.rotation = Quaternion.AngleAxis(blend * config.TumbleFallDegrees, axis) * rig.Body.rotation;
+            float flail = Mathf.Sin(tumbleElapsed * 11f) * blend * 55f;
+            rig.LeftArm.localRotation *= Quaternion.Euler(flail, 0f, blend * 35f);
+            rig.RightArm.localRotation *= Quaternion.Euler(-flail, 0f, -blend * 35f);
+            rig.LeftFoot.localPosition += new Vector3(0f, Mathf.Max(0f, Mathf.Sin(tumbleElapsed * 9f)) * blend * 0.08f, 0f);
         }
     }
 }

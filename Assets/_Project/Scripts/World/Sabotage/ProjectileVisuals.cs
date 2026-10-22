@@ -43,6 +43,8 @@ namespace Scrubble.World
         [SerializeField] private GameObject shakeBombTemplate;
         [SerializeField] private GameObject tomatoSplatTemplate;
         [SerializeField] private GameObject shakePuffTemplate;
+        [SerializeField] private GameObject poopTemplate;
+        [SerializeField] private GameObject poopSplatTemplate;
         [SerializeField] private float splatSeconds = 3f;
         [SerializeField] private float spinDegreesPerSecond = 540f;
 
@@ -129,15 +131,26 @@ namespace Scrubble.World
             if (impact.Kind == ImpactKind.Expired)
                 return;
 
-            bool tomato = impact.Projectile == SabotageKind.Tomato;
+            GameObject splatTemplate = impact.Projectile switch
+            {
+                SabotageKind.Tomato => tomatoSplatTemplate,
+                SabotageKind.Poop => poopSplatTemplate,
+                _ => shakePuffTemplate
+            };
+            Sfx impactSound = impact.Projectile switch
+            {
+                SabotageKind.Tomato => Sfx.TomatoPlop,
+                SabotageKind.Poop => Sfx.PoopSplat,
+                _ => Sfx.ShakeBoom
+            };
             Transform parent = null;
             if (impact.Kind == ImpactKind.Avatar)
             {
                 PlayerAvatar avatar = PlayerAvatar.Find(impact.Target);
                 parent = avatar != null ? avatar.transform : null;
             }
-            SpawnSplat(tomato ? tomatoSplatTemplate : shakePuffTemplate, impact.Point, impact.Normal, parent);
-            Play(tomato ? Sfx.TomatoPlop : Sfx.ShakeBoom, impact.Point, 1f);
+            SpawnSplat(splatTemplate, impact.Point, impact.Normal, parent);
+            Play(impactSound, impact.Point, 1f);
         }
 
         private void HandleDenied(ushort requestId, SabotageDenial denial)
@@ -205,7 +218,12 @@ namespace Scrubble.World
             splats.Add(new Splat { View = view, Template = template, Scale = template.transform.localScale, Age = 0f });
         }
 
-        private GameObject TemplateFor(SabotageKind kind) => kind == SabotageKind.ShakeBomb ? shakeBombTemplate : tomatoTemplate;
+        private GameObject TemplateFor(SabotageKind kind) => kind switch
+        {
+            SabotageKind.ShakeBomb => shakeBombTemplate,
+            SabotageKind.Poop => poopTemplate,
+            _ => tomatoTemplate
+        };
 
         private GameObject Take(GameObject template, Vector3 position)
         {

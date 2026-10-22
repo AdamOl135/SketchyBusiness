@@ -32,6 +32,11 @@ namespace Scrubble.World
         public AvatarMotor Motor => motor;
         public AvatarAnimator Animator => animator;
 
+        private AvatarRig rig;
+
+        /// <summary>The visual parts (arms, feet, accessory socket).</summary>
+        public AvatarRig Rig => rig != null ? rig : rig = GetComponent<AvatarRig>();
+
         /// <summary>Where a throw leaves the right hand (world space).</summary>
         public Vector3 HandPosition => transform.TransformPoint(new Vector3(0.45f, 0.9f, 0.25f));
 

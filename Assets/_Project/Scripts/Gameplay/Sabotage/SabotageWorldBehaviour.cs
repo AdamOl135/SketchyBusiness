@@ -16,6 +16,9 @@ namespace Scrubble.Gameplay
         /// <summary>Sweeps a sphere from <paramref name="from"/> to <paramref name="to"/>, ignoring the thrower's own avatar.</summary>
         public abstract bool Cast(Vector3 from, Vector3 to, float radius, PlayerId ignore, out SabotageCastHit hit);
 
+        /// <summary>The floor point straight below <paramref name="point"/> (where a stink cloud or a dropped bat sits).</summary>
+        public abstract Vector3 GroundAt(Vector3 point);
+
         /// <summary>A random free spot for a pickup, at least <paramref name="spacing"/> from every point in <paramref name="avoid"/>.</summary>
         public abstract bool TryPickPickupSpot(System.Random random, IReadOnlyList<Vector3> avoid, float spacing, out Vector3 spot);
     }

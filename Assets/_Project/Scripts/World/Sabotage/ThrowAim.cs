@@ -9,10 +9,10 @@ namespace Scrubble.World
 {
     /// <summary>
     /// The local saboteur's aiming and throwing. The crosshair is always shown while the game has the mouse; Throw
-    /// (left click / RT) throws a tomato and ThrowShake (Q / LB) a shake bomb at whatever is under it. Hold Aim
-    /// (right mouse / LT) for a tighter view: over the shoulder in third person, zoomed in first person. No
-    /// lock-on: the arc goes to the point aimed at when the button is pressed. Nothing throws while the cursor is
-    /// free (clicking the UI).
+    /// (left click / RT) uses the selected item: a tomato, poop or shake bomb is thrown at whatever is under the
+    /// crosshair, the bat is swung. Hold Aim (right mouse / LT) for a tighter view: over the shoulder in third person,
+    /// zoomed in first person. No lock-on: the arc goes to the point aimed at when the button is pressed. Drop (G)
+    /// puts the bat down. Nothing happens while the cursor is free (clicking the UI) or while knocked down.
     /// </summary>
     public sealed class ThrowAim : MonoBehaviour
     {
@@ -21,13 +21,14 @@ namespace Scrubble.World
         [SerializeField] private CameraModeController cameraController;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ProjectileVisuals visuals;
+        [SerializeField] private ItemSelection items;
         [Tooltip("What the crosshair can land on: level geometry and avatars.")]
         [SerializeField] private LayerMask aimMask;
 
         [Header("Input")]
         [SerializeField] private InputActionReference aimAction;
         [SerializeField] private InputActionReference throwAction;
-        [SerializeField] private InputActionReference throwShakeAction;
+        [SerializeField] private InputActionReference dropAction;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
 
@@ -47,7 +48,7 @@ namespace Scrubble.World
         {
             aimAction.action.Enable();
             throwAction.action.Enable();
-            throwShakeAction.action.Enable();
+            dropAction.action.Enable();
         }
 
         private void OnDisable()
@@ -60,7 +61,11 @@ namespace Scrubble.World
             PlayerAvatar local = PlayerAvatar.Local;
             CanAim = local != null && sabotage.IsSpawned && sabotage.Enabled && IsLocalSaboteur() && cameraController.IsFollowing;
 
-            bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.IsTyping;
+            // Anyone holding the bat can put it down, saboteur or not.
+            if (local != null && CursorPolicy.Locked && !TextInputFocus.IsTyping && dropAction.action.WasPressedThisFrame())
+                sabotage.RequestDropBat();
+
+            bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.IsTyping && !local.Motor.IsTumbling;
             if (!active)
             {
                 StopAiming();
@@ -79,9 +84,24 @@ namespace Scrubble.World
             }
 
             if (throwAction.action.WasPressedThisFrame())
-                Throw(local, SabotageKind.Tomato);
-            else if (throwShakeAction.action.WasPressedThisFrame())
-                Throw(local, SabotageKind.ShakeBomb);
+            {
+                if (items.Selected == SabotageItem.Bat)
+                    Swing(local);
+                else
+                    Throw(local, ItemSelection.KindOf(items.Selected));
+            }
+        }
+
+        private void Swing(PlayerAvatar local)
+        {
+            Vector3 forward = viewCamera.transform.forward;
+            if (!sabotage.RequestSwing(forward))
+            {
+                Blocked?.Invoke(LocalReason(SabotageKind.Bat), SabotageKind.Bat);
+                return;
+            }
+
+            local.Animator.PlaySwing(); // Our own swing shows at once; the host's result adds the hit.
         }
 
         private void Throw(PlayerAvatar local, SabotageKind kind)
@@ -125,10 +145,16 @@ namespace Scrubble.World
         private SabotageDenial LocalReason(SabotageKind kind)
         {
             SabotageAmmo ammo = sabotage.LocalAmmo;
+            if (kind == SabotageKind.Bat)
+            {
+                if (!ammo.HasBat)
+                    return SabotageDenial.NoBat;
+                return sabotage.ServerTime < ammo.BatCooldownEndsAt ? SabotageDenial.Cooldown : SabotageDenial.Disabled;
+            }
+
             if (sabotage.ServerTime < ammo.CooldownEndsAt)
                 return SabotageDenial.Cooldown;
-            bool hasAmmo = kind == SabotageKind.ShakeBomb ? ammo.ShakeBombs > 0 : ammo.TotalTomatoes > 0;
-            return hasAmmo ? SabotageDenial.Disabled : SabotageDenial.NoAmmo;
+            return sabotage.HasAmmoFor(kind) ? SabotageDenial.Disabled : SabotageDenial.NoAmmo;
         }
 
         private bool IsLocalSaboteur() => roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur;

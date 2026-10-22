@@ -98,7 +98,7 @@ namespace Scrubble.EditorTools
             SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton);
             CreatePauseAndCursor(canvas.transform, state, cameraController, settingsPanel, hud);
             CreateStaminaBar(canvas.transform);
-            CreateSabotageOverlay(sabotage.Controller, state);
+            CreateSabotageOverlay(sabotage.Controller, state, sabotage.Shake);
 
             // Wiring.
             Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("spawnArea", theater.SpawnArea));

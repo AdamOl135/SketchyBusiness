@@ -121,6 +121,16 @@ namespace Scrubble.UI
         public static string SaboteurAmmo(int tomatoes, int carried, int shakeBombs) =>
             Loc.Format(carried > 0 ? "SaboteurAmmoCarried" : "SaboteurAmmo", tomatoes, carried, shakeBombs);
 
+        public static string SwingHint => Loc.Get(nameof(SwingHint));
+        public static string SwingHintGamepad => Loc.Get(nameof(SwingHintGamepad));
+
+        /// <summary>The pick-up prompt for a pickup prop (the key or button depends on the device in use).</summary>
+        public static string PickUpPromptFor(byte variant)
+        {
+            string suffix = variant == Scrubble.Gameplay.PickupVariants.Bat ? "Bat" : variant == Scrubble.Gameplay.PickupVariants.PoopPile ? "Poop" : string.Empty;
+            return Loc.Get((InputPrompts.UsingGamepad ? "PickUpPromptGamepad" : "PickUpPrompt") + suffix);
+        }
+
         public static string Carrying(int carried) => carried == 1 ? Loc.Get("CarryingOne") : Loc.Format("CarryingMany", carried);
 
         public static string NextThrowIn(float seconds) => Loc.Format("NextThrowIn", seconds);
@@ -128,7 +138,13 @@ namespace Scrubble.UI
         public static string ThrowBlocked(SabotageDenial denial, SabotageKind kind) => denial switch
         {
             SabotageDenial.Cooldown => Loc.Get("BlockedCooldown"),
-            SabotageDenial.NoAmmo => Loc.Get(kind == SabotageKind.ShakeBomb ? "BlockedNoShakeBombs" : "BlockedNoTomatoes"),
+            SabotageDenial.NoAmmo => Loc.Get(kind switch
+            {
+                SabotageKind.ShakeBomb => "BlockedNoShakeBombs",
+                SabotageKind.Poop => "BlockedNoPoop",
+                _ => "BlockedNoTomatoes"
+            }),
+            SabotageDenial.NoBat => Loc.Get("BlockedNoBat"),
             SabotageDenial.Disabled => Loc.Get("BlockedDisabled"),
             _ => string.Empty
         };

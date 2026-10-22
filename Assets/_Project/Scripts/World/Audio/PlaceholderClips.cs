@@ -14,7 +14,12 @@ namespace Scrubble.World
         CloseGuess,
         TurnStart,
         TimerTick,
-        GameOver
+        GameOver,
+        BatSwing,
+        BatHit,
+        BatBreak,
+        PoopSplat,
+        Cough
     }
 
     /// <summary>
@@ -49,8 +54,42 @@ namespace Scrubble.World
             Sfx.CloseGuess => Build("CloseGuess", 0.24f, (t, d, n) => Notes(t, 0.1f, 659.3f, 659.3f)),
             Sfx.TurnStart => Build("TurnStart", 0.5f, (t, d, n) => Notes(t, 0.12f, 523.3f, 659.3f, 784f)),
             Sfx.TimerTick => Build("TimerTick", 0.04f, Tick),
+            Sfx.BatSwing => Build("BatSwing", 0.3f, Whoosh),
+            Sfx.BatHit => Build("BatHit", 0.35f, Thump),
+            Sfx.BatBreak => Build("BatBreak", 0.45f, Crack),
+            Sfx.PoopSplat => Build("PoopSplat", 0.4f, Squelch),
+            Sfx.Cough => Build("Cough", 0.5f, Cough),
             _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };
+
+        private static float Thump(float t, float duration, System.Random noise)
+        {
+            float frequency = Mathf.Lerp(120f, 45f, Mathf.Clamp01(t / 0.15f));
+            return (Mathf.Sin(2f * Mathf.PI * frequency * t) * Mathf.Exp(-t * 14f) + Noise(noise) * Mathf.Exp(-t * 50f) * 0.4f) * 0.9f;
+        }
+
+        private static float Crack(float t, float duration, System.Random noise) =>
+            (Noise(noise) * Mathf.Exp(-t * 18f) * 0.8f + Mathf.Sin(2f * Mathf.PI * 70f * t) * Mathf.Exp(-t * 9f) * 0.5f) * (t < 0.01f ? t / 0.01f : 1f);
+
+        private static float Squelch(float t, float duration, System.Random noise)
+        {
+            float frequency = Mathf.Lerp(260f, 70f, Mathf.Clamp01(t / 0.25f)) * (1f + 0.25f * Mathf.Sin(t * 60f));
+            return (Mathf.Sin(2f * Mathf.PI * frequency * t) * Mathf.Exp(-t * 9f) * 0.7f + Noise(noise) * Mathf.Exp(-t * 20f) * 0.35f);
+        }
+
+        /// <summary>Two throaty bursts of filtered-ish noise.</summary>
+        private static float Cough(float t, float duration, System.Random noise)
+        {
+            float burst = Mathf.Max(Burst(t, 0.0f, 0.13f), Burst(t, 0.2f, 0.14f) * 0.8f);
+            float rasp = Mathf.Sin(2f * Mathf.PI * 140f * t) * 0.5f + Noise(noise) * 0.6f;
+            return rasp * burst * 0.7f;
+        }
+
+        private static float Burst(float t, float start, float length)
+        {
+            float local = (t - start) / length;
+            return local < 0f || local > 1f ? 0f : Mathf.Sin(local * Mathf.PI);
+        }
 
         /// <summary>A short melody: each note lasts <paramref name="noteSeconds"/>, the last one rings out.</summary>
         private static float Notes(float t, float noteSeconds, params float[] frequencies)

@@ -32,9 +32,13 @@ namespace Scrubble.UI
         [SerializeField] private TMP_Text wipeHint;
         [SerializeField] private InputActionReference wipeAction;
         [SerializeField] private Color tomatoColor = new(0.82f, 0.09f, 0.06f, 1f);
+        [SerializeField] private Color poopColor = new(0.36f, 0.22f, 0.09f, 1f);
         [SerializeField] private int spriteVariants = 5;
         [Tooltip("How far a splat slides down as it drips away, relative to its size.")]
         [SerializeField] private float dripDistance = 0.45f;
+
+        private const int KindTomato = 0;
+        private const int KindPoop = 1;
 
         private readonly Dictionary<int, View> views = new();
         private readonly List<int> removed = new();
@@ -73,16 +77,28 @@ namespace Scrubble.UI
 
         private void HandleImpacted(ProjectileImpact impact)
         {
-            if (!impact.Applied || impact.Target != sabotage.LocalPlayerId || impact.Projectile != SabotageKind.Tomato)
+            if (!impact.Applied || impact.Target != sabotage.LocalPlayerId)
                 return;
 
-            SabotageConfig config = sabotage.Config;
+            if (impact.Projectile == SabotageKind.Tomato)
+                AddSplats(KindTomato, sabotage.Config.SplatsPerHit, sabotage.Config.SplatSize, 0f);
+            else if (impact.Projectile == SabotageKind.Poop)
+                AddSplats(KindPoop, sabotage.Config.PoopSplatsPerHit, sabotage.Config.PoopSplatSize, sabotage.Config.PoopDripSeconds);
+            else
+                return;
+
+            if (SfxPlayer.Instance != null)
+                SfxPlayer.Instance.Play2D(impact.Projectile == SabotageKind.Poop ? Sfx.PoopSplat : Sfx.TomatoPlop, 1f);
+        }
+
+        private void AddSplats(int kind, int count, Vector2 sizeRange, float dripSeconds)
+        {
             intensity = sabotage.Intensity;
             Rect area = container.rect;
-            for (int i = 0; i < config.SplatsPerHit; i++)
+            for (int i = 0; i < count; i++)
             {
-                int id = model.Add();
-                float size = area.height * Random.Range(config.SplatSize.x, config.SplatSize.y);
+                int id = model.Add(kind, dripSeconds);
+                float size = area.height * Random.Range(sizeRange.x, sizeRange.y);
                 Image image = Instantiate(splatTemplate, container);
                 image.sprite = sprites[Random.Range(0, sprites.Length)];
                 image.rectTransform.sizeDelta = new Vector2(size, size);
@@ -95,9 +111,6 @@ namespace Scrubble.UI
                     (Random.value + Random.value - 1f) * area.height * 0.42f);
                 views[id] = new View { Image = image, BasePosition = position, Size = size };
             }
-
-            if (SfxPlayer.Instance != null)
-                SfxPlayer.Instance.Play2D(Sfx.TomatoPlop, 1f);
         }
 
         private void HandleStateChanged()
@@ -128,7 +141,7 @@ namespace Scrubble.UI
         private void Sync()
         {
             alive.Clear();
-            float opacity = sabotage.Config.SplatOpacity * intensity;
+            SabotageConfig config = sabotage.Config;
             foreach (SplatModel.Splat splat in model.Splats)
             {
                 alive.Add(splat.Id);
@@ -136,8 +149,9 @@ namespace Scrubble.UI
                     continue;
 
                 float gone = 1f - splat.Amount;
-                Color color = tomatoColor;
-                color.a = opacity * Mathf.Pow(splat.Amount, 0.6f);
+                bool poop = splat.Kind == KindPoop;
+                Color color = poop ? poopColor : tomatoColor;
+                color.a = (poop ? config.PoopSplatOpacity : config.SplatOpacity) * intensity * Mathf.Pow(splat.Amount, 0.6f);
                 view.Image.color = color;
                 view.Image.rectTransform.anchoredPosition = view.BasePosition + Vector2.down * (gone * dripDistance * view.Size);
                 view.Image.rectTransform.localScale = new Vector3(1f - gone * 0.1f, 1f + gone * 0.35f, 1f);

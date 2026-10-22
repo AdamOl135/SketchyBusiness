@@ -219,8 +219,18 @@ namespace Scrubble.World
             }
 
             // The eyes sit right on the avatar: no smoothing, so the view never lags behind the body.
-            transform.position = EyePosition();
-            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            // Knocked down: the head falls with the body, so the view drops and rolls towards the fall.
+            float tumble = target.Motor.TumbleBlend;
+            Vector3 eyePosition = EyePosition();
+            float roll = 0f;
+            if (tumble > 0f)
+            {
+                eyePosition.y -= tumble * (config.FirstPersonEyeHeight - 0.35f);
+                float side = Vector3.Dot(target.Motor.TumbleDirection, Quaternion.Euler(0f, yaw, 0f) * Vector3.right);
+                roll = -Mathf.Sign(side == 0f ? 1f : side) * tumble * config.TumbleRollDegrees;
+            }
+            transform.position = eyePosition;
+            transform.rotation = Quaternion.Euler(pitch, yaw, roll);
 
             float fieldOfView = PlayerSettingsStore.Current.FirstPersonFov;
             if (Aiming)

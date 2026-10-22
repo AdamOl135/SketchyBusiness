@@ -18,6 +18,9 @@ namespace Scrubble.World
 
         private int lastCarried;
 
+        /// <summary>The prop shown by the pickup in reach (see <see cref="PickupVariants"/>).</summary>
+        public byte NearestVariant { get; private set; }
+
         /// <summary>Slot of the pickup in reach, or -1.</summary>
         public int NearestSlot { get; private set; } = -1;
 
@@ -38,10 +41,24 @@ namespace Scrubble.World
         private void Update()
         {
             NearestSlot = FindNearest();
-            HandsFull = NearestSlot >= 0 && sabotage.LocalAmmo.Carried >= sabotage.Config.Rules.MaxCarried;
+            NearestVariant = NearestSlot >= 0 ? sabotage.GetPickup(NearestSlot).Variant : (byte)0;
+            HandsFull = NearestSlot >= 0 && IsFull(PickupVariants.KindOf(NearestVariant));
 
             if (NearestSlot >= 0 && !HandsFull && !TextInputFocus.IsTyping && pickUpAction.action.WasPressedThisFrame())
                 sabotage.RequestPickUp(NearestSlot);
+        }
+
+        /// <summary>Can't take this kind of pickup right now: at the carry limit, or someone (maybe us) already has the bat.</summary>
+        private bool IsFull(PickupKind kind)
+        {
+            SabotageAmmo ammo = sabotage.LocalAmmo;
+            SabotageRules rules = sabotage.Config.Rules;
+            return kind switch
+            {
+                PickupKind.Poop => ammo.CarriedPoop >= rules.MaxCarriedPoop,
+                PickupKind.Bat => sabotage.BatHolder.IsValid,
+                _ => ammo.Carried >= rules.MaxCarried
+            };
         }
 
         private int FindNearest()
@@ -75,7 +92,8 @@ namespace Scrubble.World
 
         private void HandleAmmoChanged()
         {
-            int carried = sabotage.LocalAmmo.Carried;
+            SabotageAmmo ammo = sabotage.LocalAmmo;
+            int carried = ammo.Carried + ammo.CarriedPoop + (ammo.HasBat ? 1 : 0);
             if (carried > lastCarried && SfxPlayer.Instance != null)
                 SfxPlayer.Instance.Play2D(Sfx.PickUp, 0.8f);
             lastCarried = carried;

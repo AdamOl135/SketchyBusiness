@@ -39,6 +39,8 @@ namespace Scrubble.World
         [SerializeField] private float firstPersonEyeHeight = 1f;
         [SerializeField] private float firstPersonMinPitch = -85f;
         [SerializeField] private float firstPersonMaxPitch = 85f;
+        [Tooltip("How far the first-person view rolls towards the fall when knocked down.")]
+        [SerializeField] private float tumbleRollDegrees = 70f;
         [Tooltip("Aiming narrows the first-person field of view to this fraction.")]
         [Range(0.3f, 1f)]
         [SerializeField] private float firstPersonAimFovScale = 0.7f;
@@ -68,6 +70,7 @@ namespace Scrubble.World
         public float FollowFieldOfView => followFieldOfView;
         public float ModeBlendSpeed => modeBlendSpeed;
         public float FirstPersonEyeHeight => firstPersonEyeHeight;
+        public float TumbleRollDegrees => tumbleRollDegrees;
         public float FirstPersonMinPitch => firstPersonMinPitch;
         public float FirstPersonMaxPitch => firstPersonMaxPitch;
         public float FirstPersonAimFovScale => firstPersonAimFovScale;

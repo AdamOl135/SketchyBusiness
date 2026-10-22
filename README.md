@@ -46,12 +46,22 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   guessers earned that turn. Players who guessed are marked *Saboteur* for the rest of the turn (sabotage actions
   arrive in Phase 5). At game over the top three are placed on the gold/silver/bronze stage blocks.
   Tunables: `MatchRulesConfig` > Scoring.
-- Sabotage (saboteurs only): a crosshair is always shown; **left click** throws a tomato, **Q** a shake bomb, **hold
-  right mouse** to aim (over-the-shoulder view, zoomed in first person); gamepad: RT / LB, hold LT to aim. 3 tomatoes + 1 shake bomb per turn, 3 s between throws. A tomato splats the
-  victim's whole screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per press); a shake bomb shakes their
-  view for 1-2 s, then they can't be shaken again for 4 s. Only players still guessing are affected; the drawer and
-  the canvas never are. Anyone but the drawer can pick up props on the floor (**E** / X) for extra tomatoes (max 3);
-  a taken pickup reappears at a random spot 20 s later. The host picks Sabotage Normal / Low / Off in the lobby.
+- Sabotage (saboteurs only): a crosshair is always shown. Pick an item with **1-4** or **Q** (gamepad RB / LB):
+  1 tomato, 2 poop, 3 shake bomb, 4 baseball bat. **Left click** (RT) uses it, **hold right mouse** (LT) aims
+  (over-the-shoulder view, zoomed in first person). 3 tomatoes, 2 poop and 1 shake bomb per turn, 3 s between throws.
+  - Tomato: a semi-transparent splat over ~40% of the victim's screen (stacks; drips off in ~10 s; **R** / Y wipes a
+    chunk per press). Shake bomb: shakes their view for 1-2 s, then they can't be shaken again for 4 s.
+  - Poop: a brown splat on the victim's screen (drips ~13 s, wipe with **R**) and a green stink cloud where it lands
+    (12 s, 2.5 m wide, 3 m tall, visible to everyone, max 4 at once). Standing in it tints and hazes your view and
+    makes you cough. Poop-pile pickups give one extra poop.
+  - Baseball bat: ONE bat per game, lying on the map; anyone but the drawer can pick it up (**E** / X) but only
+    saboteurs can swing it (left click / RT, ~2 m reach, 1.5 s between swings, breaks after 3 hits). A hit knocks the
+    victim ~3 m sideways and down; they are out of control for 4 s (slow-blink eyelids) and can't be hit again until
+    4 s after getting up. **G** (D-pad left) drops the bat; it returns to the map when the turn ends, and a broken bat
+    reappears after 30 s.
+  Only players still guessing are affected; the drawer and the canvas never are (the drawer does see stink clouds).
+  Anyone but the drawer can pick up props on the floor (**E** / X) for extra tomatoes (max 3); a taken pickup
+  reappears at a random spot 20 s later. The host picks Sabotage Normal / Low / Off in the lobby.
   Tunables: `SabotageConfig`. The host keeps a log of who threw at whom (`SabotageController.ServerLog`).
 - **Customize** (menu, and the lobby): any RGB colour (R/G/B sliders, hex code, presets) and an accessory, with a
   3D preview. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be

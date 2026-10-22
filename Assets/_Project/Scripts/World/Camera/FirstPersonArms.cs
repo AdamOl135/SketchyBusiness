@@ -28,8 +28,13 @@ namespace Scrubble.World
         private float speed;
         private float bobPhase;
         private float throwTimer;
+        private float swingTimer;
         private float aimBlend;
         private PlayerAvatar subscribedTo;
+
+        /// <summary>The right arm, where the first-person bat is held.</summary>
+        public Transform RightArm => rightArm;
+        private const float SwingSeconds = 0.4f;
         private MaterialPropertyBlock colorBlock;
 
         private void Awake()
@@ -58,6 +63,7 @@ namespace Scrubble.World
                 Unsubscribe();
                 subscribedTo = local;
                 subscribedTo.Animator.Thrown += HandleThrown;
+                subscribedTo.Animator.Swung += HandleSwung;
                 lastPosition = local.transform.position;
             }
 
@@ -85,7 +91,14 @@ namespace Scrubble.World
                 float t = 1f - Mathf.Clamp01(throwTimer / throwSeconds);
                 swing = Mathf.Sin(t * Mathf.PI) * throwDegrees;
             }
-            rightArm.localRotation = rightRestRotation * Quaternion.Euler(-swing, 0f, 0f);
+            float sweep = 0f;
+            if (swingTimer > 0f)
+            {
+                swingTimer -= deltaTime;
+                sweep = Mathf.Sin((1f - Mathf.Clamp01(swingTimer / SwingSeconds)) * Mathf.PI);
+            }
+            // A bat swing whips the arm across the view from right to left.
+            rightArm.localRotation = rightRestRotation * Quaternion.Euler(-swing - sweep * 25f, sweep * 75f, 0f);
         }
 
         private void ApplyColor(PlayerAvatar local)
@@ -101,10 +114,15 @@ namespace Scrubble.World
 
         private void HandleThrown() => throwTimer = throwSeconds;
 
+        private void HandleSwung() => swingTimer = SwingSeconds;
+
         private void Unsubscribe()
         {
             if (subscribedTo != null && subscribedTo.Animator != null)
+            {
                 subscribedTo.Animator.Thrown -= HandleThrown;
+                subscribedTo.Animator.Swung -= HandleSwung;
+            }
             subscribedTo = null;
         }
     }

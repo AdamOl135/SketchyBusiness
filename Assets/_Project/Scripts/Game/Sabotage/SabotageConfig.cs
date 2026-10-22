@@ -9,12 +9,15 @@ namespace Scrubble.Game
         [Header("Rules")]
         [SerializeField] private int tomatoesPerTurn = 3;
         [SerializeField] private int shakeBombsPerTurn = 1;
+        [SerializeField] private int poopPerTurn = 2;
         [Tooltip("Seconds between a saboteur's throws.")]
         [SerializeField] private float throwCooldownSeconds = 3f;
         [Tooltip("After a shake ends, the victim can't be shaken again for this long.")]
         [SerializeField] private float shakeImmunitySeconds = 4f;
         [Tooltip("Extra tomatoes a player can carry from pickups.")]
         [SerializeField] private int maxCarried = 3;
+        [Tooltip("Extra poop a player can carry from pickups.")]
+        [SerializeField] private int maxCarriedPoop = 1;
         [SerializeField] private float minShakeSeconds = 1f;
         [SerializeField] private float maxShakeSeconds = 2f;
 
@@ -32,8 +35,55 @@ namespace Scrubble.Game
         [Tooltip("How far from the thrower's avatar (host view) a throw may start.")]
         [SerializeField] private float originTolerance = 2.5f;
 
+        [Header("Bat")]
+        [Tooltip("Hits before the bat breaks.")]
+        [SerializeField] private int batHits = 3;
+        [SerializeField] private float batCooldownSeconds = 1.5f;
+        [Tooltip("Horizontal reach of a swing, in metres.")]
+        [SerializeField] private float batReach = 2f;
+        [Tooltip("Extra reach the host allows, since it sees other players slightly behind.")]
+        [SerializeField] private float batReachSlack = 0.5f;
+        [Tooltip("A swing hits within this angle either side of where the swinger looks.")]
+        [SerializeField] private float batHalfAngleDegrees = 55f;
+        [Tooltip("How far a hit sends the victim sideways, in metres.")]
+        [SerializeField] private float knockbackMeters = 3f;
+        [Tooltip("How long the slide takes.")]
+        [SerializeField] private float knockbackSeconds = 0.5f;
+        [Tooltip("The victim is out of control for this long.")]
+        [SerializeField] private float tumbleSeconds = 4f;
+        [Tooltip("After getting up, the victim can't be hit by the bat again for this long.")]
+        [SerializeField] private float batImmunityExtraSeconds = 4f;
+        [Tooltip("A broken bat reappears on the map after this long.")]
+        [SerializeField] private float batRespawnSeconds = 30f;
+        [Tooltip("Slow blink on the victim's screen: closed fraction at the darkest point (0-1).")]
+        [Range(0.3f, 1f)]
+        [SerializeField] private float blinkClosed = 0.92f;
+        [Tooltip("Slow blinks over the tumble.")]
+        [SerializeField] private int blinkCount = 2;
+
+        [Header("Stink cloud (poop)")]
+        [SerializeField] private float stinkSeconds = 12f;
+        [SerializeField] private float stinkRadius = 2.5f;
+        [SerializeField] private float stinkHeight = 3f;
+        [Tooltip("Clouds at full strength at once; a new one past this fades the oldest early.")]
+        [SerializeField] private int maxClouds = 4;
+        [SerializeField] private float cloudFadeInSeconds = 1.2f;
+        [SerializeField] private float cloudFadeOutSeconds = 2.5f;
+        [SerializeField] private float cloudEarlyFadeSeconds = 1.5f;
+        [Tooltip("Particles per second per cloud at full strength.")]
+        [SerializeField] private float cloudParticlesPerSecond = 26f;
+        [Tooltip("Green tint on the screen when standing in a cloud (0-1).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float stinkTint = 0.4f;
+        [Tooltip("How much the air thickens (dark green haze) at the centre of a cloud (0-1).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float stinkHaze = 0.8f;
+        [SerializeField] private float coughIntervalSeconds = 2.5f;
+
         [Header("Pickups")]
         [SerializeField] private int activePickups = 4;
+        [Tooltip("Poop-pile pickups on the map.")]
+        [SerializeField] private int poopPickups = 1;
         [SerializeField] private float pickupRespawnSeconds = 20f;
         [Tooltip("How close a player must be to pick something up.")]
         [SerializeField] private float pickupRadius = 1.6f;
@@ -41,16 +91,23 @@ namespace Scrubble.Game
         [SerializeField] private float pickupSpacing = 2.5f;
 
         [Header("Splat (victim's screen)")]
-        [SerializeField] private int splatsPerHit = 3;
+        [SerializeField] private int splatsPerHit = 6;
         [Tooltip("Splat size as a fraction of screen height.")]
-        [SerializeField] private Vector2 splatSize = new(0.2f, 0.34f);
-        [Tooltip("Opacity of a fresh splat; below 1 so the player can still see through a bit.")]
+        [SerializeField] private Vector2 splatSize = new(0.6f, 0.95f);
+        [Tooltip("Opacity of a fresh splat; below 1 so the player can see through it.")]
         [Range(0f, 1f)]
-        [SerializeField] private float splatOpacity = 0.85f;
+        [SerializeField] private float splatOpacity = 0.6f;
+        [Header("Poop splat (victim's screen)")]
+        [SerializeField] private int poopSplatsPerHit = 6;
+        [SerializeField] private Vector2 poopSplatSize = new(0.65f, 1f);
+        [Range(0f, 1f)]
+        [SerializeField] private float poopSplatOpacity = 0.65f;
+        [SerializeField] private float poopDripSeconds = 13f;
+        [Header("Splat common")]
         [SerializeField] private float splatDripSeconds = 10f;
         [Tooltip("How much of every splat one wipe press removes (1 = a whole fresh splat).")]
         [SerializeField] private float wipePerPress = 0.2f;
-        [SerializeField] private int maxSplats = 15;
+        [SerializeField] private int maxSplats = 24;
 
         [Header("Shake")]
         [SerializeField] private float shakePositionAmplitude = 0.12f;
@@ -67,7 +124,33 @@ namespace Scrubble.Game
         [SerializeField] private float lowIntensityScale = 0.55f;
 
         public SabotageRules Rules => new(tomatoesPerTurn, shakeBombsPerTurn, throwCooldownSeconds, shakeImmunitySeconds,
-            maxCarried, minShakeSeconds, maxShakeSeconds);
+            maxCarried, minShakeSeconds, maxShakeSeconds, poopPerTurn, maxCarriedPoop, batHits, batCooldownSeconds, tumbleSeconds,
+            batImmunityExtraSeconds);
+
+        public float BatReach => batReach;
+        public float BatReachSlack => batReachSlack;
+        public float BatHalfAngleDegrees => batHalfAngleDegrees;
+        public float KnockbackMeters => knockbackMeters;
+        public float KnockbackSeconds => knockbackSeconds;
+        public float BatRespawnSeconds => batRespawnSeconds;
+        public float BlinkClosed => blinkClosed;
+        public int BlinkCount => blinkCount;
+        public float StinkSeconds => stinkSeconds;
+        public float StinkRadius => stinkRadius;
+        public float StinkHeight => stinkHeight;
+        public int MaxClouds => maxClouds;
+        public float CloudFadeInSeconds => cloudFadeInSeconds;
+        public float CloudFadeOutSeconds => cloudFadeOutSeconds;
+        public float CloudEarlyFadeSeconds => cloudEarlyFadeSeconds;
+        public float CloudParticlesPerSecond => cloudParticlesPerSecond;
+        public float StinkTint => stinkTint;
+        public float StinkHaze => stinkHaze;
+        public float CoughIntervalSeconds => coughIntervalSeconds;
+        public int PoopPickups => poopPickups;
+        public int PoopSplatsPerHit => poopSplatsPerHit;
+        public Vector2 PoopSplatSize => poopSplatSize;
+        public float PoopSplatOpacity => poopSplatOpacity;
+        public float PoopDripSeconds => poopDripSeconds;
 
         public float ThrowSpeed => throwSpeed;
         public float MinFlightSeconds => minFlightSeconds;

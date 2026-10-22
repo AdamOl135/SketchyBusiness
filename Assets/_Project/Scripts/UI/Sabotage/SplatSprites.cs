@@ -81,6 +81,24 @@ namespace Scrubble.UI
             return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
+        /// <summary>An eyelid: solid black that feathers to transparent along its lower edge (flip it for the bottom lid).</summary>
+        public static Sprite CreateLid(int height = 64)
+        {
+            var texture = new Texture2D(4, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Lid" };
+            var pixels = new Color32[4 * height];
+            for (int y = 0; y < height; y++)
+            {
+                // y = 0 is the outer (screen) edge: solid; the inner edge feathers out over the last third.
+                float t = y / (height - 1f);
+                float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.66f, 1f, t));
+                for (int x = 0; x < 4; x++)
+                    pixels[y * 4 + x] = new Color32(0, 0, 0, (byte)(alpha * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, 4, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
         /// <summary>Transparent centre fading to opaque edges.</summary>
         public static Sprite CreateVignette(int size = 128)
         {

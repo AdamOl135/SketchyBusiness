@@ -13,6 +13,8 @@ namespace Scrubble.World
     {
         [Tooltip("What a projectile can hit: level geometry and avatars.")]
         [SerializeField] private LayerMask hitMask;
+        [Tooltip("The floor and other level geometry (no avatars): what clouds and a dropped bat rest on.")]
+        [SerializeField] private LayerMask groundMask;
         [SerializeField] private PickupSpawner pickupSpawner;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
@@ -56,6 +58,15 @@ namespace Scrubble.World
                 };
             }
             return found;
+        }
+
+        public override Vector3 GroundAt(Vector3 point)
+        {
+            // Straight down onto level geometry; with nothing below, the point itself on the floor plane.
+            Vector3 start = point + Vector3.up * 0.5f;
+            return Physics.Raycast(start, Vector3.down, out RaycastHit hit, 8f, groundMask, QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : new Vector3(point.x, 0f, point.z);
         }
 
         public override bool TryPickPickupSpot(System.Random random, IReadOnlyList<Vector3> avoid, float spacing, out Vector3 spot)

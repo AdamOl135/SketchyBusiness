@@ -175,11 +175,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333539
-    m_Localized: "Left click: tomato  \xB7  Q: shake bomb  \xB7  Hold right mouse to aim"
+    m_Localized: "Left click: throw  \xB7  1-4 / Q: change item  \xB7  Hold right mouse to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333540
-    m_Localized: "RT: tomato  \xB7  LB: shake bomb  \xB7  Hold LT to aim"
+    m_Localized: "RT: throw  \xB7  LB / RB: change item  \xB7  Hold LT to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333541
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333547
-    m_Localized: Throw them once you've guessed the word
+    m_Localized: Use them once you've guessed the word
     m_Metadata:
       m_Items: []
   - m_Id: 2173333548
@@ -680,6 +680,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 165745714520065
     m_Localized: "{0}\xB0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175352956575744
+    m_Localized: Tomato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490304
+    m_Localized: Poop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490305
+    m_Localized: Shake bomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490306
+    m_Localized: Bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490307
+    m_Localized: '[E] Pick up poop'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490308
+    m_Localized: '[E] Pick up the bat'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490309
+    m_Localized: '[X] Pick up poop'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490310
+    m_Localized: '[X] Pick up the bat'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490311
+    m_Localized: "Left click: swing the bat  \xB7  G: drop it  \xB7  1-4 / Q: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490312
+    m_Localized: "RT: swing the bat  \xB7  D-pad left: drop it  \xB7  LB / RB: change item"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490313
+    m_Localized: Out of poop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490314
+    m_Localized: You're not holding the bat
     m_Metadata:
       m_Items: []
   references:
