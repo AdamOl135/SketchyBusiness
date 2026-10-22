@@ -18,7 +18,8 @@ MonoBehaviour:
   zoomStep: 0.25
   zoomSpeed: 1.5
   pivotHeight: 1.3
-  minPitch: -20
+  minPitch: -30
+  minCameraHeight: 0.35
   maxPitch: 60
   defaultPitch: 12
   mouseSensitivity: 0.15

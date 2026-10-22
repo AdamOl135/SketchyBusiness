@@ -16,7 +16,9 @@ namespace Scrubble.World
         [SerializeField] private float zoomSpeed = 1.5f;
         [Tooltip("Height of the orbit pivot above the avatar's feet.")]
         [SerializeField] private float pivotHeight = 1.3f;
-        [SerializeField] private float minPitch = -20f;
+        [SerializeField] private float minPitch = -30f;
+        [Tooltip("The follow camera never goes lower than this above the avatar's feet; looking further up tilts the view instead.")]
+        [SerializeField] private float minCameraHeight = 0.35f;
         [SerializeField] private float maxPitch = 60f;
         [SerializeField] private float defaultPitch = 12f;
         [Tooltip("Degrees per pixel of mouse movement while holding the look button.")]
@@ -59,6 +61,7 @@ namespace Scrubble.World
         public float ZoomSpeed => zoomSpeed;
         public float PivotHeight => pivotHeight;
         public float MinPitch => minPitch;
+        public float MinCameraHeight => minCameraHeight;
         public float MaxPitch => maxPitch;
         public float DefaultPitch => defaultPitch;
         public float MouseSensitivity => mouseSensitivity;

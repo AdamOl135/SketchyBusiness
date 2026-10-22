@@ -55,6 +55,12 @@ namespace Scrubble.World
         private Vector3 basePosition;
         private Quaternion baseRotation;
         private bool hasBasePose;
+        private Vector3 smoothedPivot;
+        private bool hasPivot;
+        private float aimBlend;
+        private float clearDistance;
+        private bool followSettled;
+        private Mode lastMode = Mode.Overview;
 
         /// <summary>Tighter view while aiming a throw (saboteurs): over the shoulder in third person, zoomed in first person.</summary>
         public bool Aiming { get; set; }
@@ -152,6 +158,13 @@ namespace Scrubble.World
                 mode = Mode.Overview;
 
             float deltaTime = Time.deltaTime;
+            if (mode != lastMode)
+            {
+                // Entering the follow view from another pose: glide in once, then track exactly.
+                followSettled = false;
+                hasPivot = false;
+                lastMode = mode;
+            }
             switch (mode)
             {
                 case Mode.Follow:
@@ -183,29 +196,47 @@ namespace Scrubble.World
         {
             ReadLookInput(deltaTime, config.MinPitch, config.MaxPitch, allowZoom: true);
 
-            Vector3 pivot = target.transform.position + Vector3.up * config.PivotHeight;
+            Vector3 basePivot = target.transform.position + Vector3.up * config.PivotHeight;
             if (!Aiming && focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
-                TurnTowards(screenFocus.position - pivot, deltaTime, config.MinPitch, config.MaxPitch);
+                TurnTowards(screenFocus.position - basePivot, deltaTime, config.MinPitch, config.MaxPitch);
 
-            Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
-            float orbitDistance = distance;
-            float fieldOfView = config.FollowFieldOfView;
-            if (Aiming)
-            {
-                pivot += orbit * Vector3.right * config.AimShoulderOffset;
-                orbitDistance = Mathf.Min(distance, config.AimDistance);
-                fieldOfView = config.AimFieldOfView;
-            }
-            Vector3 desired = pivot - orbit * Vector3.forward * orbitDistance;
-
-            Vector3 toCamera = desired - pivot;
-            if (Physics.SphereCast(pivot, config.CollisionRadius, toCamera.normalized, out RaycastHit hit, toCamera.magnitude, collisionMask, QueryTriggerInteraction.Ignore))
-                desired = pivot + toCamera.normalized * Mathf.Max(0.3f, hit.distance);
-
+            // Only the point the camera follows is smoothed (so walking is soft). The view direction comes straight from the mouse,
+            // so the camera stops the moment the mouse does, with no drag.
             float smoothing = 1f - Mathf.Exp(-config.FollowSmoothing * deltaTime);
-            transform.position = Vector3.Lerp(transform.position, desired, smoothing);
-            transform.rotation = Quaternion.LookRotation(pivot - transform.position, Vector3.up);
-            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, fieldOfView, smoothing);
+            smoothedPivot = hasPivot ? Vector3.Lerp(smoothedPivot, basePivot, smoothing) : basePivot;
+            hasPivot = true;
+            aimBlend = Mathf.Lerp(aimBlend, Aiming ? 1f : 0f, smoothing);
+
+            Quaternion view = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 pivot = smoothedPivot + view * Vector3.right * (config.AimShoulderOffset * aimBlend);
+            float orbitDistance = Mathf.Lerp(distance, Mathf.Min(distance, config.AimDistance), aimBlend);
+
+            // The camera keeps its distance at every angle. Looking up far enough to put it under the floor stops the orbit there and
+            // tilts the view instead, rather than pulling the camera in towards the avatar.
+            float feetY = target.transform.position.y;
+            float lowestOrbit = -Mathf.Asin(Mathf.Clamp01((pivot.y - feetY - config.MinCameraHeight) / orbitDistance)) * Mathf.Rad2Deg;
+            Quaternion orbit = Quaternion.Euler(Mathf.Max(pitch, lowestOrbit), yaw, 0f);
+            Vector3 toCamera = -(orbit * Vector3.forward);
+
+            // Walls still push the camera in, immediately; it eases back out once the way is clear.
+            float allowed = orbitDistance;
+            if (Physics.SphereCast(pivot, config.CollisionRadius, toCamera, out RaycastHit hit, orbitDistance, collisionMask, QueryTriggerInteraction.Ignore))
+                allowed = Mathf.Max(0.3f, hit.distance);
+            clearDistance = allowed < clearDistance || !followSettled ? allowed : Mathf.MoveTowards(clearDistance, allowed, 10f * deltaTime);
+            Vector3 desired = pivot + toCamera * clearDistance;
+
+            if (!followSettled)
+            {
+                float blend = 1f - Mathf.Exp(-config.ModeBlendSpeed * deltaTime);
+                transform.position = Vector3.Lerp(transform.position, desired, blend);
+                transform.rotation = Quaternion.Slerp(transform.rotation, view, blend);
+                followSettled = (transform.position - desired).sqrMagnitude < 0.0025f && Quaternion.Angle(transform.rotation, view) < 1f;
+            }
+            else
+            {
+                transform.SetPositionAndRotation(desired, view);
+            }
+            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, Mathf.Lerp(config.FollowFieldOfView, config.AimFieldOfView, aimBlend), smoothing);
 
             target.Motor.ReferenceYaw = yaw;
         }
