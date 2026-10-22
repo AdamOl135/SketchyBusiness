@@ -101,7 +101,8 @@ namespace Scrubble.World
             if (stepIndex != lastStepIndex)
             {
                 lastStepIndex = stepIndex;
-                if (walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
+                // Every second landing only: half the rate of the feet.
+                if ((stepIndex & 1) == 0 && walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
                     SfxPlayer.Instance.PlayAt(Sfx.Footstep, transform.position, FootstepVolume * (0.7f + 0.3f * walk));
             }
 
@@ -178,6 +179,7 @@ namespace Scrubble.World
             // Fall over towards the knock direction, pivoting about the feet; the arms flop around while down.
             Vector3 axis = Vector3.Cross(Vector3.up, tumbleDirection);
             rig.Body.rotation = Quaternion.AngleAxis(blend * config.TumbleFallDegrees, axis) * rig.Body.rotation;
+            rig.Body.position += Vector3.up * (blend * config.TumbleLift);
             float flail = Mathf.Sin(tumbleElapsed * 11f) * blend * 55f;
             rig.LeftArm.localRotation *= Quaternion.Euler(flail, 0f, blend * 35f);
             rig.RightArm.localRotation *= Quaternion.Euler(-flail, 0f, -blend * 35f);

@@ -57,7 +57,7 @@ namespace Scrubble.Game
         [SerializeField] private float batRespawnSeconds = 30f;
         [Tooltip("Slow blink on the victim's screen: closed fraction at the darkest point (0-1).")]
         [Range(0.3f, 1f)]
-        [SerializeField] private float blinkClosed = 0.92f;
+        [SerializeField] private float blinkClosed = 1f;
         [Tooltip("Slow blinks over the tumble.")]
         [SerializeField] private int blinkCount = 2;
 

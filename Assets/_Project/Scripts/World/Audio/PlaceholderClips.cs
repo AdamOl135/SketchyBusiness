@@ -8,7 +8,6 @@ namespace Scrubble.World
         TomatoPlop,
         ShakeBoom,
         PickUp,
-        Wipe,
         UiClick,
         CorrectGuess,
         CloseGuess,
@@ -21,7 +20,8 @@ namespace Scrubble.World
         PoopSplat,
         Cough,
         PoopHit,
-        Footstep
+        Footstep,
+        TomatoHit
     }
 
     /// <summary>
@@ -50,7 +50,6 @@ namespace Scrubble.World
             Sfx.TomatoPlop => Build("TomatoPlop", 0.32f, Plop),
             Sfx.ShakeBoom => Build("ShakeBoom", 0.6f, Boom),
             Sfx.PickUp => Build("PickUp", 0.18f, Blip),
-            Sfx.Wipe => Build("Wipe", 0.16f, Squish),
             Sfx.UiClick => Build("UiClick", 0.05f, Click),
             Sfx.CorrectGuess => Build("CorrectGuess", 0.5f, (t, d, n) => Notes(t, 0.16f, 880f, 1318.5f)),
             Sfx.CloseGuess => Build("CloseGuess", 0.24f, (t, d, n) => Notes(t, 0.1f, 659.3f, 659.3f)),
@@ -62,6 +61,7 @@ namespace Scrubble.World
             Sfx.PoopSplat => Build("PoopSplat", 0.4f, Squelch),
             Sfx.Cough => Build("Cough", 0.5f, Cough),
             Sfx.PoopHit => Build("PoopHit", 0.4f, Squelch),
+            Sfx.TomatoHit => Build("TomatoHit", 0.32f, Plop),
             Sfx.Footstep => Build("Footstep", 0.09f, (t, d, n) => (Noise(n) * 0.35f + Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.5f) * Mathf.Exp(-t * 45f)),
             _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };

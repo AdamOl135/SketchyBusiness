@@ -55,7 +55,7 @@ namespace Scrubble.UI
 
             SabotageConfig config = sabotage.Config;
             duration = result.TumbleSeconds;
-            closed = config.BlinkClosed * Mathf.Lerp(0.6f, 1f, sabotage.Intensity);
+            closed = config.BlinkClosed;
             blinks = config.BlinkCount;
             elapsed = 0.0001f;
         }
@@ -74,9 +74,9 @@ namespace Scrubble.UI
                 return;
             }
 
-            // Each lid covers up to half the screen (plus its soft edge) at full closure.
+            // At full closure each lid reaches past the middle (beyond its soft edge), so the eyes shut completely.
             float height = ((RectTransform)transform).rect.height;
-            float cover = closure * 0.5f * height;
+            float cover = closure * 0.6f * height;
             topLid.gameObject.SetActive(cover > 1f);
             bottomLid.gameObject.SetActive(cover > 1f);
             topLid.sizeDelta = new Vector2(0f, cover);

@@ -46,7 +46,9 @@ namespace Scrubble.UI
             SabotageAmmo ammo = sabotage.LocalAmmo;
             bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby && state.Phase != MatchPhase.GameOver;
             bool carrying = inMatch && sabotage.Enabled && (ammo.Carried > 0 || ammo.CarriedPoop > 0 || ammo.HasBat);
-            ammoPanel.SetActive(aim.CanAim || carrying);
+            // The drawer's toolbar sits where the item bar would float over the colours.
+            bool drawing = state.IsActive && (state.Phase == MatchPhase.ChoosingWord || state.Phase == MatchPhase.Drawing) && state.Drawer == sabotage.LocalPlayerId;
+            ammoPanel.SetActive((aim.CanAim || carrying) && !drawing);
             if (aim.CanAim)
             {
                 bool bat = items.Selected == SabotageItem.Bat;

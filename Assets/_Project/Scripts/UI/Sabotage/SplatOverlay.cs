@@ -87,9 +87,7 @@ namespace Scrubble.UI
             else
                 return;
 
-            // Poop's sound is the face hit, played with the impact itself (ProjectileVisuals); only the tomato needs one here.
-            if (impact.Projectile == SabotageKind.Tomato && SfxPlayer.Instance != null)
-                SfxPlayer.Instance.Play2D(Sfx.TomatoPlop, 1f);
+            // The hit sound (tomato or poop) is played with the impact itself, by ProjectileVisuals.
         }
 
         private void AddSplats(int kind, int count, Vector2 sizeRange, float dripSeconds)
@@ -129,8 +127,6 @@ namespace Scrubble.UI
             if (!model.IsEmpty && !TextInputFocus.IsTyping && wipeAction.action.WasPressedThisFrame())
             {
                 model.Wipe();
-                if (SfxPlayer.Instance != null)
-                    SfxPlayer.Instance.Play2D(Sfx.Wipe, 0.7f);
             }
 
             Sync();

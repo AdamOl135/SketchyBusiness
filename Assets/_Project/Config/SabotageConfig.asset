@@ -39,7 +39,7 @@ MonoBehaviour:
   tumbleSeconds: 4
   batImmunityExtraSeconds: 4
   batRespawnSeconds: 30
-  blinkClosed: 0.92
+  blinkClosed: 1
   blinkCount: 2
   stinkSeconds: 12
   stinkRadius: 2.5
