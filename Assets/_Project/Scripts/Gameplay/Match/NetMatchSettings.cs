@@ -21,6 +21,7 @@ namespace Scrubble.Gameplay
         public bool ChatFilterEnabled;
         public SabotageMode Sabotage;
         public ViewMode View;
+        public int Map;
         public FixedString32Bytes LanguageCode;
 
         public static NetMatchSettings From(MatchSettings settings)
@@ -42,6 +43,7 @@ namespace Scrubble.Gameplay
                 ChatFilterEnabled = settings.ChatFilterEnabled,
                 Sabotage = settings.Sabotage,
                 View = settings.View,
+                Map = settings.Map,
                 LanguageCode = language
             };
         }
@@ -61,6 +63,7 @@ namespace Scrubble.Gameplay
             ChatFilterEnabled = ChatFilterEnabled,
             Sabotage = Sabotage,
             View = View,
+            Map = Map,
             LanguageCode = LanguageCode.ToString()
         };
 
@@ -79,6 +82,7 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref ChatFilterEnabled);
             serializer.SerializeValue(ref Sabotage);
             serializer.SerializeValue(ref View);
+            serializer.SerializeValue(ref Map);
             serializer.SerializeValue(ref LanguageCode);
         }
 
@@ -87,7 +91,7 @@ namespace Scrubble.Gameplay
             WordChoices == other.WordChoices && Hints == other.Hints && MaxPlayers == other.MaxPlayers &&
             RoundIntroSeconds == other.RoundIntroSeconds && ResultsSeconds == other.ResultsSeconds &&
             GameOverSeconds == other.GameOverSeconds && CustomWordsOnly == other.CustomWordsOnly &&
-            ChatFilterEnabled == other.ChatFilterEnabled && Sabotage == other.Sabotage && View == other.View && LanguageCode.Equals(other.LanguageCode);
+            ChatFilterEnabled == other.ChatFilterEnabled && Sabotage == other.Sabotage && View == other.View && Map == other.Map && LanguageCode.Equals(other.LanguageCode);
 
         public override bool Equals(object obj) => obj is NetMatchSettings other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(Rounds, DrawSeconds, WordChoices, MaxPlayers);

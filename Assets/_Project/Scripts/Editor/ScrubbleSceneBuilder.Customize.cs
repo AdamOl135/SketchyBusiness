@@ -24,13 +24,13 @@ namespace Scrubble.EditorTools
             if (!AssetDatabase.IsValidFolder(AccessoryFolder))
                 AssetDatabase.CreateFolder(PrefabFolder, "Accessories");
 
-            Material partyPink = ToonMaterial("Toon_PartyHat", new Color(0.95f, 0.35f, 0.65f));
-            Material yellow = ToonMaterial("Toon_PomPom", new Color(1f, 0.85f, 0.25f));
-            Material capBlue = ToonMaterial("Toon_Cap", new Color(0.25f, 0.5f, 0.95f));
-            Material capRed = ToonMaterial("Toon_CapBrim", new Color(0.9f, 0.25f, 0.2f));
-            Material metal = ToonMaterial("Toon_Metal", new Color(0.7f, 0.72f, 0.76f));
-            Material bulb = ToonMaterial("Toon_Bulb", new Color(1f, 0.3f, 0.25f));
-            Material black = ToonMaterial("Toon_TopHat", new Color(0.12f, 0.12f, 0.14f));
+            Material partyPink = ToonMaterial("Toon_PartyHat", new Color(0.95f, 0.35f, 0.65f), outline: 0.012f);
+            Material yellow = ToonMaterial("Toon_PomPom", new Color(1f, 0.85f, 0.25f), outline: 0.012f);
+            Material capBlue = ToonMaterial("Toon_Cap", new Color(0.25f, 0.5f, 0.95f), outline: 0.012f);
+            Material capRed = ToonMaterial("Toon_CapBrim", new Color(0.9f, 0.25f, 0.2f), outline: 0.012f);
+            Material metal = ToonMaterial("Toon_Metal", new Color(0.7f, 0.72f, 0.76f), outline: 0.012f);
+            Material bulb = ToonMaterial("Toon_Bulb", new Color(1f, 0.3f, 0.25f), outline: 0.012f);
+            Material black = ToonMaterial("Toon_TopHat", new Color(0.12f, 0.12f, 0.14f), outline: 0.012f);
             Mesh cone = SaveMesh(ConeMesh.Create(0.11f, 0.3f), ArtFolder + "/Cone.asset");
 
             var entries = new[]

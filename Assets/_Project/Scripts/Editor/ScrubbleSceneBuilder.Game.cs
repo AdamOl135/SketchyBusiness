@@ -10,6 +10,7 @@ using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -41,6 +42,7 @@ namespace Scrubble.EditorTools
 
             CreateBootstrapGuard();
             CreateEventSystem();
+            CreatePostProcessing();
 
             // Canvas systems (plain MonoBehaviours, no networking).
             var systems = new GameObject("Canvas Systems");
@@ -49,12 +51,13 @@ namespace Scrubble.EditorTools
             var tools = systems.AddComponent<DrawingToolState>();
             var input = systems.AddComponent<DrawingInputController>();
 
-            // The 3D theater: the canvas lives on its big screen.
-            TheaterRefs theater = BuildTheater(surface);
-            CameraModeController cameraController = CreateGameCamera(cameraConfig, theater);
+            // The map (a prefab built by BuildTheaterMap) is instantiated at runtime by the MapLoader; the canvas lives on its big screen.
+            TheaterRefs theater = BuildTheaterMap();
+            var mapLoader = new GameObject("Map Loader").AddComponent<MapLoader>();
+            CameraModeController cameraController = CreateGameCamera(cameraConfig, theater, mapLoader);
             AvatarPreview avatarPreview = BuildAvatarPreview(addLight: false);
-            var pointer = theater.Screen.gameObject.AddComponent<ScreenSurfacePointer>();
-            Wire(pointer, ("surface", theater.Screen), ("rayCamera", cameraController.GetComponent<Camera>()));
+            var pointer = systems.AddComponent<ScreenSurfacePointer>();
+            Wire(pointer, ("rayCamera", cameraController.GetComponent<Camera>()));
 
             // The networked match (one in-scene NetworkObject).
             var match = new GameObject("Match Session");
@@ -69,7 +72,7 @@ namespace Scrubble.EditorTools
             var controller = match.AddComponent<MatchController>();
             var spawner = match.AddComponent<AvatarSpawner>();
             var guard = match.AddComponent<AvatarBoundsGuard>();
-            SabotageRefs sabotage = BuildSabotage(match, controller, state, roster, cameraController, theater);
+            SabotageRefs sabotage = BuildSabotage(match, controller, state, roster, cameraController, theater, mapLoader);
 
             var station = new GameObject("Drawer Station").AddComponent<DrawerStation>();
             var ceremony = new GameObject("Stage Ceremony").AddComponent<StageCeremony>();
@@ -101,14 +104,14 @@ namespace Scrubble.EditorTools
             CreateSabotageOverlay(sabotage.Controller, state, sabotage.Shake);
 
             // Wiring.
-            Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("spawnArea", theater.SpawnArea));
-            Wire(guard, ("config", avatarConfig), ("bounds", theater.Bounds), ("spawnArea", theater.SpawnArea), ("podium", theater.Podium));
-            WireArray(guard, "extraZones", theater.StagePlaces);
+            Wire(mapLoader, ("catalog", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)), ("state", state),
+                ("canvasSurface", surface), ("pointer", pointer));
+            Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("maps", mapLoader));
+            Wire(guard, ("config", avatarConfig), ("maps", mapLoader));
             Wire(ceremony, ("state", state), ("roster", roster), ("cameraController", cameraController), ("cameraConfig", cameraConfig),
-                ("cameraPose", theater.CeremonyPose), ("spawnArea", theater.SpawnArea));
-            WireArray(ceremony, "places", theater.StagePlaces);
+                ("maps", mapLoader));
             Wire(popups, ("roster", roster));
-            Wire(station, ("state", state), ("podium", theater.Podium), ("spawnArea", theater.SpawnArea), ("cameraController", cameraController));
+            Wire(station, ("state", state), ("maps", mapLoader), ("cameraController", cameraController));
             Wire(surface, ("config", drawingConfig), ("stampMaterial", stampMaterial));
             Wire(painter, ("surface", surface), ("config", drawingConfig), ("palette", palette));
             Wire(tools, ("config", drawingConfig), ("palette", palette));
@@ -126,7 +129,7 @@ namespace Scrubble.EditorTools
             Wire(words, ("controller", controller), ("state", state));
             Wire(controller,
                 ("state", state), ("roster", roster), ("chat", chat), ("words", words), ("drawerRole", drawerRole),
-                ("drawingSync", drawingSync), ("rules", rules), ("library", library),
+                ("drawingSync", drawingSync), ("rules", rules), ("library", library), ("maps", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)),
                 ("accessories", AssetDatabase.LoadAssetAtPath<AccessoryCatalog>(AccessoryCatalogPath)));
             Wire(toolbar, ("tools", tools), ("input", input), ("palette", palette), ("config", drawingConfig));
             SetFloat(toolbar, "disabledAlpha", 0f);
@@ -164,7 +167,7 @@ namespace Scrubble.EditorTools
             return settings;
         }
 
-        private static CameraModeController CreateGameCamera(CameraRigConfig config, TheaterRefs theater)
+        private static CameraModeController CreateGameCamera(CameraRigConfig config, TheaterRefs theater, MapLoader maps)
         {
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             cameraObject.transform.SetPositionAndRotation(theater.OverviewPose.position, theater.OverviewPose.rotation);
@@ -175,10 +178,12 @@ namespace Scrubble.EditorTools
             camera.nearClipPlane = 0.1f;
             camera.cullingMask = ~(1 << EnsureLayer(PreviewLayerName));
             cameraObject.AddComponent<AudioListener>();
+            var cameraData = cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
 
             var controller = cameraObject.AddComponent<CameraModeController>();
             Wire(controller,
-                ("config", config), ("screenFocus", theater.Screen), ("overviewPose", theater.OverviewPose),
+                ("config", config), ("maps", maps),
                 ("lookAction", PlayerAction("Look")),
                 ("zoomAction", PlayerAction("Zoom")), ("focusAction", PlayerAction("FocusScreen")));
             SetLayerMask(controller, "collisionMask", 1 << theater.EnvironmentLayer);
@@ -441,6 +446,11 @@ namespace Scrubble.EditorTools
             Size(sabotageMode, 190f, 36f);
             Button viewMode = CreateTextButton("View Mode", toggles, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 16f);
             Size(viewMode, 200f, 36f);
+            RectTransform mapRow = CreateRect("Map Row", root.transform);
+            AddHorizontalLayout(mapRow.gameObject, 0, 12f);
+            Size(mapRow, height: 36f);
+            Button mapButton = CreateTextButton("Map Button", mapRow, MatchText.MapButton(null), Vector2.zero, 16f);
+            Size(mapButton, 260f, 36f);
 
             RectTransform customGroup = CreateRect("Custom Words", root.transform);
             AddHorizontalLayout(customGroup.gameObject, 0, 10f);
@@ -471,6 +481,8 @@ namespace Scrubble.EditorTools
             Wire(settingsView, ("controller", controller), ("customWordsOnlyToggle", customOnly), ("chatFilterToggle", filter),
                 ("sabotageButton", sabotageMode), ("sabotageLabel", sabotageMode.GetComponentInChildren<TMP_Text>()),
                 ("viewButton", viewMode), ("viewLabel", viewMode.GetComponentInChildren<TMP_Text>()),
+                ("maps", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)),
+                ("mapButton", mapButton), ("mapLabel", mapButton.GetComponentInChildren<TMP_Text>()),
                 ("customWordsGroup", customGroup.gameObject), ("customWordsField", customWords), ("customWordCountText", wordCount));
             WireArray(settingsView, "steppers", steppers);
 

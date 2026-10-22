@@ -105,6 +105,8 @@ namespace Scrubble.Game
                 settings.Sabotage = SabotageMode.Normal;
             if (settings.View > ViewMode.FirstPerson)
                 settings.View = ViewMode.ThirdPerson;
+            if (settings.Map < MapChoice.Random)
+                settings.Map = MapChoice.Random;
             return settings;
         }
 

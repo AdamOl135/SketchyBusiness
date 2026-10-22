@@ -24,6 +24,8 @@ namespace Scrubble.Game
         public SabotageMode Sabotage;
         /// <summary>First or third person for everyone (the host's rule).</summary>
         public ViewMode View;
+        /// <summary>Which map to play: an index into the map catalog, or <see cref="MapChoice.Random"/>.</summary>
+        public int Map;
         /// <summary>Word pack language, e.g. "en".</summary>
         public string LanguageCode;
     }

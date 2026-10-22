@@ -22,6 +22,10 @@ namespace Scrubble.UI
         [Tooltip("Cycles the camera rule: third / first person.")]
         [SerializeField] private Button viewButton;
         [SerializeField] private TMP_Text viewLabel;
+        [Tooltip("Cycles the map (shown only when there is more than one).")]
+        [SerializeField] private MapCatalog maps;
+        [SerializeField] private Button mapButton;
+        [SerializeField] private TMP_Text mapLabel;
         [SerializeField] private GameObject customWordsGroup;
         [SerializeField] private TMP_InputField customWordsField;
         [SerializeField] private TMP_Text customWordCountText;
@@ -40,6 +44,8 @@ namespace Scrubble.UI
             chatFilterToggle.onValueChanged.AddListener(controller.SetChatFilterEnabled);
             sabotageButton.onClick.AddListener(controller.CycleSabotageMode);
             viewButton.onClick.AddListener(controller.CycleViewMode);
+            mapButton.onClick.AddListener(controller.CycleMap);
+            mapButton.transform.parent.gameObject.SetActive(maps.Count > 1); // Nothing to choose with a single map.
             customWordsField.onEndEdit.AddListener(text => controller.SetCustomWords(text));
         }
 
@@ -59,6 +65,8 @@ namespace Scrubble.UI
             sabotageButton.interactable = editable;
             viewLabel.text = MatchText.ViewButton(settings.View);
             viewButton.interactable = editable;
+            mapLabel.text = MatchText.MapButton(maps.NameOf(MapChoice.Clamp(settings.Map, maps.Count)));
+            mapButton.interactable = editable;
 
             // Custom words stay private to the host; others only see how many there are.
             customWordsGroup.SetActive(editable);

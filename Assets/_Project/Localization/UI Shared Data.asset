@@ -727,6 +727,14 @@ MonoBehaviour:
     m_Key: BlockedNoBat
     m_Metadata:
       m_Items: []
+  - m_Id: 242150968123392
+    m_Key: MapButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 242151026843648
+    m_Key: MapRandom
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

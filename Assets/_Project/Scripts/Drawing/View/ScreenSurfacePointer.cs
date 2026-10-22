@@ -14,6 +14,9 @@ namespace Scrubble.Drawing
         [Tooltip("Camera used to cast pointer rays; Camera.main if empty.")]
         [SerializeField] private Camera rayCamera;
 
+        /// <summary>Points the pointer at another screen quad (when the map changes).</summary>
+        public void SetSurface(Transform screen) => surface = screen;
+
         public override bool TryGetNormalizedPoint(Vector2 screenPosition, bool clampToCanvas, out Vector2 normalized)
         {
             normalized = default;

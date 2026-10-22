@@ -23,7 +23,7 @@ namespace Scrubble.EditorTools
 
         /// <summary>Adds the controller to the match object and builds the local/world pieces around it.</summary>
         private static SabotageRefs BuildSabotage(GameObject match, MatchController controller, MatchNetworkState state, MatchRoster roster,
-            CameraModeController cameraController, TheaterRefs theater)
+            CameraModeController cameraController, TheaterRefs theater, MapLoader maps)
         {
             var config = AssetDatabase.LoadAssetAtPath<SabotageConfig>(SabotageConfigPath);
             int avatarLayer = EnsureLayer(AvatarLayerName);
@@ -43,61 +43,58 @@ namespace Scrubble.EditorTools
             pickupVisuals.transform.SetParent(root.transform, false);
             var shake = cameraController.gameObject.AddComponent<ScreenShake>();
 
-            Material tomato = ToonMaterial("Toon_Tomato", new Color(0.86f, 0.14f, 0.1f));
-            Material leaf = ToonMaterial("Toon_Leaf", new Color(0.25f, 0.6f, 0.2f));
-            Material bomb = ToonMaterial("Toon_ShakeBomb", new Color(0.42f, 0.2f, 0.62f));
-            Material fuse = ToonMaterial("Toon_Fuse", new Color(0.15f, 0.12f, 0.1f));
-            Material cabbage = ToonMaterial("Toon_Cabbage", new Color(0.55f, 0.8f, 0.38f));
-            Material crate = ToonMaterial("Toon_Crate", new Color(0.62f, 0.45f, 0.26f));
-            Material poop = ToonMaterial("Toon_Poop", new Color(0.4f, 0.24f, 0.1f));
             Material stinkLine = ToonMaterial("Toon_StinkLine", new Color(0.45f, 0.8f, 0.2f));
-            Material batWood = ToonMaterial("Toon_BatWood", new Color(0.82f, 0.64f, 0.36f));
-            Material batGrip = ToonMaterial("Toon_BatGrip", new Color(0.16f, 0.12f, 0.12f));
+            itemMaterial = null; // Recreate the shared item materials with the current settings.
+            Mesh tomatoMesh = TomatoMesh();
 
             GameObject tomatoTemplate = Template("Tomato Template", projectiles.transform);
-            Prop(PrimitiveType.Sphere, tomatoTemplate.transform, Vector3.zero, new Vector3(0.22f, 0.2f, 0.22f), tomato);
-            Prop(PrimitiveType.Sphere, tomatoTemplate.transform, new Vector3(0f, 0.1f, 0f), new Vector3(0.1f, 0.03f, 0.1f), leaf);
+            ItemObject("Tomato", tomatoTemplate.transform, tomatoMesh);
 
             GameObject bombTemplate = Template("Shake Bomb Template", projectiles.transform);
-            Prop(PrimitiveType.Sphere, bombTemplate.transform, Vector3.zero, Vector3.one * 0.24f, bomb);
-            Prop(PrimitiveType.Cylinder, bombTemplate.transform, new Vector3(0f, 0.14f, 0f), new Vector3(0.04f, 0.05f, 0.04f), fuse);
+            ItemObject("Bomb", bombTemplate.transform, BombMesh());
+            ItemObject("Spark", bombTemplate.transform, SparkMesh(), spark: true);
 
-            // Impacts: a flat red splat facing the hit normal; a purple puff for the shake bomb.
+            // Impacts: a splat facing the hit normal; a purple burst for the shake bomb.
             GameObject splatTemplate = Template("Tomato Splat Template", projectiles.transform);
-            Prop(PrimitiveType.Sphere, splatTemplate.transform, Vector3.zero, new Vector3(0.5f, 0.5f, 0.05f), tomato);
+            ItemObject("Splat", splatTemplate.transform, SplatMesh("TomatoSplat", "d62a1c", "ff9a8a", 3));
             GameObject puffTemplate = Template("Shake Puff Template", projectiles.transform);
-            Prop(PrimitiveType.Sphere, puffTemplate.transform, Vector3.zero, Vector3.one * 0.7f, bomb);
+            ItemObject("Puff", puffTemplate.transform, PuffMesh());
 
-            // Poop: a little swirl for flying, a brown splat on impact.
+            // Poop: the swirl (with eyes) for flying, a brown splat on impact.
+            Mesh poopMesh = PoopMesh();
             GameObject poopTemplate = Template("Poop Template", projectiles.transform);
-            PoopSwirl(poopTemplate.transform, poop, 1f);
+            ItemObject("Poop", poopTemplate.transform, poopMesh);
             GameObject poopSplatTemplate = Template("Poop Splat Template", projectiles.transform);
-            Prop(PrimitiveType.Sphere, poopSplatTemplate.transform, Vector3.zero, new Vector3(0.55f, 0.55f, 0.06f), poop);
-            Prop(PrimitiveType.Sphere, poopSplatTemplate.transform, new Vector3(0.22f, 0.12f, 0f), new Vector3(0.16f, 0.16f, 0.05f), poop);
-            Prop(PrimitiveType.Sphere, poopSplatTemplate.transform, new Vector3(-0.2f, -0.15f, 0f), new Vector3(0.12f, 0.12f, 0.05f), poop);
+            ItemObject("Splat", poopSplatTemplate.transform, SplatMesh("PoopSplat", "6e4120", "a06a38", 8));
 
             // Pickup props, resting on the floor at their origin.
             GameObject crateTemplate = Template("Pickup Crate", pickupVisuals.transform);
-            Prop(PrimitiveType.Cube, crateTemplate.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.42f, 0.24f, 0.32f), crate);
+            ItemObject("Crate", crateTemplate.transform, CrateMesh());
             for (int i = 0; i < 3; i++)
-                Prop(PrimitiveType.Sphere, crateTemplate.transform, new Vector3(-0.12f + i * 0.12f, 0.28f, 0f), new Vector3(0.12f, 0.11f, 0.12f), tomato);
+                ItemObject("Tomato", crateTemplate.transform, tomatoMesh, position: new Vector3(-0.12f + i * 0.12f, 0.19f, 0f), scale: Vector3.one * 0.75f);
             GameObject cabbageTemplate = Template("Pickup Cabbage", pickupVisuals.transform);
-            Prop(PrimitiveType.Sphere, cabbageTemplate.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.34f, 0.3f, 0.34f), cabbage);
+            ItemObject("Cabbage", cabbageTemplate.transform, CabbageMesh());
             GameObject bigTomatoTemplate = Template("Pickup Big Tomato", pickupVisuals.transform);
-            Prop(PrimitiveType.Sphere, bigTomatoTemplate.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.34f, 0.3f, 0.34f), tomato);
-            Prop(PrimitiveType.Sphere, bigTomatoTemplate.transform, new Vector3(0f, 0.31f, 0f), new Vector3(0.14f, 0.04f, 0.14f), leaf);
+            ItemObject("Tomato", bigTomatoTemplate.transform, tomatoMesh, position: new Vector3(0f, 0.15f, 0f), scale: Vector3.one * 1.5f);
 
             // The poop pile pickup (with a few green stink lines) and the bat lying on the floor.
             GameObject poopPileTemplate = Template("Pickup Poop Pile", pickupVisuals.transform);
-            PoopSwirl(poopPileTemplate.transform, poop, 1.5f);
+            ItemObject("Poop", poopPileTemplate.transform, poopMesh, scale: Vector3.one * 1.5f);
             for (int i = 0; i < 3; i++)
-                Prop(PrimitiveType.Cylinder, poopPileTemplate.transform, new Vector3(-0.12f + i * 0.12f, 0.55f, 0f), new Vector3(0.018f, 0.12f, 0.018f), stinkLine);
+                Prop(PrimitiveType.Cylinder, poopPileTemplate.transform, new Vector3(-0.12f + i * 0.12f, 0.62f, 0f), new Vector3(0.018f, 0.12f, 0.018f), stinkLine);
+            Mesh batMesh = BatMesh();
             GameObject batPickupTemplate = Template("Pickup Bat", pickupVisuals.transform);
-            Transform lyingBat = Pivot("Lying Bat", batPickupTemplate.transform, new Vector3(0f, 0.075f, 0f));
+            Transform lyingBat = Pivot("Lying Bat", batPickupTemplate.transform, new Vector3(0f, 0.05f, 0f));
             lyingBat.localRotation = Quaternion.Euler(0f, 30f, 90f);
-            BatModel(lyingBat, batWood, batGrip, 1f);
+            ItemObject("Bat", lyingBat, batMesh);
             GameObject batTemplate = Template("Bat Template", root.transform);
-            BatModel(batTemplate.transform, batWood, batGrip, 1f);
+            ItemObject("Bat", batTemplate.transform, batMesh);
+
+            // Droplet / puff bursts for impacts and coughs: one inactive particle template, cloned per burst.
+            var bursts = new GameObject("Bursts").AddComponent<BurstEffects>();
+            bursts.transform.SetParent(root.transform, false);
+            ParticleSystem burstTemplate = BuildBurstTemplate(bursts.transform);
+            Wire(bursts, ("template", burstTemplate));
 
             // Stink cloud: one particle system template with the soft smoke material.
             ParticleSystem smokeTemplate = BuildSmokeTemplate(root.transform);
@@ -107,7 +104,7 @@ namespace Scrubble.EditorTools
             var items = root.AddComponent<ItemSelection>();
             var batVisuals = root.AddComponent<BatVisuals>();
 
-            spawner.Configure(theater.PickupSurfaces, theater.Bounds, 1 << theater.EnvironmentLayer);
+            spawner.Configure(maps, 1 << theater.EnvironmentLayer);
             EditorUtility.SetDirty(spawner);
             Wire(world, ("pickupSpawner", spawner));
             SetLayerMask(world, "hitMask", hitMask);
@@ -115,7 +112,7 @@ namespace Scrubble.EditorTools
             Wire(sabotage, ("controller", controller), ("state", state), ("config", config), ("world", world));
             Wire(projectiles, ("sabotage", sabotage), ("tomatoTemplate", tomatoTemplate), ("shakeBombTemplate", bombTemplate),
                 ("tomatoSplatTemplate", splatTemplate), ("shakePuffTemplate", puffTemplate),
-                ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate));
+                ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
                 new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate });
@@ -137,23 +134,56 @@ namespace Scrubble.EditorTools
             return new SabotageRefs { Controller = sabotage, Aim = aim, Pickups = pickupInput, Items = items, Shake = shake };
         }
 
-        /// <summary>A little soft-serve swirl of poop: three stacked, shrinking blobs with a curled tip.</summary>
-        private static void PoopSwirl(Transform parent, Material poop, float scale)
+        /// <summary>A one-shot spray of small soft droplets (tinted per burst) that arc down under gravity and shrink away.</summary>
+        private static ParticleSystem BuildBurstTemplate(Transform parent)
         {
-            Prop(PrimitiveType.Sphere, parent, new Vector3(0f, 0.07f, 0f) * scale, new Vector3(0.26f, 0.14f, 0.26f) * scale, poop);
-            Prop(PrimitiveType.Sphere, parent, new Vector3(0f, 0.16f, 0f) * scale, new Vector3(0.2f, 0.12f, 0.2f) * scale, poop);
-            Prop(PrimitiveType.Sphere, parent, new Vector3(0.01f, 0.24f, 0f) * scale, new Vector3(0.13f, 0.1f, 0.13f) * scale, poop);
-            Prop(PrimitiveType.Sphere, parent, new Vector3(0.03f, 0.3f, 0f) * scale, new Vector3(0.05f, 0.07f, 0.05f) * scale, poop);
-        }
+            var go = new GameObject("Burst Template");
+            go.transform.SetParent(parent, false);
+            var system = go.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        /// <summary>A baseball bat standing up from the origin (grip at the bottom), about 0.95 m long.</summary>
-        private static void BatModel(Transform parent, Material wood, Material grip, float scale)
-        {
-            Prop(PrimitiveType.Sphere, parent, Vector3.zero, Vector3.one * 0.075f * scale, grip);
-            Prop(PrimitiveType.Cylinder, parent, new Vector3(0f, 0.2f, 0f) * scale, new Vector3(0.04f, 0.2f, 0.04f) * scale, grip);
-            Prop(PrimitiveType.Cylinder, parent, new Vector3(0f, 0.45f, 0f) * scale, new Vector3(0.055f, 0.06f, 0.055f) * scale, wood);
-            Prop(PrimitiveType.Cylinder, parent, new Vector3(0f, 0.68f, 0f) * scale, new Vector3(0.082f, 0.26f, 0.082f) * scale, wood);
-            Prop(PrimitiveType.Sphere, parent, new Vector3(0f, 0.94f, 0f) * scale, new Vector3(0.164f, 0.09f, 0.164f) * scale, wood);
+            ParticleSystem.MainModule main = system.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.duration = 0.5f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
+            main.gravityModifier = 1.1f;
+            main.maxParticles = 80;
+
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = 0f;
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 50f;
+            shape.radius = 0.06f;
+
+            ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.7f, 0.8f), new Keyframe(1f, 0f)));
+
+            // Round droplets: the smoke material's lumpy edge turns small particles into triangles, so this one has none.
+            const string path = MaterialFolder + "/BurstPuff.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Scrubble/SmokePuff"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetFloat("_Wobble", 0f);
+            material.SetFloat("_Softness", 0.35f);
+            EditorUtility.SetDirty(material);
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            go.SetActive(false);
+            return system;
         }
 
         /// <summary>The stink smoke: rising soft green puffs from a disc on the ground, drifting with a little noise.</summary>

@@ -21,13 +21,13 @@ namespace Scrubble.EditorTools
         private const string AvatarConfigPath = ConfigFolder + "/AvatarConfig.asset";
         private const string CameraRigConfigPath = ConfigFolder + "/CameraRigConfig.asset";
 
-        private const string EnvironmentLayerName = "Environment";
+        internal const string EnvironmentLayerName = "Environment";
         private const string AvatarLayerName = "Avatar";
 
         private static readonly Color FeetColor = new(0.22f, 0.2f, 0.24f);
 
         /// <summary>Adds a named layer if missing and returns its index.</summary>
-        private static int EnsureLayer(string layerName)
+        internal static int EnsureLayer(string layerName)
         {
             var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
             SerializedProperty layers = tagManager.FindProperty("layers");
@@ -51,24 +51,34 @@ namespace Scrubble.EditorTools
             return 0;
         }
 
-        /// <summary>Creates (or updates) a Scrubble/ToonPlaceholder material with the given color.</summary>
-        private static Material ToonMaterial(string name, Color color, bool useVertexColor = false)
+        /// <summary>Creates (or updates) a Scrubble/Toon material with the given colour and options (anything not given is reset to its default).</summary>
+        internal static Material ToonMaterial(string name, Color color, bool useVertexColor = false, Texture2D map = null, Vector2? tiling = null,
+            float outline = 0f, bool doubleSided = false, float specular = 0f, Color? emission = null, float rim = 0.15f, float ambient = 0.45f)
         {
             string path = $"{MaterialFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
-                material = new Material(Shader.Find("Scrubble/ToonPlaceholder"));
+                material = new Material(Shader.Find("Scrubble/Toon"));
                 AssetDatabase.CreateAsset(material, path);
             }
 
             material.SetColor("_BaseColor", color);
             material.SetFloat("_UseVertexColor", useVertexColor ? 1f : 0f);
+            material.SetTexture("_BaseMap", map);
+            material.SetTextureScale("_BaseMap", tiling ?? Vector2.one);
+            material.SetFloat("_OutlineWidth", outline);
+            material.SetFloat("_Cull", doubleSided ? 0f : 2f);
+            material.SetFloat("_SpecStrength", specular);
+            material.SetColor("_EmissionColor", emission ?? Color.black);
+            material.SetFloat("_RimStrength", rim);
+            material.SetFloat("_AmbientStrength", ambient);
+            material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             return material;
         }
 
-        private static Material ScreenMaterial()
+        internal static Material ScreenMaterial()
         {
             const string path = MaterialFolder + "/CanvasScreen.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -188,12 +198,12 @@ namespace Scrubble.EditorTools
         /// </summary>
         private static AvatarRig BuildAvatarVisuals(GameObject root, AvatarConfig config)
         {
-            Material bodyMaterial = ToonMaterial("Toon_AvatarBody", Color.white, useVertexColor: true);
-            Material partMaterial = ToonMaterial("Toon_AvatarPart", Color.white);
+            Material bodyMaterial = ToonMaterial("Toon_AvatarBody", Color.white, useVertexColor: true, outline: 0.018f);
+            Material partMaterial = ToonMaterial("Toon_AvatarPart", Color.white, outline: 0.018f);
             Material eyeMaterial = ToonMaterial("Toon_Eye", new Color(0.96f, 0.96f, 0.94f));
             Material pupilMaterial = ToonMaterial("Toon_Pupil", new Color(0.05f, 0.05f, 0.07f));
-            Material feetMaterial = ToonMaterial("Toon_Feet", FeetColor);
-            Material clawMaterial = ToonMaterial("Toon_Claw", new Color(0.9f, 0.88f, 0.8f));
+            Material feetMaterial = ToonMaterial("Toon_Feet", FeetColor, outline: 0.018f);
+            Material clawMaterial = ToonMaterial("Toon_Claw", new Color(0.9f, 0.88f, 0.8f), outline: 0.018f);
             Mesh eggMesh = SaveEggMesh();
             var tinted = new List<Object>();
             var accents = new List<Object>();
@@ -260,7 +270,7 @@ namespace Scrubble.EditorTools
             return foot;
         }
 
-        private static Transform Pivot(string name, Transform parent, Vector3 localPosition)
+        internal static Transform Pivot(string name, Transform parent, Vector3 localPosition)
         {
             Transform pivot = new GameObject(name).transform;
             pivot.SetParent(parent, false);
@@ -283,7 +293,7 @@ namespace Scrubble.EditorTools
             return renderer;
         }
 
-        private static void SetLayerRecursively(GameObject target, int layer)
+        internal static void SetLayerRecursively(GameObject target, int layer)
         {
             target.layer = layer;
             foreach (Transform child in target.transform)
@@ -297,14 +307,21 @@ namespace Scrubble.EditorTools
             EditorUtility.SetDirty(networkObject);
         }
 
-        private static void SetFloat(Object target, string field, float value)
+        internal static void SetFloat(Object target, string field, float value)
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).floatValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetVector2(Object target, string field, Vector2 value)
+        internal static void SetVector3(Object target, string field, Vector3 value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).vector3Value = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void SetVector2(Object target, string field, Vector2 value)
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).vector2Value = value;

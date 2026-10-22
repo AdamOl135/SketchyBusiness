@@ -79,7 +79,14 @@ namespace Scrubble.UI
             if (screenShake != null)
                 screenShake.Shake(0.3f, 0.5f * sabotage.Intensity);
             if (PlayerAvatar.Local != null)
+            {
                 PlayerAvatar.Local.Animator.PlayCough();
+                if (BurstEffects.Instance != null)
+                {
+                    Transform body = PlayerAvatar.Local.transform;
+                    BurstEffects.Instance.Spawn(body.position + Vector3.up * 0.9f + body.forward * 0.35f, body.forward, new Color(0.55f, 0.85f, 0.25f), 12, 0.6f);
+                }
+            }
         }
     }
 }

@@ -13,8 +13,7 @@ namespace Scrubble.World
     public sealed class DrawerStation : MonoBehaviour
     {
         [SerializeField] private MatchNetworkState state;
-        [SerializeField] private DrawingPodium podium;
-        [SerializeField] private SpawnArea spawnArea;
+        [SerializeField] private MapLoader maps;
         [SerializeField] private CameraModeController cameraController;
 
         private NetworkSessionBehaviour session;
@@ -51,6 +50,7 @@ namespace Scrubble.World
 
             if (shouldDraw && !atStation)
             {
+                DrawingPodium podium = maps.Current.Podium;
                 Transform stand = podium.StandPoint;
                 avatar.Motor.Teleport(stand.position, stand.eulerAngles.y);
                 avatar.Motor.Locked = true;
@@ -60,6 +60,7 @@ namespace Scrubble.World
             else if (!shouldDraw && atStation)
             {
                 avatar.Motor.Locked = false;
+                SpawnArea spawnArea = maps.Current.SpawnArea;
                 avatar.Motor.Teleport(spawnArea.RandomPoint(), spawnArea.FacingYaw);
                 cameraController.ExitDrawing();
                 atStation = false;

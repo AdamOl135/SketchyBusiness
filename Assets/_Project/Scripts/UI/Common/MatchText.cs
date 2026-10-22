@@ -111,6 +111,9 @@ namespace Scrubble.UI
 
         public static string ViewButton(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewFirstPerson" : "ViewThirdPerson");
 
+        /// <summary>The map button: the chosen map's name, or Random.</summary>
+        public static string MapButton(string mapName) => Loc.Format("MapButton", mapName ?? Loc.Get("MapRandom"));
+
         public static string SabotageButton(SabotageMode mode) => Loc.Get(mode switch
         {
             SabotageMode.Low => "SabotageLow",

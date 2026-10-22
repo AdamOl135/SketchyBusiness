@@ -26,6 +26,8 @@ namespace Scrubble.Gameplay
         [SerializeField] private WordLibrary library;
         [Tooltip("Accessories players may wear (the host rejects unknown ones).")]
         [SerializeField] private AccessoryCatalog accessories;
+        [Tooltip("The maps the host can pick from.")]
+        [SerializeField] private MapCatalog maps;
 
         [Tooltip("Launch flag that makes a joining client ready up automatically (testing).")]
         [SerializeField] private string autoReadyFlag = "-ready";
@@ -233,6 +235,15 @@ namespace Scrubble.Gameplay
                 return;
             MatchSettings settings = machine.Settings;
             settings.View = ViewModes.Next(settings.View);
+            ApplySettings(settings);
+        }
+
+        public void CycleMap()
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.Map = MapChoice.Next(settings.Map, maps.Count);
             ApplySettings(settings);
         }
 
@@ -460,7 +471,26 @@ namespace Scrubble.Gameplay
         private void PublishState()
         {
             if (machine != null)
-                state.ServerPublish(machine, turnSerial, picker.CustomWordCount);
+                state.ServerPublish(machine, turnSerial, picker.CustomWordCount, ResolveActiveMap());
+        }
+
+        private int activeMap;
+        private MatchPhase lastPublishedPhase = MatchPhase.Lobby;
+
+        /// <summary>
+        /// The map everyone has loaded: the host's pick, or for Random one drawn when the match leaves the lobby (so the lobby
+        /// keeps showing the map people are already standing in).
+        /// </summary>
+        private int ResolveActiveMap()
+        {
+            int choice = MapChoice.Clamp(machine.Settings.Map, maps.Count);
+            if (choice != MapChoice.Random)
+                activeMap = choice;
+            else if (machine.Phase != MatchPhase.Lobby && lastPublishedPhase == MatchPhase.Lobby)
+                activeMap = MapChoice.Resolve(choice, maps.Count, new System.Random());
+            activeMap = Mathf.Clamp(activeMap, 0, Mathf.Max(0, maps.Count - 1));
+            lastPublishedPhase = machine.Phase;
+            return activeMap;
         }
 
         private void PublishRoster()

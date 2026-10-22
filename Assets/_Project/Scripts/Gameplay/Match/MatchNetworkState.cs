@@ -14,6 +14,8 @@ namespace Scrubble.Gameplay
     /// </summary>
     public sealed class MatchNetworkState : NetworkBehaviour
     {
+        // Declared first so the map swap reaches a client before the phase change that follows it in the same update.
+        private readonly NetworkVariable<int> activeMap = new();
         private readonly NetworkVariable<MatchPhase> phase = new(MatchPhase.Lobby);
         private readonly NetworkVariable<double> phaseEndsAt = new();
         private readonly NetworkVariable<int> roundIndex = new();
@@ -41,6 +43,8 @@ namespace Scrubble.Gameplay
         public LobbyReturnReason LobbyReturnReason => lobbyReturnReason.Value;
         public MatchSettings Settings => settings.Value.ToSettings();
         public int CustomWordCount => customWordCount.Value;
+        /// <summary>Index of the map every peer has loaded (the host resolves Random).</summary>
+        public int ActiveMap => activeMap.Value;
         public bool IsActive => IsSpawned;
 
         public float RemainingSeconds =>
@@ -59,6 +63,7 @@ namespace Scrubble.Gameplay
             lobbyReturnReason.OnValueChanged += OnLobbyReturnChanged;
             settings.OnValueChanged += OnSettingsChanged;
             customWordCount.OnValueChanged += OnIntChanged;
+            activeMap.OnValueChanged += OnIntChanged;
             Changed?.Invoke();
         }
 
@@ -75,10 +80,11 @@ namespace Scrubble.Gameplay
             lobbyReturnReason.OnValueChanged -= OnLobbyReturnChanged;
             settings.OnValueChanged -= OnSettingsChanged;
             customWordCount.OnValueChanged -= OnIntChanged;
+            activeMap.OnValueChanged -= OnIntChanged;
         }
 
         /// <summary>Host only: copy the machine's public state.</summary>
-        internal void ServerPublish(MatchStateMachine machine, int serial, int customWords)
+        internal void ServerPublish(MatchStateMachine machine, int serial, int customWords, int map)
         {
             phase.Value = machine.Phase;
             phaseEndsAt.Value = machine.PhaseEndsAt;
@@ -91,6 +97,7 @@ namespace Scrubble.Gameplay
             lobbyReturnReason.Value = machine.LastLobbyReturnReason;
             settings.Value = NetMatchSettings.From(machine.Settings);
             customWordCount.Value = customWords;
+            activeMap.Value = map;
         }
 
         private static FixedString128Bytes ToFixed(string text)

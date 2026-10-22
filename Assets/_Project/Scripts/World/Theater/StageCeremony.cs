@@ -18,11 +18,7 @@ namespace Scrubble.World
         [SerializeField] private MatchRoster roster;
         [SerializeField] private CameraModeController cameraController;
         [SerializeField] private CameraRigConfig cameraConfig;
-        [Tooltip("Camera pose looking at the stage.")]
-        [SerializeField] private Transform cameraPose;
-        [Tooltip("1st, 2nd, 3rd place spots on the stage.")]
-        [SerializeField] private TeleportZone[] places;
-        [SerializeField] private SpawnArea spawnArea;
+        [SerializeField] private MapLoader maps;
 
         private readonly List<(PlayerId, int)> scores = new();
         private NetworkSessionBehaviour session;
@@ -52,7 +48,7 @@ namespace Scrubble.World
 
             if (gameOver && !viewing)
             {
-                cameraController.HoldPose(cameraPose, cameraConfig.FollowFieldOfView);
+                cameraController.HoldPose(maps.Current.CeremonyPose, cameraConfig.FollowFieldOfView);
                 viewing = true;
             }
             else if (!gameOver && viewing)
@@ -68,13 +64,15 @@ namespace Scrubble.World
             int place = gameOver ? PlaceOf(session.LocalPlayerId) : -1;
             if (place >= 0 && !onStage)
             {
-                local.Motor.Teleport(places[place].Position, places[place].FacingYaw);
+                TeleportZone spot = maps.Current.StagePlaces[place];
+                local.Motor.Teleport(spot.Position, spot.FacingYaw);
                 local.Motor.Locked = true;
                 onStage = true;
             }
             else if (place < 0 && onStage)
             {
                 local.Motor.Locked = false;
+                SpawnArea spawnArea = maps.Current.SpawnArea;
                 local.Motor.Teleport(spawnArea.RandomPoint(), spawnArea.FacingYaw);
                 onStage = false;
             }
@@ -88,6 +86,7 @@ namespace Scrubble.World
                 scores.Add((entry.PlayerId, entry.Score));
 
             List<Standing> standings = ScoreBoard.Rank(scores);
+            TeleportZone[] places = maps.Current.StagePlaces;
             for (int i = 0; i < standings.Count && i < places.Length; i++)
             {
                 if (standings[i].Player == player)

@@ -10,8 +10,7 @@ namespace Scrubble.World
     /// </summary>
     public sealed class PickupSpawner : MonoBehaviour
     {
-        [SerializeField] private PickupSpawnSurface[] surfaces;
-        [SerializeField] private TheaterBounds bounds;
+        [SerializeField] private MapLoader maps;
         [Tooltip("Geometry a pickup must not overlap, and that it can rest on.")]
         [SerializeField] private LayerMask blockingMask;
         [Tooltip("Free space needed around a pickup (sphere radius).")]
@@ -20,12 +19,26 @@ namespace Scrubble.World
         [SerializeField] private float dropDistance = 0.8f;
         [SerializeField] private int maxAttempts = 40;
 
-        public void Configure(PickupSpawnSurface[] spawnSurfaces, TheaterBounds theaterBounds, LayerMask mask)
+        private PickupSpawnSurface[] fixedSurfaces;
+        private TheaterBounds fixedBounds;
+
+        /// <summary>Uses the places of whichever map is loaded.</summary>
+        public void Configure(MapLoader mapLoader, LayerMask mask)
         {
-            surfaces = spawnSurfaces;
-            bounds = theaterBounds;
+            maps = mapLoader;
             blockingMask = mask;
         }
+
+        /// <summary>Uses fixed surfaces and bounds (no map loader), for tests.</summary>
+        public void Configure(PickupSpawnSurface[] spawnSurfaces, TheaterBounds theaterBounds, LayerMask mask)
+        {
+            fixedSurfaces = spawnSurfaces;
+            fixedBounds = theaterBounds;
+            blockingMask = mask;
+        }
+
+        private PickupSpawnSurface[] surfaces => fixedSurfaces ?? maps.Current.PickupSurfaces;
+        private TheaterBounds bounds => fixedBounds != null ? fixedBounds : maps.Current.Bounds;
 
         public bool TryPickSpot(System.Random random, IReadOnlyList<Vector3> avoid, float spacing, out Vector3 spot)
         {

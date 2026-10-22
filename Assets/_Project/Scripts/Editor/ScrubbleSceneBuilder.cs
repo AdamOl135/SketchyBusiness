@@ -40,6 +40,8 @@ namespace Scrubble.EditorTools
         private const string DrawingConfigPath = ConfigFolder + "/DrawingConfig.asset";
         private const string PalettePath = ConfigFolder + "/ColorPalette.asset";
         private const string MatchRulesPath = ConfigFolder + "/MatchRulesConfig.asset";
+        private const string MapCatalogPath = ConfigFolder + "/MapCatalog.asset";
+        private const string MapFolder = Root + "/Maps";
         private const string SabotageConfigPath = ConfigFolder + "/SabotageConfig.asset";
         private const string WordPackPath = ContentFolder + "/Words/WordPack_en.asset";
         private const string WordListPath = ContentFolder + "/Words/en/default.txt";
@@ -277,7 +279,7 @@ namespace Scrubble.EditorTools
 
         // ---------- Serialization ----------
 
-        private static void Wire(Object target, params (string field, Object value)[] assignments)
+        internal static void Wire(Object target, params (string field, Object value)[] assignments)
         {
             var serialized = new SerializedObject(target);
             foreach ((string field, Object value) in assignments)
@@ -293,7 +295,7 @@ namespace Scrubble.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void WireArray(Object target, string field, Object[] values)
+        internal static void WireArray(Object target, string field, Object[] values)
         {
             var serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(field);
@@ -303,7 +305,7 @@ namespace Scrubble.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetBool(Object target, string field, bool value)
+        internal static void SetBool(Object target, string field, bool value)
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).boolValue = value;

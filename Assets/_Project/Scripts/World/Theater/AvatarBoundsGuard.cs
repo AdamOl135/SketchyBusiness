@@ -28,11 +28,7 @@ namespace Scrubble.World
     public sealed class AvatarBoundsGuard : NetworkBehaviour
     {
         [SerializeField] private AvatarConfig config;
-        [SerializeField] private TheaterBounds bounds;
-        [SerializeField] private SpawnArea spawnArea;
-        [SerializeField] private DrawingPodium podium;
-        [Tooltip("Other legitimate teleport targets (stage places at game over).")]
-        [SerializeField] private TeleportZone[] extraZones;
+        [SerializeField] private MapLoader maps;
 
         private readonly Dictionary<PlayerAvatar, Vector3> lastPositions = new();
         private readonly List<PlayerAvatar> stale = new();
@@ -58,8 +54,10 @@ namespace Scrubble.World
             bool hadPrevious = lastPositions.TryGetValue(avatar, out Vector3 previous);
             lastPositions[avatar] = position;
 
-            bool outside = !bounds.Contains(position);
-            bool legitTeleport = spawnArea.Contains(position) || podium.Contains(position) || InExtraZone(position);
+            MapRoot map = maps.Current;
+            SpawnArea spawnArea = map.SpawnArea;
+            bool outside = !map.Bounds.Contains(position);
+            bool legitTeleport = spawnArea.Contains(position) || map.Podium.Contains(position) || InExtraZone(map.StagePlaces, position);
             bool tooFast = hadPrevious && !legitTeleport &&
                            MovementCheck.IsTooFast(previous, position, config.CheckIntervalSeconds, maxSpeed);
             if (!outside && !tooFast)
@@ -71,11 +69,11 @@ namespace Scrubble.World
             lastPositions[avatar] = target;
         }
 
-        private bool InExtraZone(Vector3 position)
+        private static bool InExtraZone(TeleportZone[] zones, Vector3 position)
         {
-            if (extraZones == null)
+            if (zones == null)
                 return false;
-            foreach (TeleportZone zone in extraZones)
+            foreach (TeleportZone zone in zones)
             {
                 if (zone != null && zone.Contains(position))
                     return true;

@@ -730,6 +730,14 @@ MonoBehaviour:
     m_Localized: You're not holding the bat
     m_Metadata:
       m_Items: []
+  - m_Id: 242150968123392
+    m_Localized: 'Map: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 242151026843648
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

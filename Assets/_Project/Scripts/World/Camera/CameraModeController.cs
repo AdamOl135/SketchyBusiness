@@ -26,9 +26,11 @@ namespace Scrubble.World
         [SerializeField] private CameraRigConfig config;
         [Tooltip("Geometry the follow camera must not pass through.")]
         [SerializeField] private LayerMask collisionMask;
-        [Tooltip("Centre of the screen (for 'look at screen').")]
-        [SerializeField] private Transform screenFocus;
-        [SerializeField] private Transform overviewPose;
+        [Tooltip("The loaded map: its screen (for 'look at screen') and the overview pose.")]
+        [SerializeField] private MapLoader maps;
+
+        private Transform screenFocus => maps.Current.Screen;
+        private Transform overviewPose => maps.Current.OverviewPose;
 
         [Header("Input")]
         [SerializeField] private InputActionReference lookAction;

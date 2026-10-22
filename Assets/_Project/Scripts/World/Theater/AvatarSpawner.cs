@@ -12,7 +12,7 @@ namespace Scrubble.World
     public sealed class AvatarSpawner : NetworkBehaviour
     {
         [SerializeField] private NetworkObject avatarPrefab;
-        [SerializeField] private SpawnArea spawnArea;
+        [SerializeField] private MapLoader maps;
 
         private readonly System.Random random = new();
         private NetworkSessionBehaviour session;
@@ -51,6 +51,7 @@ namespace Scrubble.World
             if (!NetworkManager.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject != null)
                 return;
 
+            SpawnArea spawnArea = maps.Current.SpawnArea;
             NetworkObject instance = Instantiate(avatarPrefab, spawnArea.RandomPoint(random), Quaternion.Euler(0f, spawnArea.FacingYaw, 0f));
             instance.SpawnAsPlayerObject(clientId, destroyWithScene: true);
             AssignIdentity(instance.GetComponent<PlayerAvatar>(), clientId);

@@ -45,6 +45,7 @@ namespace Scrubble.World
         [SerializeField] private GameObject shakePuffTemplate;
         [SerializeField] private GameObject poopTemplate;
         [SerializeField] private GameObject poopSplatTemplate;
+        [SerializeField] private BurstEffects bursts;
         [SerializeField] private float splatSeconds = 3f;
         [SerializeField] private float spinDegreesPerSecond = 540f;
 
@@ -151,6 +152,17 @@ namespace Scrubble.World
             }
             SpawnSplat(splatTemplate, impact.Point, impact.Normal, parent);
             Play(impactSound, impact.Point, 1f);
+
+            if (bursts != null)
+            {
+                (Color color, int count, float speed) = impact.Projectile switch
+                {
+                    SabotageKind.Tomato => (new Color(0.88f, 0.14f, 0.1f), 22, 1f),
+                    SabotageKind.Poop => (new Color(0.45f, 0.27f, 0.11f), 20, 0.9f),
+                    _ => (new Color(0.68f, 0.42f, 0.95f), 26, 1.6f)
+                };
+                bursts.Spawn(impact.Point, impact.Normal, color, count, speed);
+            }
         }
 
         private void HandleDenied(ushort requestId, SabotageDenial denial)
