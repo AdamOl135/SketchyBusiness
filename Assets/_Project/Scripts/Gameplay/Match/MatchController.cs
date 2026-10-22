@@ -31,6 +31,8 @@ namespace Scrubble.Gameplay
 
         [Tooltip("Launch flag that makes a joining client ready up automatically (testing).")]
         [SerializeField] private string autoReadyFlag = "-ready";
+        [Tooltip("Development aid: a host launched with this flag starts the match as soon as everyone is ready (for performance runs).")]
+        [SerializeField] private string autoStartFlag = "-autostart";
 
         // Host only.
         private readonly Dictionary<PlayerId, string> knownNames = new();
@@ -46,6 +48,7 @@ namespace Scrubble.Gameplay
         private int turnSerial;
         private float nextPingTime;
         private bool autoReadyPending;
+        private bool autoStartPending;
         private bool appearancePending;
         private PlayerAppearance lastSentAppearance;
 
@@ -62,6 +65,7 @@ namespace Scrubble.Gameplay
 
             if (IsServer)
             {
+                autoStartPending = CommandLineArgs.Has(autoStartFlag);
                 ServerInitialize();
             }
             else if (CommandLineArgs.Has(autoReadyFlag))
@@ -102,6 +106,12 @@ namespace Scrubble.Gameplay
                 return;
 
             machine.Tick();
+
+            if (autoStartPending && machine.CanStart() == StartError.None)
+            {
+                autoStartPending = false;
+                machine.TryStart();
+            }
 
             if (Time.unscaledTime >= nextPingTime)
             {

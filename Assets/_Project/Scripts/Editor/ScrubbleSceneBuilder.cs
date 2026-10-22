@@ -236,6 +236,7 @@ namespace Scrubble.EditorTools
             AssignSfxClips(sfx);
             audio.AddComponent<PlayerSettingsApplier>();
             audio.AddComponent<Scrubble.UI.FpsCounter>();
+            audio.AddComponent<Scrubble.UI.PerfLog>();
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
         }
 
