@@ -200,10 +200,12 @@ namespace Scrubble.World
             if (!Aiming && focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
                 TurnTowards(screenFocus.position - basePivot, deltaTime, config.MinPitch, config.MaxPitch);
 
-            // Only the point the camera follows is smoothed (so walking is soft). The view direction comes straight from the mouse,
-            // so the camera stops the moment the mouse does, with no drag.
+            // The camera is rigidly attached to the avatar sideways (the avatar already moves smoothly, so any extra smoothing only
+            // makes walking feel floaty); only height is eased, so stairs and jumps do not jerk the view. The view direction comes
+            // straight from the mouse, so the camera stops the moment the mouse does, with no drag.
             float smoothing = 1f - Mathf.Exp(-config.FollowSmoothing * deltaTime);
-            smoothedPivot = hasPivot ? Vector3.Lerp(smoothedPivot, basePivot, smoothing) : basePivot;
+            float easedHeight = hasPivot ? Mathf.Lerp(smoothedPivot.y, basePivot.y, 1f - Mathf.Exp(-config.HeightSmoothing * deltaTime)) : basePivot.y;
+            smoothedPivot = new Vector3(basePivot.x, easedHeight, basePivot.z);
             hasPivot = true;
             aimBlend = Mathf.Lerp(aimBlend, Aiming ? 1f : 0f, smoothing);
 
@@ -215,7 +217,9 @@ namespace Scrubble.World
             // tilts the view instead, rather than pulling the camera in towards the avatar.
             float feetY = target.transform.position.y;
             float lowestOrbit = -Mathf.Asin(Mathf.Clamp01((pivot.y - feetY - config.MinCameraHeight) / orbitDistance)) * Mathf.Rad2Deg;
-            Quaternion orbit = Quaternion.Euler(Mathf.Max(pitch, lowestOrbit), yaw, 0f);
+            float orbitPitch = Mathf.Max(pitch, lowestOrbit);
+            float extraLookUp = orbitPitch - pitch; // Degrees the view is tilted beyond the orbit.
+            Quaternion orbit = Quaternion.Euler(orbitPitch, yaw, 0f);
             Vector3 toCamera = -(orbit * Vector3.forward);
 
             // Walls still push the camera in, immediately; it eases back out once the way is clear.
@@ -236,7 +240,7 @@ namespace Scrubble.World
             {
                 transform.SetPositionAndRotation(desired, view);
             }
-            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, Mathf.Lerp(config.FollowFieldOfView, config.AimFieldOfView, aimBlend), smoothing);
+            viewCamera.fieldOfView = Mathf.Lerp(viewCamera.fieldOfView, Mathf.Lerp(config.FollowFieldOfView, config.AimFieldOfView, aimBlend) + Mathf.Min(config.LookUpFovBoostMax, extraLookUp * config.LookUpFovPerDegree), smoothing);
 
             target.Motor.ReferenceYaw = yaw;
         }
