@@ -94,11 +94,17 @@ namespace Scrubble.EditorTools
             GameObject bombPickupTemplate = Template("Pickup Bomb", pickupVisuals.transform);
             ItemObject("Bomb", bombPickupTemplate.transform, BombMesh(), position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
             ItemObject("Spark", bombPickupTemplate.transform, SparkMesh(), spark: true, position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
+            // The needle and the serum use the supplied models (a syringe and a purple stylized flask) when they are in the project, and
+            // the generated cartoon meshes otherwise.
             GameObject needlePickupTemplate = Template("Pickup Needle", pickupVisuals.transform);
-            ItemObject("Needle", needlePickupTemplate.transform, NeedleMesh(), position: new Vector3(0f, 0.06f, 0f), scale: Vector3.one * 1.2f,
-                rotation: Quaternion.Euler(0f, 30f, 90f));
+            Transform lyingSyringe = Pivot("Lying Syringe", needlePickupTemplate.transform, Vector3.zero);
+            lyingSyringe.localRotation = Quaternion.Euler(0f, 30f, 0f);
+            if (!PlaceModel(SyringePrefabPath, lyingSyringe, new Vector3(0.19f, 0.05f, 0f), Quaternion.Euler(0f, 0f, 90f), 2.4f))
+                ItemObject("Needle", needlePickupTemplate.transform, NeedleMesh(), position: new Vector3(0f, 0.06f, 0f), scale: Vector3.one * 1.2f,
+                    rotation: Quaternion.Euler(0f, 30f, 90f));
             GameObject serumPickupTemplate = Template("Pickup Serum", pickupVisuals.transform);
-            ItemObject("Serum", serumPickupTemplate.transform, SerumMesh(), position: new Vector3(0f, 0f, 0f), scale: Vector3.one * 1.1f);
+            if (!PlaceModel(FlaskPrefabPath, serumPickupTemplate.transform, Vector3.zero, Quaternion.identity, 0.55f, SerumFlaskMaterial()))
+                ItemObject("Serum", serumPickupTemplate.transform, SerumMesh(), position: new Vector3(0f, 0f, 0f), scale: Vector3.one * 1.1f);
 
             // Droplet / puff bursts for impacts and coughs: one inactive particle template, cloned per burst.
             var bursts = new GameObject("Bursts").AddComponent<BurstEffects>();
@@ -414,6 +420,47 @@ namespace Scrubble.EditorTools
 
             var blink = eyelids.gameObject.AddComponent<EyelidBlink>();
             Wire(blink, ("sabotage", sabotage), ("topLid", topLid), ("bottomLid", bottomLid), ("topImage", topImage), ("bottomImage", bottomImage));
+        }
+
+        private const string SyringePrefabPath = "Assets/Syringe_With_Water/Prefabs/Syringe_With_Water.prefab";
+        private const string FlaskPrefabPath = "Assets/StylizedFlasks/URP/Prefabs/Flasks_02.prefab";
+
+        /// <summary>Puts a supplied model prefab under <paramref name="parent"/>; false (nothing placed) if it is not in the project.</summary>
+        private static bool PlaceModel(string path, Transform parent, Vector3 localPosition, Quaternion localRotation, float scale, Material material = null)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+                return false;
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            instance.transform.SetLocalPositionAndRotation(localPosition, localRotation);
+            instance.transform.localScale = Vector3.one * scale;
+            foreach (Collider collider in instance.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            if (material != null)
+            {
+                foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = material;
+            }
+            return true;
+        }
+
+        /// <summary>The supplied flask, tinted and made to glow purple (the pack's flasks are teal, red and green).</summary>
+        private static Material SerumFlaskMaterial()
+        {
+            var source = AssetDatabase.LoadAssetAtPath<Material>("Assets/StylizedFlasks/URP/Materials/M_Flask_02.mat");
+            if (source == null)
+                return null;
+
+            const string path = MaterialFolder + "/Serum_Flask.mat";
+            AssetDatabase.DeleteAsset(path);
+            var material = new Material(source);
+            material.SetColor("_BaseColor", new Color(1f, 0.28f, 1f));
+            material.SetColor("_Color", new Color(1f, 0.28f, 1f));
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(1f, 0.08f, 1f) * 1.7f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         /// <summary>Half the screen in black with a soft edge towards the middle (the blinded eye).</summary>
