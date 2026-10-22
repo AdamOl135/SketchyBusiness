@@ -205,7 +205,7 @@ namespace Scrubble.EditorTools
             var found = new System.Collections.Generic.List<(int index, AudioClip clip)>();
             foreach (Sfx sfx in System.Enum.GetValues(typeof(Sfx)))
             {
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.ogg");
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.ogg") ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.wav") ?? AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.mp3");
                 if (clip != null)
                     found.Add(((int)sfx, clip));
             }

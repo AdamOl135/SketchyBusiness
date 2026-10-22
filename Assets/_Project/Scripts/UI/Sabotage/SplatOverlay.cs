@@ -87,8 +87,9 @@ namespace Scrubble.UI
             else
                 return;
 
-            if (SfxPlayer.Instance != null)
-                SfxPlayer.Instance.Play2D(impact.Projectile == SabotageKind.Poop ? Sfx.PoopSplat : Sfx.TomatoPlop, 1f);
+            // Poop's sound is the face hit, played with the impact itself (ProjectileVisuals); only the tomato needs one here.
+            if (impact.Projectile == SabotageKind.Tomato && SfxPlayer.Instance != null)
+                SfxPlayer.Instance.Play2D(Sfx.TomatoPlop, 1f);
         }
 
         private void AddSplats(int kind, int count, Vector2 sizeRange, float dripSeconds)

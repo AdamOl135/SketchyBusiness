@@ -141,7 +141,7 @@ namespace Scrubble.World
             Sfx impactSound = impact.Projectile switch
             {
                 SabotageKind.Tomato => Sfx.TomatoPlop,
-                SabotageKind.Poop => Sfx.PoopSplat,
+                SabotageKind.Poop => impact.Kind == ImpactKind.Avatar ? Sfx.PoopHit : Sfx.PoopSplat,
                 _ => Sfx.ShakeBoom
             };
             Transform parent = null;
