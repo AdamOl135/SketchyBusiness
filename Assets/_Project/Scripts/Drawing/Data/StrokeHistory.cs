@@ -9,6 +9,9 @@ namespace Scrubble.Drawing
     public sealed class StrokeHistory
     {
         private readonly List<DrawCommand> commands = new();
+        /// <summary>Fills in the history (each replays as a canvas readback for late joiners, so they are capped).</summary>
+        public const int MaxFills = 100;
+
         private readonly int maxPoints;
 
         public StrokeHistory(int maxPoints)
@@ -20,6 +23,7 @@ namespace Scrubble.Drawing
         public int CommandCount => commands.Count;
         public int StrokeCount { get; private set; }
         public int PointCount { get; private set; }
+        public int FillCount { get; private set; }
 
         /// <summary>Applies a command. Returns false if a stroke batch was refused because the point budget is used up.</summary>
         public bool TryApply(DrawCommand command)
@@ -30,6 +34,14 @@ namespace Scrubble.Drawing
                     commands.Clear();
                     StrokeCount = 0;
                     PointCount = 0;
+                    FillCount = 0;
+                    return true;
+
+                case DrawCommandType.Fill:
+                    if (FillCount >= MaxFills)
+                        return false;
+                    commands.Add(command);
+                    FillCount++;
                     return true;
 
                 case DrawCommandType.Stroke:

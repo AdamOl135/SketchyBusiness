@@ -74,6 +74,14 @@ namespace Scrubble.Drawing
             Flush(batch.Style);
         }
 
+        /// <summary>The paint bucket: pours a palette colour into the region around a canvas point (the same on every machine).</summary>
+        public void ApplyFill(CanvasPoint point, byte colorIndex)
+        {
+            Vector2 pixels = point.ToPixels(surface.Size);
+            surface.FloodFill(pixels, palette.GetColor(colorIndex), config.FillTolerance, config.FillGrowPixels);
+            StrokesSinceClear++;
+        }
+
         public void ClearCanvas()
         {
             activeStrokes.Clear();

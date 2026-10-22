@@ -15,7 +15,6 @@ namespace Scrubble.World
 
         private Vector3 lastPosition;
         private float phase;
-        private int lastStepIndex;
         private float verticalSpeed;
         private float squashTimer;
         private float throwTimer;
@@ -92,15 +91,6 @@ namespace Scrubble.World
 
             float walk = Mathf.Clamp01(horizontalSpeed / Mathf.Max(0.01f, config.WalkSpeed));
             phase += horizontalSpeed * deltaTime * config.StrideFrequency * Mathf.PI * 2f;
-
-            // A foot lands whenever its lift ends (the lift is the positive half of cos(phase)): one footstep each half stride.
-            int stepIndex = Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / Mathf.PI);
-            if (stepIndex != lastStepIndex)
-            {
-                lastStepIndex = stepIndex;
-                if (walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
-                    SfxPlayer.Instance.PlayAt(Sfx.Footstep, transform.position, 0.25f + 0.25f * walk);
-            }
 
             ApplyLimbs(walk);
             ApplyBody(walk, deltaTime);

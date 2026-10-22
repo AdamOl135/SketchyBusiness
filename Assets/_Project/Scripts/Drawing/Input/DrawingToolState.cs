@@ -23,11 +23,12 @@ namespace Scrubble.Drawing
             SizeIndex = config.DefaultSizeIndex;
         }
 
-        /// <summary>Picks a color and switches back to the pen.</summary>
+        /// <summary>Picks a color; from the eraser this switches back to the pen (the bucket stays, so colours can change between fills).</summary>
         public void SetColor(int colorIndex)
         {
             ColorIndex = Mathf.Clamp(colorIndex, 0, palette.Count - 1);
-            Tool = DrawTool.Pen;
+            if (Tool == DrawTool.Eraser)
+                Tool = DrawTool.Pen;
             Changed?.Invoke();
         }
 
@@ -38,6 +39,8 @@ namespace Scrubble.Drawing
         }
 
         public void ToggleEraser() => SetTool(Tool == DrawTool.Eraser ? DrawTool.Pen : DrawTool.Eraser);
+
+        public void ToggleFill() => SetTool(Tool == DrawTool.Fill ? DrawTool.Pen : DrawTool.Fill);
 
         public void SetSize(int sizeIndex)
         {

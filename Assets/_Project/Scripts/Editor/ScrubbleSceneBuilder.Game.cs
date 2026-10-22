@@ -112,7 +112,7 @@ namespace Scrubble.EditorTools
                 ("maps", mapLoader));
             Wire(popups, ("roster", roster));
             Wire(station, ("state", state), ("maps", mapLoader), ("cameraController", cameraController));
-            Wire(surface, ("config", drawingConfig), ("stampMaterial", stampMaterial));
+            Wire(surface, ("config", drawingConfig), ("stampMaterial", stampMaterial), ("fillMaterial", AssetDatabase.LoadAssetAtPath<Material>(FillMaterialPath)));
             Wire(painter, ("surface", surface), ("config", drawingConfig), ("palette", palette));
             Wire(tools, ("config", drawingConfig), ("palette", palette));
             GamepadCursor gamepadCursor = CreateGamepadCursor(systems, canvas.transform);
@@ -121,6 +121,7 @@ namespace Scrubble.EditorTools
                 ("pointAction", ActionReference("Drawing", "Point")),
                 ("drawAction", ActionReference("Drawing", "Draw")),
                 ("toggleEraserAction", ActionReference("Drawing", "ToggleEraser")),
+                ("toggleFillAction", ActionReference("Drawing", "ToggleFill")),
                 ("brushSizeUpAction", ActionReference("Drawing", "BrushSizeUp")),
                 ("brushSizeDownAction", ActionReference("Drawing", "BrushSizeDown")));
             SetBool(drawerRole, "hostIsDefaultDrawer", false);
@@ -247,7 +248,7 @@ namespace Scrubble.EditorTools
             RectTransform bar = CreateRect("Toolbar", parent);
             bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
-            bar.sizeDelta = new Vector2(800f, ToolbarHeight);
+            bar.sizeDelta = new Vector2(900f, ToolbarHeight);
             bar.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
             Image background = bar.gameObject.AddComponent<Image>();
             background.color = Tint(ThemeColor.HudPanel);
@@ -273,6 +274,7 @@ namespace Scrubble.EditorTools
             dot.sprite = KnobSprite;
 
             Button eraser = CreateTextButton("Eraser", bar, MatchText.Eraser, new Vector2(90f, 34f), 18f);
+            Button fill = CreateTextButton("Fill", bar, MatchText.Fill, new Vector2(90f, 34f), 18f);
             Button clear = CreateTextButton("Clear", bar, MatchText.Clear, new Vector2(90f, 34f), 18f);
 
             AddFocusRoot(bar.gameObject, 5, modal: false); // Start picks colours and sizes; B returns to drawing.
@@ -280,7 +282,7 @@ namespace Scrubble.EditorTools
             Wire(toolbar,
                 ("group", group), ("colorContainer", colors.transform), ("colorButtonTemplate", colorTemplate),
                 ("sizeContainer", sizes.transform), ("sizeButtonTemplate", sizeTemplate),
-                ("eraserButton", eraser), ("clearButton", clear));
+                ("eraserButton", eraser), ("fillButton", fill), ("clearButton", clear));
             return toolbar;
         }
 

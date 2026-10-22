@@ -40,6 +40,7 @@ namespace Scrubble.EditorTools
         private readonly Transform root;
         private readonly int layer;
         private readonly string mapName;
+        private readonly System.Collections.Generic.HashSet<string> meshNames = new();
 
         private Material carpet;
         private Material wood;
@@ -138,6 +139,9 @@ namespace Scrubble.EditorTools
         /// <summary>Saves <paramref name="builder"/> as a mesh asset and adds an object showing it.</summary>
         private GameObject MeshObject(string name, Transform parent, MeshBuilder builder, Material material, bool castShadows = true, Vector3? position = null, Quaternion? rotation = null)
         {
+            // Two objects with one name would share (and overwrite) one mesh asset, leaving the first one invisible.
+            if (!meshNames.Add(name))
+                throw new System.InvalidOperationException($"Duplicate theater mesh name '{name}'.");
             Mesh mesh = builder.ToMesh($"{mapName}_{name}");
             string path = $"{MeshFolder}/{mapName}_{name}.asset";
             AssetDatabase.DeleteAsset(path);

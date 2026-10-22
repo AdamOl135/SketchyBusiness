@@ -5,7 +5,9 @@ namespace Scrubble.Drawing
     public enum DrawTool : byte
     {
         Pen = 0,
-        Eraser = 1
+        Eraser = 1,
+        /// <summary>The paint bucket: fills the region under the pointer (a click, not a stroke).</summary>
+        Fill = 2
     }
 
     /// <summary>How a stroke is painted. Indices refer to <see cref="ColorPalette"/> and <see cref="DrawingConfig"/>.</summary>

@@ -19,8 +19,7 @@ namespace Scrubble.World
         BatHit,
         BatBreak,
         PoopSplat,
-        Cough,
-        Footstep
+        Cough
     }
 
     /// <summary>
@@ -60,7 +59,6 @@ namespace Scrubble.World
             Sfx.BatBreak => Build("BatBreak", 0.45f, Crack),
             Sfx.PoopSplat => Build("PoopSplat", 0.4f, Squelch),
             Sfx.Cough => Build("Cough", 0.5f, Cough),
-            Sfx.Footstep => Build("Footstep", 0.09f, (t, d, n) => (Noise(n) * 0.35f + Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.5f) * Mathf.Exp(-t * 45f)),
             _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };
 

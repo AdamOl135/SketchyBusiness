@@ -93,8 +93,8 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   their avatar's eyes on the podium, looking up at the screen, and the cursor draws as before.
 - Gamepad: menus and dialogs take focus automatically (stick / D-pad, A select, B back); **D-pad down** enters the
   lobby panel or the drawing toolbar, **B** leaves it; **Start** opens the pause menu; **L3** sprints. The drawer draws with the left stick cursor and **RT**; bumpers
-  change brush size, X toggles the eraser. Prompts switch between keyboard and gamepad wording.
-- Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **[ / ]** brush size (ignored while typing in chat).
+  change brush size, X toggles the eraser, Y the paint bucket. Prompts switch between keyboard and gamepad wording.
+- Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **B** paint bucket (click inside a shape to fill it; pick a colour first or after), **[ / ]** brush size (ignored while typing in chat).
 - Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
   Netcode sessions do not survive a domain reload.
 

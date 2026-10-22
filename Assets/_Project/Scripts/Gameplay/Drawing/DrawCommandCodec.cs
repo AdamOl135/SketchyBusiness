@@ -70,7 +70,15 @@ namespace Scrubble.Gameplay
         {
             writer.WriteValueSafe((byte)command.Type);
             if (command.Type == DrawCommandType.Stroke)
+            {
                 WriteBatch(writer, command.Batch);
+            }
+            else if (command.Type == DrawCommandType.Fill)
+            {
+                writer.WriteValueSafe(command.FillPoint.X);
+                writer.WriteValueSafe(command.FillPoint.Y);
+                writer.WriteValueSafe(command.FillColorIndex);
+            }
         }
 
         /// <summary>Returns false on malformed input; the caller should stop reading.</summary>
@@ -92,6 +100,15 @@ namespace Scrubble.Gameplay
                     if (batch == null)
                         return false;
                     command = DrawCommand.Stroke(batch);
+                    return true;
+
+                case DrawCommandType.Fill:
+                    if (!reader.TryBeginRead(5))
+                        return false;
+                    reader.ReadValue(out ushort fillX);
+                    reader.ReadValue(out ushort fillY);
+                    reader.ReadValue(out byte fillColor);
+                    command = DrawCommand.Fill(new CanvasPoint(fillX, fillY), fillColor);
                     return true;
 
                 default:

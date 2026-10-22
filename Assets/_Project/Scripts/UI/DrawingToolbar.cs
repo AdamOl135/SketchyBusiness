@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Palette, brush sizes, eraser and clear. Buttons are generated from the palette and config,
+    /// Palette, brush sizes, eraser, paint bucket and clear. Buttons are generated from the palette and config,
     /// and the whole bar is only interactable while the local player is the drawer.
     /// </summary>
     public sealed class DrawingToolbar : MonoBehaviour
@@ -25,6 +25,7 @@ namespace Scrubble.UI
         [Tooltip("Inactive template; its first child Image is resized to preview the brush.")]
         [SerializeField] private Button sizeButtonTemplate;
         [SerializeField] private Button eraserButton;
+        [SerializeField] private Button fillButton;
         [SerializeField] private Button clearButton;
 
         [Header("Look")]
@@ -43,6 +44,7 @@ namespace Scrubble.UI
             BuildSizeButtons();
 
             eraserButton.onClick.AddListener(tools.ToggleEraser);
+            fillButton.onClick.AddListener(tools.ToggleFill);
             clearButton.onClick.AddListener(input.RequestClear);
 
             tools.Changed += RefreshSelection;
@@ -96,10 +98,11 @@ namespace Scrubble.UI
         private void RefreshSelection()
         {
             for (int i = 0; i < colorButtons.Count; i++)
-                SetSelected(colorButtons[i], tools.Tool == DrawTool.Pen && i == tools.ColorIndex);
+                SetSelected(colorButtons[i], tools.Tool != DrawTool.Eraser && i == tools.ColorIndex);
             for (int i = 0; i < sizeButtons.Count; i++)
                 SetSelected(sizeButtons[i], i == tools.SizeIndex);
             SetSelected(eraserButton, tools.Tool == DrawTool.Eraser);
+            SetSelected(fillButton, tools.Tool == DrawTool.Fill);
         }
 
         private void RefreshInteractable(bool canDraw)

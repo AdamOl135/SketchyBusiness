@@ -46,6 +46,7 @@ namespace Scrubble.Gameplay
 
             input.BatchReady += SendLocalBatch;
             input.ClearRequested += SendLocalClear;
+            input.FillReady += SendLocalFill;
             drawerRole.DrawerChanged += HandleDrawerChanged;
 
             if (IsServer)
@@ -68,6 +69,7 @@ namespace Scrubble.Gameplay
         {
             input.BatchReady -= SendLocalBatch;
             input.ClearRequested -= SendLocalClear;
+            input.FillReady -= SendLocalFill;
             drawerRole.DrawerChanged -= HandleDrawerChanged;
             input.InputEnabled = false;
             IsCatchingUp = false;
@@ -96,7 +98,34 @@ namespace Scrubble.Gameplay
                 RequestClearRpc();
         }
 
+        private void SendLocalFill(CanvasPoint point, byte colorIndex)
+        {
+            if (IsSpawned)
+                SubmitFillRpc(point.X, point.Y, colorIndex);
+        }
+
         // ---------- Host side ----------
+
+        [Rpc(SendTo.Server)]
+        private void SubmitFillRpc(ushort x, ushort y, byte colorIndex, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!drawerRole.IsDrawer(sender) || !palette.IsValidIndex(colorIndex))
+            {
+                Debug.LogWarning($"[DrawingSync] Rejected fill from client {sender}.");
+                return;
+            }
+
+            var point = new CanvasPoint(x, y);
+            if (!history.TryApply(DrawCommand.Fill(point, colorIndex)))
+                return;
+
+            if (sender != NetworkManager.LocalClientId)
+                painter.ApplyFill(point, colorIndex);
+
+            if (CollectBroadcastTargets(sender))
+                BroadcastFillRpc(x, y, colorIndex, RpcTarget.Group(broadcastTargets, RpcTargetUse.Temp));
+        }
 
         [Rpc(SendTo.Server)]
         private void SubmitBatchRpc(NetStrokeBatch batch, RpcParams rpcParams = default)
@@ -165,7 +194,7 @@ namespace Scrubble.Gameplay
                 int bytes = 0;
                 while (end < commands.Count)
                 {
-                    int size = 1 + (commands[end].Batch?.ApproximateWireSize ?? 0);
+                    int size = commands[end].ApproximateWireSize;
                     if (end > start && bytes + size > config.HistoryChunkBytes)
                         break;
                     bytes += size;
@@ -236,6 +265,12 @@ namespace Scrubble.Gameplay
         }
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+        private void BroadcastFillRpc(ushort x, ushort y, byte colorIndex, RpcParams rpcParams)
+        {
+            painter.ApplyFill(new CanvasPoint(x, y), colorIndex);
+        }
+
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         private void BroadcastClearRpc(RpcParams rpcParams)
         {
             painter.ClearCanvas();
@@ -259,6 +294,8 @@ namespace Scrubble.Gameplay
             {
                 if (command.Type == DrawCommandType.Clear)
                     painter.ClearCanvas();
+                else if (command.Type == DrawCommandType.Fill)
+                    painter.ApplyFill(command.FillPoint, command.FillColorIndex);
                 else
                     painter.ApplyBatch(command.Batch);
             }

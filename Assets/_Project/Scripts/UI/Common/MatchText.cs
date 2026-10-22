@@ -92,6 +92,7 @@ namespace Scrubble.UI
         public static string PlayersHeader => Loc.Get(nameof(PlayersHeader));
         public static string ChatHeader => Loc.Get(nameof(ChatHeader));
         public static string Eraser => Loc.Get(nameof(Eraser));
+        public static string Fill => Loc.Get(nameof(Fill));
         public static string Clear => Loc.Get(nameof(Clear));
         public static string GameTitle => Loc.Get(nameof(GameTitle));
         public static string YourName => Loc.Get(nameof(YourName));

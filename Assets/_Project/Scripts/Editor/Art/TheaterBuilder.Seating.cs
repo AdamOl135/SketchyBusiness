@@ -69,7 +69,7 @@ namespace Scrubble.EditorTools
             // Deck, fascia and railing.
             var deck = new MeshBuilder();
             deck.RoundedBox(new Vector3(0f, BalconyHeight - 0.25f, centerZ), new Vector3(RoomHalfWidth * 2f, 0.5f, depth), 0f, Col("ffffff"));
-            MeshObject("Deck", balcony, deck, plaster);
+            MeshObject("Balcony Deck", balcony, deck, plaster);
             Collider(balcony, "Deck Collider", new Vector3(0f, BalconyHeight - 0.25f, centerZ), new Vector3(RoomHalfWidth * 2f, 0.5f, depth));
 
             var trim = new MeshBuilder();

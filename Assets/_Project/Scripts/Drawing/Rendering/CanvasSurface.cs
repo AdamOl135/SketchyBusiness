@@ -16,10 +16,14 @@ namespace Scrubble.Drawing
 
         private static readonly int StampColorId = Shader.PropertyToID("_StampColor");
         private static readonly int EdgeSoftnessId = Shader.PropertyToID("_EdgeSoftness");
+        private static readonly int MaskId = Shader.PropertyToID("_MaskTex");
+        private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
 
         [SerializeField] private DrawingConfig config;
         [Tooltip("Material using the Scrubble/BrushStamp shader.")]
         [SerializeField] private Material stampMaterial;
+        [Tooltip("Material using the Scrubble/MaskFill shader (the paint bucket).")]
+        [SerializeField] private Material fillMaterial;
 
         private readonly Matrix4x4[] matrices = new Matrix4x4[MaxInstancesPerDraw];
         private RenderTexture artwork;
@@ -28,6 +32,9 @@ namespace Scrubble.Drawing
         private CommandBuffer commands;
         private MaterialPropertyBlock properties;
         private Matrix4x4 projection;
+        private Texture2D readback;
+        private Texture2D maskTexture;
+        private byte[] maskBytes;
 
         public RenderTexture Artwork
         {
@@ -64,6 +71,8 @@ namespace Scrubble.Drawing
             Destroy(artwork);
             Destroy(overlay);
             Destroy(quad);
+            Destroy(readback);
+            Destroy(maskTexture);
         }
 
         public void ClearArtwork() => ClearTexture(Artwork, config.BackgroundColor);
@@ -98,6 +107,51 @@ namespace Scrubble.Drawing
                 Graphics.ExecuteCommandBuffer(commands);
                 index += count;
             }
+        }
+
+        /// <summary>
+        /// The paint bucket: reads the artwork back, finds the region around <paramref name="seedPixels"/> (see <see cref="FloodFiller"/>)
+        /// and pours <paramref name="color"/> into it through a mask. One readback per fill, so fills are a click, not a stroke.
+        /// </summary>
+        public void FloodFill(Vector2 seedPixels, Color color, int tolerance, int growPixels)
+        {
+            EnsureCreated();
+            int width = artwork.width;
+            int height = artwork.height;
+            if (readback == null)
+            {
+                readback = new Texture2D(width, height, TextureFormat.RGBA32, false, true) { name = "Canvas Readback" };
+                maskTexture = new Texture2D(width, height, TextureFormat.R8, false, true) { name = "Fill Mask", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                maskBytes = new byte[width * height];
+            }
+
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = artwork;
+            readback.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            RenderTexture.active = previous;
+
+            System.Array.Clear(maskBytes, 0, maskBytes.Length);
+            int seedX = Mathf.Clamp(Mathf.FloorToInt(seedPixels.x), 0, width - 1);
+            int seedY = Mathf.Clamp(Mathf.FloorToInt(seedPixels.y), 0, height - 1);
+            int filled = FloodFiller.ComputeMask(readback.GetPixels32(), width, height, seedX, seedY, tolerance, growPixels, maskBytes);
+            if (filled == 0)
+                return;
+
+            // The mask is 0/1 per pixel; the texture is sampled as 0..1, so scale marked pixels to full.
+            for (int i = 0; i < maskBytes.Length; i++)
+                maskBytes[i] = maskBytes[i] != 0 ? (byte)255 : (byte)0;
+            maskTexture.SetPixelData(maskBytes, 0);
+            maskTexture.Apply(false);
+
+            properties.Clear();
+            properties.SetTexture(MaskId, maskTexture);
+            properties.SetVector(FillColorId, ToShaderColor(color));
+            commands.Clear();
+            commands.SetRenderTarget(artwork);
+            commands.SetViewProjectionMatrices(Matrix4x4.identity, projection);
+            commands.DrawMesh(quad, Matrix4x4.TRS(new Vector3(width * 0.5f, height * 0.5f, 0f), Quaternion.identity, new Vector3(width, height, 1f)), fillMaterial, 0, 0, properties);
+            Graphics.ExecuteCommandBuffer(commands);
+            properties.Clear();
         }
 
         private void EnsureCreated()

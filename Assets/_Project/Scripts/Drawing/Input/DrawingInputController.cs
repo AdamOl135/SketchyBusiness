@@ -22,6 +22,7 @@ namespace Scrubble.Drawing
         [SerializeField] private InputActionReference pointAction;
         [SerializeField] private InputActionReference drawAction;
         [SerializeField] private InputActionReference toggleEraserAction;
+        [SerializeField] private InputActionReference toggleFillAction;
         [SerializeField] private InputActionReference brushSizeUpAction;
         [SerializeField] private InputActionReference brushSizeDownAction;
         [Tooltip("Optional stick-driven cursor for gamepad drawing.")]
@@ -35,6 +36,9 @@ namespace Scrubble.Drawing
 
         /// <summary>The local drawer cleared the canvas.</summary>
         public event Action ClearRequested;
+
+        /// <summary>The local drawer poured the paint bucket at a point (the fill is already painted locally).</summary>
+        public event Action<CanvasPoint, byte> FillReady;
 
         public event Action<bool> InputEnabledChanged;
 
@@ -67,10 +71,12 @@ namespace Scrubble.Drawing
             pointAction.action.Enable();
             drawAction.action.Enable();
             toggleEraserAction.action.Enable();
+            toggleFillAction.action.Enable();
             brushSizeUpAction.action.Enable();
             brushSizeDownAction.action.Enable();
 
             toggleEraserAction.action.performed += HandleToggleEraser;
+            toggleFillAction.action.performed += HandleToggleFill;
             brushSizeUpAction.action.performed += HandleSizeUp;
             brushSizeDownAction.action.performed += HandleSizeDown;
         }
@@ -79,6 +85,7 @@ namespace Scrubble.Drawing
         {
             EndStroke();
             toggleEraserAction.action.performed -= HandleToggleEraser;
+            toggleFillAction.action.performed -= HandleToggleFill;
             brushSizeUpAction.action.performed -= HandleSizeUp;
             brushSizeDownAction.action.performed -= HandleSizeDown;
         }
@@ -94,7 +101,12 @@ namespace Scrubble.Drawing
             if (!recorder.IsRecording)
             {
                 if (drawAction.action.WasPressedThisFrame() && view.TryGetNormalizedPoint(screenPosition, false, out Vector2 start))
-                    BeginStroke(start, now);
+                {
+                    if (tools.Tool == DrawTool.Fill)
+                        PourFill(start);
+                    else
+                        BeginStroke(start, now);
+                }
             }
             else if (drawAction.action.IsPressed())
             {
@@ -119,6 +131,15 @@ namespace Scrubble.Drawing
             ClearRequested?.Invoke();
         }
 
+        /// <summary>The paint bucket: paints the fill locally at once and tells the network layer.</summary>
+        private void PourFill(Vector2 normalizedPoint)
+        {
+            CanvasPoint point = CanvasPoint.FromNormalized(normalizedPoint);
+            byte colorIndex = (byte)tools.ColorIndex;
+            painter.ApplyFill(point, colorIndex);
+            FillReady?.Invoke(point, colorIndex);
+        }
+
         private void BeginStroke(Vector2 normalizedPoint, float time)
         {
             BrushStyle style = tools.CurrentStyle;
@@ -140,6 +161,12 @@ namespace Scrubble.Drawing
         {
             if (inputEnabled && !TextInputFocus.IsTyping)
                 tools.ToggleEraser();
+        }
+
+        private void HandleToggleFill(InputAction.CallbackContext _)
+        {
+            if (inputEnabled && !TextInputFocus.IsTyping)
+                tools.ToggleFill();
         }
 
         private void HandleSizeUp(InputAction.CallbackContext _)

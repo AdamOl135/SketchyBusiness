@@ -9,6 +9,11 @@ namespace Scrubble.Drawing
         [Header("Canvas")]
         [Tooltip("Render texture resolution. Strokes are resolution-independent, so this can change without breaking sync.")]
         [SerializeField] private Vector2Int canvasSize = new(1600, 1200);
+        [Header("Paint bucket")]
+        [Tooltip("How far (per colour channel, 0-255) a pixel may differ from the clicked one and still be filled.")]
+        [SerializeField] private int fillTolerance = 40;
+        [Tooltip("The fill grows this many pixels under the surrounding strokes, so anti-aliased edges leave no halo.")]
+        [SerializeField] private int fillGrowPixels = 2;
         [SerializeField] private Color backgroundColor = Color.white;
 
         [Header("Brushes")]
@@ -45,6 +50,8 @@ namespace Scrubble.Drawing
         [SerializeField] private int historyChunkBytes = 16384;
 
         public Vector2Int CanvasSize => canvasSize;
+        public int FillTolerance => fillTolerance;
+        public int FillGrowPixels => fillGrowPixels;
         public Color BackgroundColor => backgroundColor;
         public int BrushSizeCount => brushDiameters.Length;
         public int DefaultSizeIndex => Mathf.Clamp(defaultSizeIndex, 0, brushDiameters.Length - 1);

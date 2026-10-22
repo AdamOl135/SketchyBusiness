@@ -48,6 +48,7 @@ namespace Scrubble.EditorTools
         private const string FilterListPath = ContentFolder + "/Filters/en.txt";
         private const string WordLibraryPath = ContentFolder + "/WordLibrary.asset";
         private const string StampMaterialPath = MaterialFolder + "/BrushStamp.mat";
+        private const string FillMaterialPath = MaterialFolder + "/MaskFill.mat";
         private const string NetworkManagerPrefabPath = PrefabFolder + "/NetworkManager.prefab";
 
         [MenuItem("Tools/Scrubble/Build Scenes")]
@@ -141,6 +142,9 @@ namespace Scrubble.EditorTools
             }
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
+
+            if (AssetDatabase.LoadAssetAtPath<Material>(FillMaterialPath) == null)
+                AssetDatabase.CreateAsset(new Material(Shader.Find("Scrubble/MaskFill")), FillMaterialPath);
             EditorUtility.SetDirty(pack);
             EditorUtility.SetDirty(library);
         }
