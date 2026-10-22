@@ -1,0 +1,11 @@
+Sound effects in this folder come from two Kenney asset packs:
+  - Interface Sounds 1.0  (https://kenney.nl/assets/interface-sounds)
+  - Impact Sounds 1.0     (https://kenney.nl/assets/impact-sounds)
+Created/distributed by Kenney (www.kenney.nl). License: Creative Commons Zero, CC0
+(http://creativecommons.org/publicdomain/zero/1.0/) - free for any use, attribution not required.
+
+Mapping (file here <- original file):
+  UiClick <- click_002 | CorrectGuess <- confirmation_001 | GameOver <- confirmation_004
+  CloseGuess <- question_002 | TurnStart <- bong_001 | TimerTick <- tick_001
+  PickUp <- pluck_001 | Wipe <- scratch_002 | TomatoPlop <- impactSoft_heavy_000 | ShakeBoom <- impactWood_heavy_001
+The "Throw" whoosh stays generated in code (the packs have no whoosh).

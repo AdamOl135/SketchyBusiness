@@ -191,6 +191,31 @@ namespace Scrubble.EditorTools
             Object.DestroyImmediate(root);
         }
 
+        private const string SfxFolder = Root + "/Audio/Sfx";
+
+        /// <summary>Assigns every Sfx that has a file in Audio/Sfx (named after the Sfx); the rest stay generated.</summary>
+        private static void AssignSfxClips(SfxPlayer player)
+        {
+            var found = new System.Collections.Generic.List<(int index, AudioClip clip)>();
+            foreach (Sfx sfx in System.Enum.GetValues(typeof(Sfx)))
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/{sfx}.ogg");
+                if (clip != null)
+                    found.Add(((int)sfx, clip));
+            }
+
+            var serialized = new SerializedObject(player);
+            SerializedProperty clips = serialized.FindProperty("clips");
+            clips.arraySize = found.Count;
+            for (int i = 0; i < found.Count; i++)
+            {
+                SerializedProperty entry = clips.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("Sfx").enumValueIndex = found[i].index;
+                entry.FindPropertyRelative("Clip").objectReferenceValue = found[i].clip;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---------- Scenes ----------
 
         private static void BuildBootstrapScene()
@@ -201,7 +226,8 @@ namespace Scrubble.EditorTools
             new GameObject("Bootstrap").AddComponent<BootstrapLoader>();
             // Session-wide audio and the player's settings (both survive scene loads).
             var audio = new GameObject("Audio & Settings");
-            audio.AddComponent<SfxPlayer>();
+            var sfx = audio.AddComponent<SfxPlayer>();
+            AssignSfxClips(sfx);
             audio.AddComponent<PlayerSettingsApplier>();
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
         }
