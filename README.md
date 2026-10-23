@@ -45,7 +45,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   velvet seats, a balcony, a proscenium with curtains, the 4:3 canvas screen on the stage, the drawer's podium, winners' blocks,
   lounges, a snack bar, pillars, rope lines and chandeliers. With more than one map in the catalog the host gets a Map button in the
   lobby (each map, then Random; Random is drawn when the match starts). Adding a map = a prefab with a `MapRoot` + a `MapDefinition`.
-- The second map is the **Sci-Fi Hangar** (`Maps/Hangar.prefab`, generated from `Scripts/Editor/Art/HangarBuilder*.cs`): a 42 x 54 m, 18 m
+- The second map is the **Sci-Fi Hangar** (`Maps/Hangar.prefab`, first generated from `Scripts/Editor/Art/HangarBuilder*.cs`; after that the prefab itself is the source of truth, so edit it in Unity and `Build Scenes` leaves it alone; `Tools > Scrubble > Regenerate Hangar Map` rebuilds it from the code and discards hand edits): a 42 x 54 m, 18 m
   tall cargo hangar built from the Asset Store pack "Sci-Fi Construction Kit Modular" (kit floor/wall/ceiling tiles, a catwalk gallery on
   three sides with two staircases per side, shelf aisles, pallets, ducts, sprinkler lines, pipe runs), plus the screen on a raised
   control deck. **The pack (`Assets/SciFi Warehouse Kit`, ~480 MB) is not in Git.** After cloning, import "Sci-Fi Construction Kit

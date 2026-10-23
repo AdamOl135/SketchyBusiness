@@ -8,13 +8,27 @@ namespace Scrubble.EditorTools
     /// The second map: <see cref="HangarBuilder"/> generates the sci-fi hangar prefab from the "Sci-Fi Construction Kit Modular" pack
     /// and registers it in the map catalog right after the theater. The pack is kept out of Git, so on a machine without it the
     /// hangar is skipped (and taken out of the catalog) and everything else still builds.
+    /// Once <c>Hangar.prefab</c> exists it is the source of truth: Build Scenes leaves it alone, so edits made by hand in Unity
+    /// survive. <c>Tools > Scrubble > Regenerate Hangar Map</c> rebuilds it from the code (and discards hand edits).
     /// </summary>
     public static partial class ScrubbleSceneBuilder
     {
         private const string HangarPrefabPath = MapFolder + "/Hangar.prefab";
         private const string HangarDefinitionPath = MapFolder + "/Map_Hangar.asset";
 
-        private static void BuildHangarMap()
+        [MenuItem("Tools/Scrubble/Regenerate Hangar Map (discards hand edits)")]
+        private static void RegenerateHangarMap()
+        {
+            if (!EditorUtility.DisplayDialog("Regenerate the hangar map?",
+                    "This rebuilds Maps/Hangar.prefab from the generator code and throws away any changes made to it by hand in Unity.", "Regenerate", "Cancel"))
+                return;
+
+            BuildHangarMap(regenerate: true);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Scrubble] Regenerated Maps/Hangar.prefab from HangarBuilder.");
+        }
+
+        private static void BuildHangarMap(bool regenerate = false)
         {
             EnsureAssetFolder(MapFolder);
             var catalog = LoadOrCreate<MapCatalog>(MapCatalogPath);
@@ -35,9 +49,18 @@ namespace Scrubble.EditorTools
                 return;
             }
 
-            GameObject root = new HangarBuilder("Hangar").Build();
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, HangarPrefabPath);
-            Object.DestroyImmediate(root);
+            // Keep the existing prefab (and any hand edits in it); only a missing one, or an explicit regenerate, builds it.
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HangarPrefabPath);
+            if (prefab == null || regenerate)
+            {
+                GameObject root = new HangarBuilder("Hangar").Build();
+                prefab = PrefabUtility.SaveAsPrefabAsset(root, HangarPrefabPath);
+                Object.DestroyImmediate(root);
+            }
+            else
+            {
+                SciFiKit.Prepare(); // Still make sure the kit's materials are converted after a re-import.
+            }
 
             definition = LoadOrCreate<MapDefinition>(HangarDefinitionPath);
             var definitionObject = new SerializedObject(definition);
