@@ -44,8 +44,9 @@ namespace Scrubble.EditorTools
             TMP_Dropdown window = DropdownRow(list, MatchText.WindowMode);
             TMP_Dropdown resolution = DropdownRow(list, MatchText.Resolution);
             Toggle vsync = ToggleRow(list, MatchText.VSync);
-            Toggle fps = ToggleRow(list, MatchText.ShowFps);
+            Toggle unlimited = ToggleRow(list, MatchText.UnlimitedFps);
             Slider frameRate = SliderRow(list, MatchText.FrameRateLimit, 30f, 240f, wholeNumbers: true);
+            Toggle fps = ToggleRow(list, MatchText.ShowFps);
             TMP_Dropdown quality = DropdownRow(list, MatchText.Quality);
             Slider scale = SliderRow(list, MatchText.UiScale, 0.8f, 1.2f);
 
@@ -62,7 +63,7 @@ namespace Scrubble.EditorTools
                 ("masterVolume", master), ("musicVolume", music), ("effectsVolume", effects), ("uiVolume", ui),
                 ("mouseSensitivity", mouse), ("invertY", invert), ("stickSensitivity", stick),
                 ("windowMode", window), ("resolution", resolution), ("vsync", vsync), ("frameRateLimit", frameRate), ("firstPersonFov", fov), ("quality", quality), ("uiScale", scale),
-                ("screenShake", shake), ("showFps", fps));
+                ("screenShake", shake), ("showFps", fps), ("unlimitedFps", unlimited));
             AddFocusRoot(dim.gameObject, 30, modal: true, first: master, cancel: close);
             return panel;
         }

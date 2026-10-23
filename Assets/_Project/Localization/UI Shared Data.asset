@@ -819,6 +819,10 @@ MonoBehaviour:
     m_Key: ShowFps
     m_Metadata:
       m_Items: []
+  - m_Id: 570408595087360
+    m_Key: UnlimitedFps
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

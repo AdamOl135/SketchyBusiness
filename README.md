@@ -86,7 +86,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
 - **Settings** (menu and in-game top bar): Audio (master, music, effects, interface), Controls (mouse/stick
   sensitivity, first-person field of view, invert Y), Display (window mode, resolution, vsync, frame rate limit
-  30-240 when vsync is off, quality, UI scale, FPS counter) and Accessibility (screen shake:
+  30-240 when vsync is off, or Unlimited frame rate (no cap; needs vsync off), quality, UI scale, FPS counter) and Accessibility (screen shake:
   off replaces shakes with a still edge pulse). Changes apply live and are saved on Close to `player-settings.json`.
 - **Look of the UI:** `Config/UiTheme` holds colours and the font (applied live) and the gameplay HUD sizes (applied
   by Build Scenes). The gameplay HUD is compact: slim top bar, small player list, see-through chat in the corner.

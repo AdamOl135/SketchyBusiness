@@ -33,6 +33,8 @@ namespace Scrubble.Core
         public bool VSync;
         /// <summary>Frame rate cap when VSync is off (30 to 240).</summary>
         public int FrameRateLimit = 60;
+        /// <summary>No cap of our own when VSync is off (the limit above is ignored). Off by default: it runs the GPU flat out.</summary>
+        public bool UnlimitedFps;
         /// <summary>First-person vertical field of view in degrees.</summary>
         public float FirstPersonFov = 75f;
         /// <summary>-1 = the project's default quality level.</summary>

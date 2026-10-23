@@ -822,6 +822,10 @@ MonoBehaviour:
     m_Localized: Show FPS counter
     m_Metadata:
       m_Items: []
+  - m_Id: 570408595087360
+    m_Localized: Unlimited frame rate
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

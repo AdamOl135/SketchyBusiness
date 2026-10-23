@@ -108,6 +108,7 @@ namespace Scrubble.UI
 
         public static string PauseTitle => Loc.Get(nameof(PauseTitle));
         public static string Resume => Loc.Get(nameof(Resume));
+        public static string UnlimitedFps => Loc.Get(nameof(UnlimitedFps));
         public static string FrameRateLimit => Loc.Get(nameof(FrameRateLimit));
         public static string FirstPersonFov => Loc.Get(nameof(FirstPersonFov));
 

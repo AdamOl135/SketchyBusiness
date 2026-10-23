@@ -36,6 +36,26 @@ namespace Scrubble.Tests
         }
     }
 
+    public sealed class UnlimitedFpsSettingTests
+    {
+        [Test]
+        public void UnlimitedIsOffByDefault_AndAnOldFileKeepsItOff()
+        {
+            Assert.IsFalse(new PlayerSettings().UnlimitedFps);
+            Assert.IsFalse(JsonUtility.FromJson<PlayerSettings>("{\"FrameRateLimit\":120}").UnlimitedFps);
+        }
+
+        [Test]
+        public void UnlimitedSurvivesSavingAndCloning_AndLeavesTheLimitAlone()
+        {
+            var settings = new PlayerSettings { UnlimitedFps = true, FrameRateLimit = 144 };
+            var restored = JsonUtility.FromJson<PlayerSettings>(JsonUtility.ToJson(settings));
+            Assert.IsTrue(restored.UnlimitedFps);
+            Assert.AreEqual(144, restored.FrameRateLimit);
+            Assert.IsTrue(settings.Clone().UnlimitedFps);
+        }
+    }
+
     public sealed class MapCatalogContentTests
     {
         private const string CatalogPath = "Assets/_Project/Config/MapCatalog.asset";

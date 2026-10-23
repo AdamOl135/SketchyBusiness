@@ -36,6 +36,7 @@ namespace Scrubble.UI
         [SerializeField] private TMP_Dropdown windowMode;
         [SerializeField] private TMP_Dropdown resolution;
         [SerializeField] private Toggle vsync;
+        [SerializeField] private Toggle unlimitedFps;
         [SerializeField] private Slider frameRateLimit;
         [SerializeField] private TMP_Dropdown quality;
         [SerializeField] private Slider uiScale;
@@ -66,7 +67,12 @@ namespace Scrubble.UI
             BindToggle(vsync, (s, v) =>
             {
                 s.VSync = v;
-                frameRateLimit.interactable = !v; // With VSync on the monitor sets the frame rate.
+                RefreshFrameRateControls(s);
+            });
+            BindToggle(unlimitedFps, (s, v) =>
+            {
+                s.UnlimitedFps = v;
+                RefreshFrameRateControls(s);
             });
             BindToggle(screenShake, (s, v) => s.ScreenShake = v);
             BindToggle(showFps, (s, v) => s.ShowFps = v);
@@ -105,7 +111,9 @@ namespace Scrubble.UI
             uiScale.SetValueWithoutNotify(settings.UiScale);
             firstPersonFov.SetValueWithoutNotify(settings.FirstPersonFov);
             frameRateLimit.SetValueWithoutNotify(settings.FrameRateLimit);
-            frameRateLimit.interactable = !settings.VSync;
+            RefreshFrameRateControls(settings);
+            unlimitedFps.interactable = !settings.VSync;
+            unlimitedFps.SetIsOnWithoutNotify(settings.UnlimitedFps);
             invertY.SetIsOnWithoutNotify(settings.InvertY);
             vsync.SetIsOnWithoutNotify(settings.VSync);
             screenShake.SetIsOnWithoutNotify(settings.ScreenShake);
@@ -149,6 +157,13 @@ namespace Scrubble.UI
                 UpdateValueLabel(slider);
                 Change(s => set(s, value));
             });
+        }
+
+        /// <summary>The cap slider only matters when neither VSync (the monitor decides) nor Unlimited is on.</summary>
+        private void RefreshFrameRateControls(PlayerSettings settings)
+        {
+            frameRateLimit.interactable = !settings.VSync && !settings.UnlimitedFps;
+            unlimitedFps.interactable = !settings.VSync;
         }
 
         private void BindToggle(Toggle toggle, Action<PlayerSettings, bool> set) =>
