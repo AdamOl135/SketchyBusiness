@@ -136,6 +136,9 @@ namespace Scrubble.Gameplay
         }
 
 
+        /// <summary>Host only: the referee (null until the match exists), for the missions.</summary>
+        public SabotageReferee Referee => referee;
+
         /// <summary>Host only: the throw log (who threw at whom), for later features.</summary>
         public SabotageLog ServerLog => referee?.Log;
 
@@ -774,6 +777,8 @@ namespace Scrubble.Gameplay
         {
             if (slot == config.BatSlot)
                 return PickupVariants.Bat;
+            if (slot >= config.FirstCoinSlot)
+                return PickupVariants.Coin;
             if (slot >= config.FirstSerumSlot)
                 return PickupVariants.Serum;
             if (slot >= config.FirstNeedleSlot)

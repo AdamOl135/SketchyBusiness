@@ -23,6 +23,8 @@ namespace Scrubble.Game
     {
         private readonly Dictionary<PlayerId, int> totals = new();
         private readonly Dictionary<PlayerId, int> turnPoints = new();
+        /// <summary>Mission rewards this turn (counted in the points but not in the drawer's share).</summary>
+        private readonly Dictionary<PlayerId, int> bonusPoints = new();
 
         public int TotalOf(PlayerId player) => totals.TryGetValue(player, out int total) ? total : 0;
 
@@ -38,6 +40,7 @@ namespace Scrubble.Game
         {
             totals.Remove(player);
             turnPoints.Remove(player);
+            bonusPoints.Remove(player);
         }
 
         public void ResetMatch()
@@ -46,9 +49,14 @@ namespace Scrubble.Game
             foreach (PlayerId player in players)
                 totals[player] = 0;
             turnPoints.Clear();
+            bonusPoints.Clear();
         }
 
-        public void BeginTurn() => turnPoints.Clear();
+        public void BeginTurn()
+        {
+            turnPoints.Clear();
+            bonusPoints.Clear();
+        }
 
         public void Award(PlayerId player, int points)
         {
@@ -59,14 +67,24 @@ namespace Scrubble.Game
             turnPoints[player] = TurnPointsOf(player) + points;
         }
 
-        /// <summary>Sum of this turn's points, excluding one player (the drawer).</summary>
+        /// <summary>Points for something other than guessing (a mission): they count in the total and this turn's points, but not in the drawer's share.</summary>
+        public void AwardBonus(PlayerId player, int points)
+        {
+            if (points <= 0 || !totals.ContainsKey(player))
+                return;
+
+            Award(player, points);
+            bonusPoints[player] = (bonusPoints.TryGetValue(player, out int bonus) ? bonus : 0) + points;
+        }
+
+        /// <summary>Sum of this turn's guessing points, excluding one player (the drawer). Mission bonuses do not count.</summary>
         public int TurnTotalExcluding(PlayerId excluded)
         {
             int sum = 0;
             foreach (KeyValuePair<PlayerId, int> entry in turnPoints)
             {
                 if (entry.Key != excluded)
-                    sum += entry.Value;
+                    sum += entry.Value - (bonusPoints.TryGetValue(entry.Key, out int bonus) ? bonus : 0);
             }
             return sum;
         }

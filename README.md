@@ -24,7 +24,7 @@ Assets/_Project/
   Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes, Tools > Scrubble > Set Up Localization
   Tests/EditMode      Scrubble.Tests.EditMode
   Content/            word packs (Words/<lang>/*.txt) and chat filter lists (Filters/<lang>.txt)
-  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig, SabotageConfig, UiTheme,
+  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig, SabotageConfig, MissionConfig, UiTheme,
                       AccessoryCatalog, CameraRigConfig, AvatarConfig (all tunables)
   Localization/       Unity Localization settings, English locale, "UI" string table (all player-facing text)
   Prefabs/Accessories one prefab per accessory (append new ones to AccessoryCatalog; never reorder)
@@ -67,11 +67,12 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   guessers earned that turn. Players who guessed are marked *Saboteur* for the rest of the turn (sabotage actions
   arrive in Phase 5). At game over the top three are placed on the gold/silver/bronze stage blocks.
   Tunables: `MatchRulesConfig` > Scoring.
-- Sabotage (saboteurs only): a crosshair is always shown. **Everyone starts with an empty inventory**: every item lies on the floor
-  (4 tomato crates, 3 poop piles, 2 shake bombs, 2 needles, 1 serum and the one bat), picked up with **E** (anyone but the drawer;
-  taken items respawn after 20 s). Pick an item with **1-6** or **Q** (gamepad RB / LB): 1 tomato, 2 poop, 3 shake bomb, 4 bat,
-  5 needle, 6 serum. **Left click** (RT) uses it, **hold right mouse** (LT) aims (over-the-shoulder view, zoomed in first person).
-  3 s between throws. A crate gives 2 tomatoes; carry limits: 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum.
+- Sabotage (saboteurs only, i.e. players who have already guessed the word): a crosshair is always shown. **Everyone starts with
+  empty hands and there is ONE item slot**: every item lies on the floor (4 tomato crates, 3 poop piles, 2 shake bombs, 2 needles,
+  1 serum and the one bat), picked up with **E** after you guessed (not the drawer; taken items respawn after 20 s). The slot holds
+  one kind at a time and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum); **G** (D-pad left) puts the item away.
+  **Left click** (RT) uses it, **hold right mouse** (LT) aims (over-the-shoulder view, zoomed in first person). 3 s between throws.
+  A crate gives 2 tomatoes.
   - Tomato: a mostly solid splat over about 40% of the victim's screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per
     press). Shake bomb: shakes their view for 1-2 s, then they can't be shaken again for 4 s.
   - Poop: a brown splat on the victim's screen (drips ~13 s, wipe with **R**) and a green stink cloud where it lands (12 s, 2.5 m
@@ -109,6 +110,12 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   lobby panel or the drawing toolbar, **B** leaves it; **Start** opens the pause menu; **L3** sprints. The drawer draws with the left stick cursor and **RT**; bumpers
   change brush size, X toggles the eraser, Y the paint bucket. Prompts switch between keyboard and gamepad wording.
 - **Emotes:** hold **T** (gamepad: hold D-pad up), point the mouse or right stick at an icon and release to play it: Hello, Laugh, Love, Cheer, Sad, Angry, Huh?, Dance. Everyone sees an icon bubble above the head plus a small body animation; the host allows one emote per player every 2 s (walking, being knocked down or carried cuts the animation short). Rules in `Game/Emotes`, network in `Gameplay/Emotes/EmoteController`, animation in `World/Avatar/EmotePose`, wheel in `UI/Match/EmoteWheel`; the icons are drawn by `Editor/Art/EmoteIcons.cs`.
+- **Missions:** every player who guesses the word gets one random personal mission for the rest of that turn, shown under the top bar:
+  collect 5 coins (walk over the gold coins lying around; they only count after you guessed), hit 2 players with poop, hit 3 with
+  tomatoes, hit 2 with the bat, or (on maps with water) knock a player into the water (a bat knock-back or a serum throw counts for 8 s).
+  Finishing pays bonus points (50-80, a guess is worth 100-300) with a banner; mission points do not raise the drawer's share. Rules in
+  `Game/Missions` (`MissionConfig` asset lists the missions, targets and rewards), network in `Gameplay/Missions/MissionController`,
+  panel in `UI/Match/MissionHud`.
 - Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **B** paint bucket (click inside a shape to fill it; pick a colour first or after), **[ / ]** brush size (ignored while typing in chat).
 - Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
   Netcode sessions do not survive a domain reload.

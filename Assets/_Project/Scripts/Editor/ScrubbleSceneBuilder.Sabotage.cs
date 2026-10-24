@@ -106,6 +106,14 @@ namespace Scrubble.EditorTools
             if (!PlaceModel(FlaskPrefabPath, serumPickupTemplate.transform, Vector3.zero, Quaternion.identity, 0.55f, SerumFlaskMaterial()))
                 ItemObject("Serum", serumPickupTemplate.transform, SerumMesh(), position: new Vector3(0f, 0f, 0f), scale: Vector3.one * 1.1f);
 
+            // The coin for the "collect coins" mission: a gold disc standing on its edge (variant 8).
+            GameObject coinTemplate = Template("Pickup Coin", pickupVisuals.transform);
+            Material gold = ToonMaterial("Toon_Coin", new Color(1f, 0.78f, 0.15f), specular: 0.6f, emission: new Color(0.3f, 0.2f, 0f));
+            Transform coin = Pivot("Coin", coinTemplate.transform, new Vector3(0f, 0.4f, 0f));
+            coin.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Prop(PrimitiveType.Cylinder, coin, Vector3.zero, new Vector3(0.44f, 0.035f, 0.44f), gold);
+            Prop(PrimitiveType.Cylinder, coin, Vector3.zero, new Vector3(0.3f, 0.05f, 0.3f), ToonMaterial("Toon_CoinRim", new Color(1f, 0.92f, 0.5f)));
+
             // Droplet / puff bursts for impacts and coughs: one inactive particle template, cloned per burst.
             var bursts = new GameObject("Bursts").AddComponent<BurstEffects>();
             bursts.transform.SetParent(root.transform, false);
@@ -133,7 +141,7 @@ namespace Scrubble.EditorTools
                 ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
-                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate });
+                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
             Wire(items, ("sabotage", sabotage));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),

@@ -112,6 +112,8 @@ namespace Scrubble.Game
         [SerializeField] private int bombPickups = 2;
         [SerializeField] private int needlePickups = 2;
         [SerializeField] private int serumPickups = 1;
+        [Tooltip("Coins on the map (for the 'collect coins' mission).")]
+        [SerializeField] private int coinPickups = 8;
         [SerializeField] private float pickupRespawnSeconds = 20f;
         [Tooltip("How close a player must be to pick something up.")]
         [SerializeField] private float pickupRadius = 1.6f;
@@ -201,12 +203,14 @@ namespace Scrubble.Game
         public int NeedlePickups => needlePickups;
         public int SerumPickups => serumPickups;
 
-        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, then the bat (always last).
+        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, coins, then the bat (always last).
         public int FirstPoopSlot => activePickups;
         public int FirstBombSlot => activePickups + poopPickups;
         public int FirstNeedleSlot => FirstBombSlot + bombPickups;
         public int FirstSerumSlot => FirstNeedleSlot + needlePickups;
-        public int BatSlot => FirstSerumSlot + serumPickups;
+        public int FirstCoinSlot => FirstSerumSlot + serumPickups;
+        public int CoinPickups => coinPickups;
+        public int BatSlot => FirstCoinSlot + coinPickups;
         public float PickupRespawnSeconds => pickupRespawnSeconds;
         public float PickupRadius => pickupRadius;
         public float PickupSpacing => pickupSpacing;

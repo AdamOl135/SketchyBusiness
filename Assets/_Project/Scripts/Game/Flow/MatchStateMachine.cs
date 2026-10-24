@@ -217,6 +217,21 @@ namespace Scrubble.Game
             return true;
         }
 
+        /// <summary>
+        /// Gives a player bonus points for something other than guessing (a mission), while a turn is being drawn. Mission points
+        /// count in the score but not in the drawer's share.
+        /// </summary>
+        public bool AwardBonus(PlayerId player, int points)
+        {
+            if (Phase != MatchPhase.Drawing || points <= 0 || !players.Contains(player))
+                return false;
+
+            scores.AwardBonus(player, points);
+            PointsAwarded?.Invoke(player, points);
+            RosterChanged?.Invoke();
+            return true;
+        }
+
         public GuessResult SubmitGuess(PlayerId player, string text)
         {
             if (Phase != MatchPhase.Drawing || player == Drawer || !players.Contains(player))

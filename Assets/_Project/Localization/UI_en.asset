@@ -866,6 +866,46 @@ MonoBehaviour:
     m_Localized: Empty hands
     m_Metadata:
       m_Items: []
+  - m_Id: 998020874231808
+    m_Localized: MISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340672
+    m_Localized: Collect {0} coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340673
+    m_Localized: Hit {0} players with poop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340674
+    m_Localized: Hit {0} players with tomatoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340675
+    m_Localized: Hit {0} players with the bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340676
+    m_Localized: Knock a player into the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340677
+    m_Localized: Knock {0} players into the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340678
+    m_Localized: +{0} pts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340679
+    m_Localized: Done!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340680
+    m_Localized: Mission complete!  +{0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

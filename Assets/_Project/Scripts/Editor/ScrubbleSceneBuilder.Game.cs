@@ -75,6 +75,7 @@ namespace Scrubble.EditorTools
             var spawner = match.AddComponent<AvatarSpawner>();
             var guard = match.AddComponent<AvatarBoundsGuard>();
             SabotageRefs sabotage = BuildSabotage(match, controller, state, roster, cameraController, theater, mapLoader);
+            MissionController missions = BuildMissions(match, controller, sabotage.Controller);
 
             var station = new GameObject("Drawer Station").AddComponent<DrawerStation>();
             var ceremony = new GameObject("Stage Ceremony").AddComponent<StageCeremony>();
@@ -91,6 +92,7 @@ namespace Scrubble.EditorTools
             CreateChat(canvas.transform, chat, rules);
             CreateControlsHint(canvas.transform, state);
             CreateSabotageHud(canvas.transform, sabotage, state);
+            CreateMissionHud(canvas.transform, missions, sabotage.Controller);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
             Stretch(overlays);
             Button customizeButton = CreateLobbyOverlay(overlays, state, roster, controller);
@@ -110,7 +112,7 @@ namespace Scrubble.EditorTools
             Wire(mapLoader, ("catalog", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)), ("state", state),
                 ("canvasSurface", surface), ("pointer", pointer));
             Wire(spawner, ("avatarPrefab", avatarPrefab.GetComponent<NetworkObject>()), ("maps", mapLoader));
-            Wire(guard, ("config", avatarConfig), ("maps", mapLoader));
+            Wire(guard, ("config", avatarConfig), ("maps", mapLoader), ("missions", missions));
             Wire(ceremony, ("state", state), ("roster", roster), ("cameraController", cameraController), ("cameraConfig", cameraConfig),
                 ("maps", mapLoader));
             Wire(popups, ("roster", roster));

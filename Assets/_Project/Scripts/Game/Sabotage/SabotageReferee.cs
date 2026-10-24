@@ -38,6 +38,12 @@ namespace Scrubble.Game
         /// <summary>The bat has a new holder or none (<see cref="BatHolder"/>).</summary>
         public event Action BatChanged;
 
+        /// <summary>An effect landed on a player: attacker, victim and what it was (tomato, poop, shake bomb, bat or needle).</summary>
+        public event Action<PlayerId, PlayerId, SabotageKind> HitApplied;
+
+        /// <summary>A player picked up a coin (they need to have guessed the word).</summary>
+        public event Action<PlayerId> CoinCollected;
+
         /// <summary>The bat left its holder's hands, and why (the network layer puts it back on the map).</summary>
         public event Action<BatLoss, PlayerId> BatLost;
 
@@ -155,6 +161,8 @@ namespace Scrubble.Game
             }
 
             Log.RecordHit(throwId, target, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, target, entry.Kind);
             return applied;
         }
 
@@ -202,6 +210,8 @@ namespace Scrubble.Game
             }
 
             Log.RecordHit(injectId, target, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, target, SabotageKind.Needle);
             return applied;
         }
 
@@ -324,6 +334,8 @@ namespace Scrubble.Game
             }
 
             Log.RecordHit(swingId, target, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, target, SabotageKind.Bat);
             return applied;
         }
 
@@ -339,6 +351,8 @@ namespace Scrubble.Game
                 return SabotageDenial.IsDrawer;
             if (!machine.IsSaboteur(player))
                 return SabotageDenial.NotSaboteur;
+            if (kind == PickupKind.Coin)
+                return SabotageDenial.None; // Coins are not items: they never take the slot.
             PickupKind? held = AmmoOf(player).HeldKind;
             return held.HasValue && held.Value != kind ? SabotageDenial.HandsFull : SabotageDenial.None;
         }
@@ -411,6 +425,12 @@ namespace Scrubble.Game
             SabotageDenial denial = PickupDenial(player, kind);
             if (denial != SabotageDenial.None)
                 return denial;
+
+            if (kind == PickupKind.Coin)
+            {
+                CoinCollected?.Invoke(player);
+                return SabotageDenial.None;
+            }
 
             if (!Ledger.CanTakePickup(player, kind))
                 return SabotageDenial.HandsFull;

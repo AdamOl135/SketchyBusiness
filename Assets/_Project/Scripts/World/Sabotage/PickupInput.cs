@@ -8,7 +8,8 @@ namespace Scrubble.World
 {
     /// <summary>
     /// Local pickups: finds the nearest available pickup within reach of our avatar (never for the drawer at work)
-    /// and asks the host for it when Pick up (E / X) is pressed. Plays a blip when our carried count goes up.
+    /// and asks the host for it when Pick up (E / X) is pressed. Coins are not asked for: walking over one collects it
+    /// (once we have guessed the word). Plays a blip when our carried count goes up.
     /// </summary>
     public sealed class PickupInput : MonoBehaviour
     {
@@ -18,6 +19,7 @@ namespace Scrubble.World
         [SerializeField] private InputActionReference pickUpAction;
 
         private int lastCarried;
+        private float nextCoinRequest;
 
         /// <summary>The prop shown by the pickup in reach (see <see cref="PickupVariants"/>).</summary>
         public byte NearestVariant { get; private set; }
@@ -45,6 +47,7 @@ namespace Scrubble.World
         private void Update()
         {
             NearestSlot = FindNearest();
+            CollectCoins();
             NearestVariant = NearestSlot >= 0 ? sabotage.GetPickup(NearestSlot).Variant : (byte)0;
             NeedsGuess = NearestSlot >= 0 && !(roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur);
             HandsFull = NearestSlot >= 0 && !NeedsGuess && IsFull(PickupVariants.KindOf(NearestVariant));
@@ -104,6 +107,34 @@ namespace Scrubble.World
             };
         }
 
+        /// <summary>Walking over a coin picks it up (only after guessing the word; the host checks that too).</summary>
+        private void CollectCoins()
+        {
+            PlayerAvatar local = PlayerAvatar.Local;
+            if (local == null || !sabotage.IsSpawned || !sabotage.Enabled || Time.time < nextCoinRequest)
+                return;
+            if (!(roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur))
+                return;
+
+            float reach = sabotage.Config.PickupRadius;
+            Vector3 position = local.transform.position;
+            for (int slot = sabotage.Config.FirstCoinSlot; slot < sabotage.Config.BatSlot && slot < sabotage.PickupCount; slot++)
+            {
+                PickupState pickup = sabotage.GetPickup(slot);
+                if (!pickup.Available)
+                    continue;
+
+                Vector3 offset = pickup.Position - position;
+                offset.y = 0f;
+                if (offset.sqrMagnitude <= reach * reach)
+                {
+                    sabotage.RequestPickUp(slot);
+                    nextCoinRequest = Time.time + 0.25f;
+                    return;
+                }
+            }
+        }
+
         private int FindNearest()
         {
             PlayerAvatar local = PlayerAvatar.Local;
@@ -119,7 +150,7 @@ namespace Scrubble.World
             for (int slot = 0; slot < sabotage.PickupCount; slot++)
             {
                 PickupState pickup = sabotage.GetPickup(slot);
-                if (!pickup.Available)
+                if (!pickup.Available || pickup.Variant == PickupVariants.Coin)
                     continue;
 
                 Vector3 offset = pickup.Position - position;

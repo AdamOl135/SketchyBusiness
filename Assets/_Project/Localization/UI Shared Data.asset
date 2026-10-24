@@ -863,6 +863,46 @@ MonoBehaviour:
     m_Key: ItemEmpty
     m_Metadata:
       m_Items: []
+  - m_Id: 998020874231808
+    m_Key: MissionTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340672
+    m_Key: MissionCollectCoins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340673
+    m_Key: MissionPoopHits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340674
+    m_Key: MissionTomatoHits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340675
+    m_Key: MissionBatHits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340676
+    m_Key: MissionOverboardOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340677
+    m_Key: MissionOverboardMany
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340678
+    m_Key: MissionReward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340679
+    m_Key: MissionDone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340680
+    m_Key: MissionComplete
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

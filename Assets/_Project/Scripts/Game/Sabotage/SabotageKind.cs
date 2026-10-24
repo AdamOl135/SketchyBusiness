@@ -28,7 +28,9 @@ namespace Scrubble.Game
         Bat = 2,
         ShakeBomb = 3,
         Needle = 4,
-        Serum = 5
+        Serum = 5,
+        /// <summary>A coin for the missions: not an item, it never takes the slot.</summary>
+        Coin = 6
     }
 
     /// <summary>Why the host refused a throw, swing or pickup.</summary>

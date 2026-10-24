@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Scrubble.Gameplay;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -29,6 +30,8 @@ namespace Scrubble.World
     {
         [SerializeField] private AvatarConfig config;
         [SerializeField] private MapLoader maps;
+        [Tooltip("Told when a player drops into the sea (for the 'knock a player overboard' mission). Optional.")]
+        [SerializeField] private MissionController missions;
 
         private readonly Dictionary<PlayerAvatar, Vector3> lastPositions = new();
         private readonly List<PlayerAvatar> stale = new();
@@ -41,6 +44,9 @@ namespace Scrubble.World
 
             nextCheckTime = Time.unscaledTime + config.CheckIntervalSeconds;
             float maxSpeed = config.MaxLegitSpeed;
+
+            if (missions != null)
+                missions.OverboardPossible = maps.Current.HasWater;
 
             foreach (PlayerAvatar avatar in PlayerAvatar.Active)
                 Check(avatar, maxSpeed);
@@ -63,6 +69,9 @@ namespace Scrubble.World
                            MovementCheck.IsTooFast(previous, position, config.CheckIntervalSeconds, maxSpeed);
             if (!outside && !tooFast)
                 return;
+
+            if (outside && missions != null && map.HasWater && avatar.PlayerId.IsValid)
+                missions.ReportOverboard(avatar.PlayerId);
 
             Debug.LogWarning($"[AvatarGuard] Returning client {avatar.OwnerClientId} to spawn ({(outside ? "out of bounds" : "too fast")}).");
             Vector3 target = spawnArea.RandomPoint();

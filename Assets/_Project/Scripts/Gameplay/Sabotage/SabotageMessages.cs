@@ -160,6 +160,7 @@ namespace Scrubble.Gameplay
         public const byte ShakeBomb = 5;
         public const byte Needle = 6;
         public const byte Serum = 7;
+        public const byte Coin = 8;
 
         public static PickupKind KindOf(byte variant) => variant switch
         {
@@ -168,6 +169,7 @@ namespace Scrubble.Gameplay
             ShakeBomb => PickupKind.ShakeBomb,
             Needle => PickupKind.Needle,
             Serum => PickupKind.Serum,
+            Coin => PickupKind.Coin,
             _ => PickupKind.Tomato
         };
     }

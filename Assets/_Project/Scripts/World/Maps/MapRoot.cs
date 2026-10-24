@@ -47,6 +47,9 @@ namespace Scrubble.World
         public Transform CeremonyPose => ceremonyPose;
         public PickupSpawnSurface[] PickupSurfaces => pickupSurfaces;
 
+        /// <summary>The map has an open sea around it (players can be knocked into the water).</summary>
+        public bool HasWater => GetComponentInChildren<WaterFollow>(true) != null;
+
         // The game camera's background before any map showed a sky (restored for maps without one).
         private static bool hasCameraDefaults;
         private static CameraClearFlags defaultClearFlags;
