@@ -119,131 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &27573379
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 27573384}
-  - component: {fileID: 27573383}
-  - component: {fileID: 27573382}
-  - component: {fileID: 27573381}
-  - component: {fileID: 27573380}
-  m_Layer: 0
-  m_Name: Audio & Settings
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &27573380
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27573379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5455c0f5a5972d04aafae0db5ea9ca07, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scrubble.UI::Scrubble.UI.PerfLog
-  windowSeconds: 3
---- !u!114 &27573381
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27573379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59bd9267fb4eaa74899d6f574e4c7448, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scrubble.UI::Scrubble.UI.FpsCounter
-  averagingSeconds: 0.5
-  fontSize: 22
-  cornerOffset: {x: 16, y: 76}
-  sortingOrder: 500
---- !u!114 &27573382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27573379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79967a6f13194ba4890c731b2e27a5e5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scrubble.Core::Scrubble.Core.PlayerSettingsApplier
---- !u!114 &27573383
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27573379}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 277dde6ed33fc8f419a4da103198513e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scrubble.World::Scrubble.World.SfxPlayer
-  clips:
-  - Name: TomatoPlop
-    Clip: {fileID: 8300000, guid: 7e4a5e37e1d63c4468516aa27ec5112a, type: 3}
-  - Name: ShakeBoom
-    Clip: {fileID: 8300000, guid: 76dea2aac3ca3324c9197f22add5206c, type: 3}
-  - Name: PickUp
-    Clip: {fileID: 8300000, guid: a2d51d35ba7b36d42a043a022e2cb057, type: 3}
-  - Name: UiClick
-    Clip: {fileID: 8300000, guid: 61a7e5a39522a1e4eb00f552684cde15, type: 3}
-  - Name: CorrectGuess
-    Clip: {fileID: 8300000, guid: a45236c86220c4b4bae6a9d69b03702c, type: 3}
-  - Name: CloseGuess
-    Clip: {fileID: 8300000, guid: 7a63680e6ab7b4b479d9a493a1200e6a, type: 3}
-  - Name: TurnStart
-    Clip: {fileID: 8300000, guid: 755ccf58ce0b18343b1953eb6fd62a6f, type: 3}
-  - Name: TimerTick
-    Clip: {fileID: 8300000, guid: 66ce52dfd71ba974b85bb8b3e5d9a6b2, type: 3}
-  - Name: GameOver
-    Clip: {fileID: 8300000, guid: 71c61971d7bf3c34abb875db8034b93f, type: 3}
-  - Name: BatHit
-    Clip: {fileID: 8300000, guid: 211870b07736ee84ba4134ce63c20d6e, type: 3}
-  - Name: BatBreak
-    Clip: {fileID: 8300000, guid: 18ec420412863764b86feaf1e7418113, type: 3}
-  - Name: PoopSplat
-    Clip: {fileID: 8300000, guid: 4aa2364db4e17474f805b4f4d906ec99, type: 3}
-  - Name: Cough
-    Clip: {fileID: 8300000, guid: 8bf1d6536932bc84aa6493067d966fb6, type: 3}
-  - Name: PoopHit
-    Clip: {fileID: 8300000, guid: 2121d1767afa8bf418587750ff3255fc, type: 3}
-  - Name: Footstep
-    Clip: {fileID: 8300000, guid: 1a6ce1915bd86154aba8c8b68a51ca98, type: 3}
-  - Name: TomatoHit
-    Clip: {fileID: 8300000, guid: 344ce030f7abca347a2a67d24c8be46d, type: 3}
-  poolSize: 12
-  minDistance: 2
-  maxDistance: 30
---- !u!4 &27573384
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27573379}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1181085291
+--- !u!1001 &1291671080
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -300,7 +176,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 02b553d0291136b4b9e35c93a3200fb8, type: 3}
---- !u!1 &1453651567
+--- !u!1 &1559759103
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -308,9 +184,133 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1453651570}
-  - component: {fileID: 1453651569}
-  - component: {fileID: 1453651568}
+  - component: {fileID: 1559759108}
+  - component: {fileID: 1559759107}
+  - component: {fileID: 1559759106}
+  - component: {fileID: 1559759105}
+  - component: {fileID: 1559759104}
+  m_Layer: 0
+  m_Name: Audio & Settings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1559759104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559759103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5455c0f5a5972d04aafae0db5ea9ca07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.UI::Scrubble.UI.PerfLog
+  windowSeconds: 3
+--- !u!114 &1559759105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559759103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59bd9267fb4eaa74899d6f574e4c7448, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.UI::Scrubble.UI.FpsCounter
+  averagingSeconds: 0.5
+  fontSize: 22
+  cornerOffset: {x: 16, y: 76}
+  sortingOrder: 500
+--- !u!114 &1559759106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559759103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79967a6f13194ba4890c731b2e27a5e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.Core::Scrubble.Core.PlayerSettingsApplier
+--- !u!114 &1559759107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559759103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 277dde6ed33fc8f419a4da103198513e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scrubble.World::Scrubble.World.SfxPlayer
+  clips:
+  - Name: TomatoPlop
+    Clip: {fileID: 8300000, guid: 7e4a5e37e1d63c4468516aa27ec5112a, type: 3}
+  - Name: ShakeBoom
+    Clip: {fileID: 8300000, guid: 76dea2aac3ca3324c9197f22add5206c, type: 3}
+  - Name: PickUp
+    Clip: {fileID: 8300000, guid: a2d51d35ba7b36d42a043a022e2cb057, type: 3}
+  - Name: UiClick
+    Clip: {fileID: 8300000, guid: 61a7e5a39522a1e4eb00f552684cde15, type: 3}
+  - Name: CorrectGuess
+    Clip: {fileID: 8300000, guid: a45236c86220c4b4bae6a9d69b03702c, type: 3}
+  - Name: CloseGuess
+    Clip: {fileID: 8300000, guid: 7a63680e6ab7b4b479d9a493a1200e6a, type: 3}
+  - Name: TurnStart
+    Clip: {fileID: 8300000, guid: 755ccf58ce0b18343b1953eb6fd62a6f, type: 3}
+  - Name: TimerTick
+    Clip: {fileID: 8300000, guid: 66ce52dfd71ba974b85bb8b3e5d9a6b2, type: 3}
+  - Name: GameOver
+    Clip: {fileID: 8300000, guid: 71c61971d7bf3c34abb875db8034b93f, type: 3}
+  - Name: BatHit
+    Clip: {fileID: 8300000, guid: 211870b07736ee84ba4134ce63c20d6e, type: 3}
+  - Name: BatBreak
+    Clip: {fileID: 8300000, guid: 18ec420412863764b86feaf1e7418113, type: 3}
+  - Name: PoopSplat
+    Clip: {fileID: 8300000, guid: 4aa2364db4e17474f805b4f4d906ec99, type: 3}
+  - Name: Cough
+    Clip: {fileID: 8300000, guid: 8bf1d6536932bc84aa6493067d966fb6, type: 3}
+  - Name: PoopHit
+    Clip: {fileID: 8300000, guid: 2121d1767afa8bf418587750ff3255fc, type: 3}
+  - Name: Footstep
+    Clip: {fileID: 8300000, guid: 1a6ce1915bd86154aba8c8b68a51ca98, type: 3}
+  - Name: TomatoHit
+    Clip: {fileID: 8300000, guid: 344ce030f7abca347a2a67d24c8be46d, type: 3}
+  poolSize: 12
+  minDistance: 2
+  maxDistance: 30
+--- !u!4 &1559759108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559759103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1617322441
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1617322444}
+  - component: {fileID: 1617322443}
+  - component: {fileID: 1617322442}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -318,21 +318,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1453651568
+--- !u!81 &1617322442
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453651567}
+  m_GameObject: {fileID: 1617322441}
   m_Enabled: 1
---- !u!20 &1453651569
+--- !u!20 &1617322443
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453651567}
+  m_GameObject: {fileID: 1617322441}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -377,13 +377,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1453651570
+--- !u!4 &1617322444
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453651567}
+  m_GameObject: {fileID: 1617322441}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -392,7 +392,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2087642755
+--- !u!1 &1790854405
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -400,8 +400,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2087642757}
-  - component: {fileID: 2087642756}
+  - component: {fileID: 1790854407}
+  - component: {fileID: 1790854406}
   m_Layer: 0
   m_Name: Bootstrap
   m_TagString: Untagged
@@ -409,26 +409,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2087642756
+--- !u!114 &1790854406
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2087642755}
+  m_GameObject: {fileID: 1790854405}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d29ceb904bb6dcf4fb56a8116af0ff88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scrubble.Networking::Scrubble.Networking.BootstrapLoader
   firstScene: Menu
---- !u!4 &2087642757
+--- !u!4 &1790854407
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2087642755}
+  m_GameObject: {fileID: 1790854405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -441,7 +441,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1453651570}
-  - {fileID: 1181085291}
-  - {fileID: 2087642757}
-  - {fileID: 27573384}
+  - {fileID: 1617322444}
+  - {fileID: 1291671080}
+  - {fileID: 1790854407}
+  - {fileID: 1559759108}

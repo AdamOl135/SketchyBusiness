@@ -676,81 +676,9 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Item1",
-                    "type": "Button",
-                    "id": "af62cdf6-c7a9-40c8-8780-6735924d4e54",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Item2",
-                    "type": "Button",
-                    "id": "686a7885-d6a4-43b3-a6e4-fcae81bfe380",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Item3",
-                    "type": "Button",
-                    "id": "03a2cf19-9adf-491a-84bc-fe5536d59593",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Item4",
-                    "type": "Button",
-                    "id": "79a2a797-3f77-407a-869f-17e718c81d46",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "ItemNext",
-                    "type": "Button",
-                    "id": "4428a1bc-8c51-4af3-a926-d69284846b60",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "ItemPrev",
-                    "type": "Button",
-                    "id": "9927d7af-07d1-4b09-8d48-aaf56fc26d6f",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "DropItem",
                     "type": "Button",
                     "id": "84c87aa1-269b-4c6d-9c62-cf0402ea2dbd",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Item5",
-                    "type": "Button",
-                    "id": "55198ce5-a4b6-4538-9852-fdcfc81d2011",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Item6",
-                    "type": "Button",
-                    "id": "17d29890-ef52-4dcc-b35c-b852ce3c03d8",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -848,83 +776,6 @@
                 },
                 {
                     "name": "",
-                    "id": "91524cda-224f-45a3-8355-0a312499ff34",
-                    "path": "<Keyboard>/1",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item1",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "4582719a-11d2-4c7b-ab18-e7fa72fed79f",
-                    "path": "<Keyboard>/2",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item2",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "2b3aaee8-4996-49cb-8360-6211994781e9",
-                    "path": "<Keyboard>/3",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item3",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "7235991d-15d2-451f-bf4a-b47a51a59955",
-                    "path": "<Keyboard>/4",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item4",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "09c2e568-5b26-47f1-81c8-95776287feea",
-                    "path": "<Keyboard>/q",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "ItemNext",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "ac0ca479-0cdb-413d-b724-8719a28202c6",
-                    "path": "<Gamepad>/rightShoulder",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "ItemNext",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "a30a32d6-92a7-49c8-85cb-77270f69be7f",
-                    "path": "<Gamepad>/leftShoulder",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "ItemPrev",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "bd30e38e-4a99-40fa-84ca-0951816d5e66",
                     "path": "<Keyboard>/g",
                     "interactions": "",
@@ -942,28 +793,6 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "DropItem",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "20f8eea2-f459-4f81-b140-63ca067b21f3",
-                    "path": "<Keyboard>/5",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item5",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "cb50fa7d-fcaa-4aca-b709-96e3a2e7c1dd",
-                    "path": "<Keyboard>/6",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Item6",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

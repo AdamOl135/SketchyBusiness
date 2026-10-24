@@ -14,6 +14,7 @@ namespace Scrubble.World
     {
         [SerializeField] private SabotageController sabotage;
         [SerializeField] private MatchNetworkState state;
+        [SerializeField] private MatchRoster roster;
         [SerializeField] private InputActionReference pickUpAction;
 
         private int lastCarried;
@@ -24,8 +25,11 @@ namespace Scrubble.World
         /// <summary>Slot of the pickup in reach, or -1.</summary>
         public int NearestSlot { get; private set; } = -1;
 
-        /// <summary>A pickup is in reach but we can't carry more.</summary>
+        /// <summary>A pickup is in reach but the single slot is taken by something else (or is at its limit).</summary>
         public bool HandsFull { get; private set; }
+
+        /// <summary>A pickup is in reach but we have not guessed the word yet (pickups are for players who have).</summary>
+        public bool NeedsGuess { get; private set; }
 
         private void OnEnable()
         {
@@ -42,7 +46,8 @@ namespace Scrubble.World
         {
             NearestSlot = FindNearest();
             NearestVariant = NearestSlot >= 0 ? sabotage.GetPickup(NearestSlot).Variant : (byte)0;
-            HandsFull = NearestSlot >= 0 && IsFull(PickupVariants.KindOf(NearestVariant));
+            NeedsGuess = NearestSlot >= 0 && !(roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur);
+            HandsFull = NearestSlot >= 0 && !NeedsGuess && IsFull(PickupVariants.KindOf(NearestVariant));
 
             bool pressed = !TextInputFocus.IsTyping && pickUpAction.action.WasPressedThisFrame();
             SabotageAmmo ammo = sabotage.LocalAmmo;
@@ -57,7 +62,7 @@ namespace Scrubble.World
                 return;
             }
 
-            if (NearestSlot >= 0 && !HandsFull && pressed)
+            if (NearestSlot >= 0 && !NeedsGuess && !HandsFull && pressed)
                 sabotage.RequestPickUp(NearestSlot);
         }
 
@@ -81,10 +86,12 @@ namespace Scrubble.World
             return false;
         }
 
-        /// <summary>Can't take this kind of pickup right now: at the carry limit, or someone (maybe us) already has the bat.</summary>
+        /// <summary>Can't take this kind of pickup right now: the slot holds something else, it is at the carry limit, or someone (maybe us) already has the bat.</summary>
         private bool IsFull(PickupKind kind)
         {
             SabotageAmmo ammo = sabotage.LocalAmmo;
+            if (ammo.HeldKind.HasValue && ammo.HeldKind.Value != kind)
+                return true;
             SabotageRules rules = sabotage.Config.Rules;
             return kind switch
             {

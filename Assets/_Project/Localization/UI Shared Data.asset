@@ -855,6 +855,14 @@ MonoBehaviour:
     m_Key: EmoteDance
     m_Metadata:
       m_Items: []
+  - m_Id: 989099426045952
+    m_Key: GuessToPickUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 989099501543424
+    m_Key: ItemEmpty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

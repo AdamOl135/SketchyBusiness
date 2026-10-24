@@ -44,6 +44,13 @@ MonoBehaviour:
   batRespawnSeconds: 30
   blinkClosed: 1
   blinkCount: 2
+  needleReach: 2
+  needleHalfAngleDegrees: 55
+  grabReach: 2.5
+  serumThrowMeters: 12
+  thrownTumbleSeconds: 3
+  serumArmScale: 2
+  carryHeight: 2.2
   stinkSeconds: 12
   stinkRadius: 2.5
   stinkHeight: 3
@@ -64,11 +71,11 @@ MonoBehaviour:
   pickupRadius: 1.6
   pickupSpacing: 2.5
   splatsPerHit: 6
-  splatSize: {x: 0.6, y: 0.95}
-  splatOpacity: 0.9
+  splatSize: {x: 0.9, y: 1.4}
+  splatOpacity: 0.95
   poopSplatsPerHit: 6
-  poopSplatSize: {x: 0.65, y: 1}
-  poopSplatOpacity: 0.92
+  poopSplatSize: {x: 1, y: 1.5}
+  poopSplatOpacity: 0.95
   poopDripSeconds: 13
   splatDripSeconds: 10
   wipePerPress: 0.2

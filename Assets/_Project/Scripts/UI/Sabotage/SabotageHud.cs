@@ -45,7 +45,7 @@ namespace Scrubble.UI
 
             SabotageAmmo ammo = sabotage.LocalAmmo;
             bool inMatch = state.IsActive && state.Phase != MatchPhase.Lobby && state.Phase != MatchPhase.GameOver;
-            bool carrying = inMatch && sabotage.Enabled && (ammo.Carried > 0 || ammo.CarriedPoop > 0 || ammo.HasBat || ammo.TotalBombs > 0 || ammo.Needles > 0 || ammo.Serum > 0);
+            bool carrying = inMatch && sabotage.Enabled && ammo.HeldKind.HasValue;
             // The drawer's toolbar sits where the item bar would float over the colours.
             bool drawing = state.IsActive && (state.Phase == MatchPhase.ChoosingWord || state.Phase == MatchPhase.Drawing) && state.Drawer == sabotage.LocalPlayerId;
             ammoPanel.SetActive((aim.CanAim || carrying) && !drawing);
@@ -77,7 +77,9 @@ namespace Scrubble.UI
             bool nearPickup = pickups.NearestSlot >= 0;
             pickupPrompt.SetActive(nearPickup);
             if (nearPickup)
-                pickupText.text = pickups.HandsFull ? MatchText.HandsFull : MatchText.PickUpPromptFor(pickups.NearestVariant);
+                pickupText.text = pickups.NeedsGuess ? MatchText.GuessToPickUp
+                    : pickups.HandsFull ? MatchText.HandsFull
+                    : MatchText.PickUpPromptFor(pickups.NearestVariant);
 
             if (feedbackRemaining > 0f)
             {

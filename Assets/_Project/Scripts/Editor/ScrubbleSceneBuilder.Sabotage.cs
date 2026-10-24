@@ -135,11 +135,7 @@ namespace Scrubble.EditorTools
             WireArray(pickupVisuals, "variantTemplates",
                 new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
-            Wire(items, ("sabotage", sabotage),
-                ("item1Action", ActionReference("Sabotage", "Item1")), ("item2Action", ActionReference("Sabotage", "Item2")),
-                ("item3Action", ActionReference("Sabotage", "Item3")), ("item4Action", ActionReference("Sabotage", "Item4")),
-                ("item5Action", ActionReference("Sabotage", "Item5")), ("item6Action", ActionReference("Sabotage", "Item6")),
-                ("nextAction", ActionReference("Sabotage", "ItemNext")), ("previousAction", ActionReference("Sabotage", "ItemPrev")));
+            Wire(items, ("sabotage", sabotage));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),
                 ("firstPersonArms", cameraController.GetComponent<FirstPersonArms>()));
             Wire(aim, ("sabotage", sabotage), ("roster", roster), ("cameraController", cameraController),
@@ -147,7 +143,7 @@ namespace Scrubble.EditorTools
                 ("aimAction", ActionReference("Sabotage", "Aim")), ("throwAction", ActionReference("Sabotage", "Throw")),
                 ("dropAction", ActionReference("Sabotage", "DropItem")));
             SetLayerMask(aim, "aimMask", hitMask);
-            Wire(pickupInput, ("sabotage", sabotage), ("state", state), ("pickUpAction", ActionReference("Sabotage", "PickUp")));
+            Wire(pickupInput, ("sabotage", sabotage), ("state", state), ("roster", roster), ("pickUpAction", ActionReference("Sabotage", "PickUp")));
             Wire(shake, ("sabotage", sabotage), ("state", state), ("cameraController", cameraController));
 
             return new SabotageRefs { Controller = sabotage, Aim = aim, Pickups = pickupInput, Items = items, Shake = shake };
@@ -309,7 +305,7 @@ namespace Scrubble.EditorTools
             ammo.raycastTarget = false;
             ammo.rectTransform.anchorMin = ammo.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             ammo.rectTransform.pivot = new Vector2(0.5f, 0f);
-            ammo.rectTransform.sizeDelta = new Vector2(760f, 82f);
+            ammo.rectTransform.sizeDelta = new Vector2(430f, 82f);
             ammo.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
             AddVerticalLayout(ammo.gameObject, 6, 4f, TextAnchor.MiddleCenter);
 
@@ -317,34 +313,16 @@ namespace Scrubble.EditorTools
             AddHorizontalLayout(slotRow.gameObject, 0, 6f, TextAnchor.MiddleCenter);
             Size(slotRow, height: 40f);
             var bar = slotRow.gameObject.AddComponent<ItemBar>();
-            var slotImages = new Image[ItemSelection.ItemCount];
-            var slotNames = new TMP_Text[ItemSelection.ItemCount];
-            var slotCounts = new TMP_Text[ItemSelection.ItemCount];
-            for (int i = 0; i < ItemSelection.ItemCount; i++)
-            {
-                Image slot = CreatePanel("Slot " + (i + 1), slotRow, new Color(1f, 1f, 1f, 0.12f));
-                slot.raycastTarget = false;
-                Size(slot, 112f, 38f);
-                AddHorizontalLayout(slot.gameObject, 4, 4f);
-                slotNames[i] = CreateText("Name", slot.transform, string.Empty, 12f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-                slotNames[i].textWrappingMode = TextWrappingModes.NoWrap;
-                Size(slotNames[i], height: 32f, flexibleWidth: 1f);
-                slotCounts[i] = CreateText("Count", slot.transform, "0", 18f, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
-                Size(slotCounts[i], 28f, 32f);
-                slotImages[i] = slot;
-            }
-            Wire(bar, ("sabotage", refs.Controller), ("selection", refs.Items));
-            var barObject = new SerializedObject(bar);
-            SerializedProperty slotsProperty = barObject.FindProperty("slots");
-            slotsProperty.arraySize = ItemSelection.ItemCount;
-            for (int i = 0; i < ItemSelection.ItemCount; i++)
-            {
-                SerializedProperty element = slotsProperty.GetArrayElementAtIndex(i);
-                element.FindPropertyRelative("Background").objectReferenceValue = slotImages[i];
-                element.FindPropertyRelative("Name").objectReferenceValue = slotNames[i];
-                element.FindPropertyRelative("Count").objectReferenceValue = slotCounts[i];
-            }
-            barObject.ApplyModifiedPropertiesWithoutUndo();
+            Image slot = CreatePanel("Slot", slotRow, new Color(1f, 1f, 1f, 0.12f));
+            slot.raycastTarget = false;
+            Size(slot, 260f, 38f);
+            AddHorizontalLayout(slot.gameObject, 6, 6f);
+            TMP_Text slotName = CreateText("Name", slot.transform, string.Empty, 16f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            slotName.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(slotName, height: 32f, flexibleWidth: 1f);
+            TMP_Text slotCount = CreateText("Count", slot.transform, string.Empty, 20f, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
+            Size(slotCount, 36f, 32f);
+            Wire(bar, ("sabotage", refs.Controller), ("selection", refs.Items), ("background", slot), ("itemName", slotName), ("count", slotCount));
 
             TMP_Text status = CreateText("Status", ammo.transform, string.Empty, 14f, FontStyles.Italic, TextAlignmentOptions.Center);
             Size(status, height: 20f);

@@ -57,6 +57,7 @@ namespace Scrubble.UI
         public static string PickUpPrompt => Loc.Get(nameof(PickUpPrompt));
         public static string PickUpPromptGamepad => Loc.Get(nameof(PickUpPromptGamepad));
         public static string HandsFull => Loc.Get(nameof(HandsFull));
+        public static string GuessToPickUp => Loc.Get(nameof(GuessToPickUp));
         public static string CarryHint => Loc.Get(nameof(CarryHint));
         public static string Settings => Loc.Get(nameof(Settings));
         public static string Close => Loc.Get(nameof(Close));

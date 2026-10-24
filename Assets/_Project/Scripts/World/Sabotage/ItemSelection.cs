@@ -1,13 +1,11 @@
 using System;
-using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Scrubble.World
 {
-    /// <summary>The saboteur's items, in the order of the number keys 1-4.</summary>
+    /// <summary>The kinds of item a saboteur can hold.</summary>
     public enum SabotageItem
     {
         Tomato = 0,
@@ -19,39 +17,31 @@ namespace Scrubble.World
     }
 
     /// <summary>
-    /// Which item the local saboteur has in hand: keys 1-6 pick one directly, Q (gamepad RB / LB) cycles. Picking up the
-    /// bat selects it; when the bat is gone the selection falls back to tomatoes.
+    /// What the local saboteur has in hand. There is a single slot, so nothing is selected by hand: <see cref="Selected"/> is simply
+    /// the kind being held (tomatoes when the hands are empty, so the aim and hints have something to talk about).
     /// </summary>
     public sealed class ItemSelection : MonoBehaviour
     {
         public const int ItemCount = 6;
 
         [SerializeField] private SabotageController sabotage;
-        [SerializeField] private InputActionReference item1Action;
-        [SerializeField] private InputActionReference item2Action;
-        [SerializeField] private InputActionReference item3Action;
-        [SerializeField] private InputActionReference item4Action;
-        [SerializeField] private InputActionReference item5Action;
-        [SerializeField] private InputActionReference item6Action;
-        [SerializeField] private InputActionReference nextAction;
-        [SerializeField] private InputActionReference previousAction;
-
-        private bool hadBat;
 
         public SabotageItem Selected { get; private set; }
+
+        /// <summary>The hands are empty.</summary>
+        public bool IsEmpty { get; private set; } = true;
 
         public event Action Changed;
 
         private void OnEnable()
         {
-            foreach (InputActionReference action in new[] { item1Action, item2Action, item3Action, item4Action, item5Action, item6Action, nextAction, previousAction })
-                action.action.Enable();
-            sabotage.LocalAmmoChanged += HandleAmmoChanged;
+            sabotage.LocalAmmoChanged += Refresh;
+            Refresh();
         }
 
         private void OnDisable()
         {
-            sabotage.LocalAmmoChanged -= HandleAmmoChanged;
+            sabotage.LocalAmmoChanged -= Refresh;
         }
 
         /// <summary>The thrown kind for a non-bat item.</summary>
@@ -76,47 +66,29 @@ namespace Scrubble.World
             _ => ammo.TotalTomatoes
         };
 
-        public void Select(SabotageItem item)
+        /// <summary>The held kind as an item, or null with empty hands.</summary>
+        public static SabotageItem? ItemOf(PickupKind? held) => held switch
         {
-            if (Selected == item)
+            PickupKind.Poop => SabotageItem.Poop,
+            PickupKind.ShakeBomb => SabotageItem.ShakeBomb,
+            PickupKind.Bat => SabotageItem.Bat,
+            PickupKind.Needle => SabotageItem.Needle,
+            PickupKind.Serum => SabotageItem.Serum,
+            PickupKind.Tomato => SabotageItem.Tomato,
+            _ => null
+        };
+
+        private void Refresh()
+        {
+            SabotageItem? held = ItemOf(sabotage.LocalAmmo.HeldKind);
+            SabotageItem next = held ?? SabotageItem.Tomato;
+            bool empty = !held.HasValue;
+            if (next == Selected && empty == IsEmpty)
                 return;
-            Selected = item;
+
+            Selected = next;
+            IsEmpty = empty;
             Changed?.Invoke();
-        }
-
-        private void Update()
-        {
-            if (TextInputFocus.IsTyping || !CursorPolicy.Locked)
-                return;
-
-            if (item1Action.action.WasPressedThisFrame())
-                Select(SabotageItem.Tomato);
-            else if (item2Action.action.WasPressedThisFrame())
-                Select(SabotageItem.Poop);
-            else if (item3Action.action.WasPressedThisFrame())
-                Select(SabotageItem.ShakeBomb);
-            else if (item4Action.action.WasPressedThisFrame())
-                Select(SabotageItem.Bat);
-            else if (item5Action.action.WasPressedThisFrame())
-                Select(SabotageItem.Needle);
-            else if (item6Action.action.WasPressedThisFrame())
-                Select(SabotageItem.Serum);
-            else if (nextAction.action.WasPressedThisFrame())
-                Cycle(1);
-            else if (previousAction.action.WasPressedThisFrame())
-                Cycle(-1);
-        }
-
-        private void Cycle(int direction) => Select((SabotageItem)(((int)Selected + direction + ItemCount) % ItemCount));
-
-        private void HandleAmmoChanged()
-        {
-            bool hasBat = sabotage.LocalAmmo.HasBat;
-            if (hasBat && !hadBat)
-                Select(SabotageItem.Bat);
-            else if (!hasBat && Selected == SabotageItem.Bat)
-                Select(SabotageItem.Tomato);
-            hadBat = hasBat;
         }
     }
 }

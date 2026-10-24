@@ -175,11 +175,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333539
-    m_Localized: "Left click: throw  \xB7  1-6 / Q: change item  \xB7  Hold right mouse to aim"
+    m_Localized: "Left click: throw  \xB7  G: put it away  \xB7  Hold right mouse to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333540
-    m_Localized: "RT: throw  \xB7  LB / RB: change item  \xB7  Hold LT to aim"
+    m_Localized: "RT: throw  \xB7  D-pad left: put it away  \xB7  Hold LT to aim"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333541
@@ -203,7 +203,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333546
-    m_Localized: Hands full
+    m_Localized: Hands full (G to put away)
     m_Metadata:
       m_Items: []
   - m_Id: 2173333547
@@ -715,11 +715,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 175353019490311
-    m_Localized: "Left click: swing the bat  \xB7  G: drop it  \xB7  1-6 / Q: change item"
+    m_Localized: "Left click: swing the bat  \xB7  G: drop it"
     m_Metadata:
       m_Items: []
   - m_Id: 175353019490312
-    m_Localized: "RT: swing the bat  \xB7  D-pad left: drop it  \xB7  LB / RB: change item"
+    m_Localized: "RT: swing the bat  \xB7  D-pad left: drop it"
     m_Metadata:
       m_Items: []
   - m_Id: 175353019490313
@@ -787,19 +787,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 285904714326026
-    m_Localized: "Left click: jab the needle (get close)  \xB7  1-6 / Q: change item"
+    m_Localized: "Left click: jab the needle (get close)  \xB7  G: put it away"
     m_Metadata:
       m_Items: []
   - m_Id: 285904714326027
-    m_Localized: "RT: jab the needle (get close)  \xB7  LB / RB: change item"
+    m_Localized: "RT: jab the needle (get close)  \xB7  D-pad left: put it away"
     m_Metadata:
       m_Items: []
   - m_Id: 285904714326028
-    m_Localized: "Left click: drink the purple serum  \xB7  1-6 / Q: change item"
+    m_Localized: "Left click: drink the purple serum  \xB7  G: put it away"
     m_Metadata:
       m_Items: []
   - m_Id: 285904714326029
-    m_Localized: "RT: drink the purple serum  \xB7  LB / RB: change item"
+    m_Localized: "RT: drink the purple serum  \xB7  D-pad left: put it away"
     m_Metadata:
       m_Items: []
   - m_Id: 285904714326030
@@ -856,6 +856,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 974521359130630
     m_Localized: Dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 989099426045952
+    m_Localized: Guess the word to pick things up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 989099501543424
+    m_Localized: Empty hands
     m_Metadata:
       m_Items: []
   references:

@@ -281,9 +281,10 @@ namespace Scrubble.Gameplay
                 PutDownRpc();
         }
 
-        public void RequestDropBat()
+        /// <summary>Puts away what is in hand (the bat is set down, anything else is discarded).</summary>
+        public void RequestDrop()
         {
-            if (IsSpawned && LocalAmmo.HasBat)
+            if (IsSpawned && LocalAmmo.HeldKind.HasValue)
                 DropRpc();
         }
 
@@ -497,7 +498,7 @@ namespace Scrubble.Gameplay
         private void DropRpc(RpcParams rpcParams = default)
         {
             if (referee != null && TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId player))
-                referee.TryDropBat(player);
+                referee.TryDropHeld(player);
         }
 
         [Rpc(SendTo.Server)]

@@ -54,6 +54,19 @@ namespace Scrubble.Game
         public int TotalPoop => Poop + CarriedPoop;
         public int TotalBombs => ShakeBombs + CarriedBombs;
         public bool HasBat => BatHitsLeft > 0;
+
+        /// <summary>
+        /// The one kind of item in hand (there is a single slot), or null with empty hands. The bat counts; a drunk serum does not,
+        /// since it is already used up.
+        /// </summary>
+        public PickupKind? HeldKind =>
+            HasBat ? PickupKind.Bat
+            : TotalTomatoes > 0 ? PickupKind.Tomato
+            : TotalPoop > 0 ? PickupKind.Poop
+            : TotalBombs > 0 ? PickupKind.ShakeBomb
+            : Needles > 0 ? PickupKind.Needle
+            : Serum > 0 ? PickupKind.Serum
+            : null;
     }
 
     /// <summary>
@@ -206,6 +219,15 @@ namespace Scrubble.Game
                     entry.Carried = System.Math.Min(rules.MaxCarried, entry.Carried + System.Math.Max(1, rules.TomatoPickupAmount));
                     break;
             }
+        }
+
+        /// <summary>Puts away whatever the player carries (not the bat, which the referee holds). Returns whether there was anything.</summary>
+        public bool DropCarried(PlayerId player)
+        {
+            Entry entry = Get(player);
+            bool any = entry.Tomatoes + entry.Carried + entry.Poop + entry.CarriedPoop + entry.ShakeBombs + entry.CarriedBombs + entry.Needles + entry.Serum > 0;
+            entry.Tomatoes = entry.Carried = entry.Poop = entry.CarriedPoop = entry.ShakeBombs = entry.CarriedBombs = entry.Needles = entry.Serum = 0;
+            return any;
         }
 
         // ---------- Serum ----------

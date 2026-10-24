@@ -61,9 +61,9 @@ namespace Scrubble.World
             PlayerAvatar local = PlayerAvatar.Local;
             CanAim = local != null && sabotage.IsSpawned && sabotage.Enabled && IsLocalSaboteur() && cameraController.IsFollowing;
 
-            // Anyone holding the bat can put it down, saboteur or not.
+            // Anyone holding something can put it away.
             if (local != null && CursorPolicy.Locked && !TextInputFocus.IsTyping && dropAction.action.WasPressedThisFrame())
-                sabotage.RequestDropBat();
+                sabotage.RequestDrop();
 
             bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.IsTyping && !local.Motor.IsTumbling;
             if (!active)

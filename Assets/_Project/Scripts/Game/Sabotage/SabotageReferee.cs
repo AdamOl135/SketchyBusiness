@@ -327,13 +327,28 @@ namespace Scrubble.Game
             return applied;
         }
 
-        /// <summary>Picks up the bat (the only one): anyone but the drawer, while no one else holds it.</summary>
-        public SabotageDenial TryPickUpBat(PlayerId player)
+        /// <summary>
+        /// Why <paramref name="player"/> may not pick anything up right now, or None: pickups are for players who have already guessed the
+        /// word (the drawer never), and there is a single slot, so the hands must be empty or already hold this kind.
+        /// </summary>
+        private SabotageDenial PickupDenial(PlayerId player, PickupKind kind)
         {
             if (!PickupsActive || !machine.IsPlayer(player))
                 return SabotageDenial.Disabled;
             if (machine.Phase == MatchPhase.Drawing && player == machine.Drawer)
                 return SabotageDenial.IsDrawer;
+            if (!machine.IsSaboteur(player))
+                return SabotageDenial.NotSaboteur;
+            PickupKind? held = AmmoOf(player).HeldKind;
+            return held.HasValue && held.Value != kind ? SabotageDenial.HandsFull : SabotageDenial.None;
+        }
+
+        /// <summary>Picks up the bat (the only one): a saboteur with empty hands, while no one else holds it.</summary>
+        public SabotageDenial TryPickUpBat(PlayerId player)
+        {
+            SabotageDenial denial = PickupDenial(player, PickupKind.Bat);
+            if (denial != SabotageDenial.None)
+                return denial;
             if (BatIsHeld)
                 return SabotageDenial.HandsFull;
 
@@ -342,6 +357,17 @@ namespace Scrubble.Game
             BatChanged?.Invoke();
             AmmoChanged?.Invoke(player);
             return SabotageDenial.None;
+        }
+
+        /// <summary>Puts away what the player holds: the bat is put down where they stand, anything else is discarded (its spot refills later).</summary>
+        public bool TryDropHeld(PlayerId player)
+        {
+            if (TryDropBat(player))
+                return true;
+            if (!Ledger.DropCarried(player))
+                return false;
+            AmmoChanged?.Invoke(player);
+            return true;
         }
 
         /// <summary>The holder puts the bat down where they stand.</summary>
@@ -375,17 +401,16 @@ namespace Scrubble.Game
         public bool PickupsActive => Enabled && machine.Phase != MatchPhase.Lobby;
 
         /// <summary>
-        /// Anyone but the drawer (while drawing) may pick up extra tomatoes or poop during a match, up to the carry
-        /// limits. The bat has its own method (<see cref="TryPickUpBat"/>).
+        /// A player who has guessed the word may pick one kind of item up during a match, up to its carry limit (a single slot).
+        /// The bat has its own method (<see cref="TryPickUpBat"/>).
         /// </summary>
         public SabotageDenial TryPickUp(PlayerId player, PickupKind kind = PickupKind.Tomato)
         {
             if (kind == PickupKind.Bat)
                 return TryPickUpBat(player);
-            if (!PickupsActive || !machine.IsPlayer(player))
-                return SabotageDenial.Disabled;
-            if (machine.Phase == MatchPhase.Drawing && player == machine.Drawer)
-                return SabotageDenial.IsDrawer;
+            SabotageDenial denial = PickupDenial(player, kind);
+            if (denial != SabotageDenial.None)
+                return denial;
 
             if (!Ledger.CanTakePickup(player, kind))
                 return SabotageDenial.HandsFull;

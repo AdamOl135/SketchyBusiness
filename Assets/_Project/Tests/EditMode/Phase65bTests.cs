@@ -63,6 +63,7 @@ namespace Scrubble.Tests
         private static readonly PlayerId Ann = new(2);
         private static readonly PlayerId Bob = new(3);
         private static readonly PlayerId Cat = new(4);
+        private static readonly PlayerId Dan = new(5);
 
         private double now;
         private MatchStateMachine machine;
@@ -80,11 +81,12 @@ namespace Scrubble.Tests
                 RoundIntroSeconds = 1, ResultsSeconds = 5, GameOverSeconds = 10, LanguageCode = "en"
             };
             machine = new MatchStateMachine(Host, settings, new OneWord(), () => now, 1);
-            referee = new SabotageReferee(machine, SabotageRules.Default, 7);
+            // The game's rules: nothing in hand at the start of a turn, everything from pickups.
+            referee = new SabotageReferee(machine, new SabotageRules(0, 0, 3d, 4d, 3, 1f, 2f, 0, 1, 3), 7);
             referee.BatLost += (how, _) => losses.Add(how);
             machine.PhaseChanged += referee.HandlePhaseChanged;
 
-            foreach (PlayerId player in new[] { Host, Ann, Bob, Cat })
+            foreach (PlayerId player in new[] { Host, Ann, Bob, Cat, Dan })
             {
                 machine.AddPlayer(player);
                 machine.SetReady(player, true);
@@ -92,33 +94,33 @@ namespace Scrubble.Tests
             machine.TryStart();
             now += 1;
             machine.Tick();
-            machine.TryChooseWord(Host, 0); // Host draws; Ann, Bob and Cat guess.
+            machine.TryChooseWord(Host, 0); // Host draws; Ann, Bob, Cat and Dan guess (Dan never does, so the turn stays open).
             machine.SubmitGuess(Ann, "rocket"); // Ann is a saboteur.
         }
 
         [Test]
-        public void OnlyOneBatExists_AnyoneButTheDrawerCanTakeIt()
+        public void OnlyOneBatExists_OnlyPlayersWhoGuessedCanTakeIt()
         {
             Assert.AreEqual(SabotageDenial.IsDrawer, referee.TryPickUpBat(Host));
-            Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Bob));
-            Assert.AreEqual(Bob, referee.BatHolder);
-            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUpBat(Cat), "Someone already has it.");
-            Assert.AreEqual(3, referee.AmmoOf(Bob).BatHitsLeft);
-            Assert.AreEqual(0, referee.AmmoOf(Cat).BatHitsLeft);
+            Assert.AreEqual(SabotageDenial.NotSaboteur, referee.TryPickUpBat(Bob), "Bob has not guessed yet.");
+
+            machine.SubmitGuess(Cat, "rocket");
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Cat));
+            Assert.AreEqual(Cat, referee.BatHolder);
+            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUpBat(Ann), "Someone already has it.");
+            Assert.AreEqual(3, referee.AmmoOf(Cat).BatHitsLeft);
+            Assert.AreEqual(0, referee.AmmoOf(Ann).BatHitsLeft);
         }
 
         [Test]
         public void OnlyASaboteurHoldingTheBatCanSwing_WithACooldown()
         {
-            referee.TryPickUpBat(Bob);
             Assert.AreEqual(SabotageDenial.NotSaboteur, referee.TrySwing(Bob, now, out _), "Bob hasn't guessed yet.");
 
-            referee.TryDropBat(Bob);
-            referee.TryPickUpBat(Ann);
-            referee.TryDropBat(Ann);
-            referee.TryPickUpBat(Bob);
-            Assert.AreEqual(SabotageDenial.NoBat, referee.TrySwing(Ann, now, out _), "Ann is a saboteur but Bob holds the bat.");
-            referee.TryDropBat(Bob);
+            machine.SubmitGuess(Cat, "rocket");
+            referee.TryPickUpBat(Cat);
+            Assert.AreEqual(SabotageDenial.NoBat, referee.TrySwing(Ann, now, out _), "Ann is a saboteur but Cat holds the bat.");
+            referee.TryDropBat(Cat);
             referee.TryPickUpBat(Ann);
             Assert.AreEqual(SabotageDenial.None, referee.TrySwing(Ann, now, out int first));
             Assert.Greater(first, 0);
@@ -188,9 +190,10 @@ namespace Scrubble.Tests
         [Test]
         public void DroppingTheBat_LetsAnyoneTakeIt()
         {
-            referee.TryPickUpBat(Bob);
+            machine.SubmitGuess(Cat, "rocket");
+            referee.TryPickUpBat(Ann);
             Assert.IsFalse(referee.TryDropBat(Cat), "Only the holder can drop it.");
-            Assert.IsTrue(referee.TryDropBat(Bob));
+            Assert.IsTrue(referee.TryDropBat(Ann));
             CollectionAssert.AreEqual(new[] { BatLoss.Dropped }, losses);
             Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Cat));
         }
@@ -198,9 +201,10 @@ namespace Scrubble.Tests
         [Test]
         public void TheBatGoesBackToTheMapWhenTheTurnEnds_OrWhenTheHolderLeaves()
         {
-            referee.TryPickUpBat(Bob);
+            referee.TryPickUpBat(Ann);
             machine.SubmitGuess(Bob, "rocket");
-            machine.SubmitGuess(Cat, "rocket"); // Everyone guessed: the turn ends.
+            machine.SubmitGuess(Cat, "rocket");
+            machine.SubmitGuess(Dan, "rocket"); // Everyone guessed: the turn ends.
             Assert.AreEqual(MatchPhase.TurnResults, machine.Phase);
             Assert.IsFalse(referee.BatIsHeld);
             CollectionAssert.AreEqual(new[] { BatLoss.Returned }, losses);
@@ -208,8 +212,10 @@ namespace Scrubble.Tests
             now += 10;
             machine.Tick();
             machine.TryChooseWord(machine.Drawer, 0);
-            referee.TryPickUpBat(Cat);
-            referee.RemovePlayer(Cat);
+            PlayerId holder = machine.Drawer == Cat ? Bob : Cat;
+            machine.SubmitGuess(holder, "rocket");
+            referee.TryPickUpBat(holder);
+            referee.RemovePlayer(holder);
             Assert.IsFalse(referee.BatIsHeld);
             Assert.AreEqual(BatLoss.Returned, losses[^1]);
         }
@@ -217,16 +223,19 @@ namespace Scrubble.Tests
         [Test]
         public void PoopPickupsAreSeparateFromTomatoes()
         {
-            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Bob, PickupKind.Poop));
-            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUp(Bob, PickupKind.Poop));
-            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Bob, PickupKind.Tomato));
-            Assert.AreEqual(1, referee.AmmoOf(Bob).CarriedPoop);
-            Assert.AreEqual(1, referee.AmmoOf(Bob).Carried);
+            // One poop pickup fits (the limit is one); with the single slot a tomato can't join it.
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Ann, PickupKind.Poop));
+            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUp(Ann, PickupKind.Poop), "At the poop limit.");
+            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUp(Ann, PickupKind.Tomato), "The slot holds poop.");
+            Assert.AreEqual(1, referee.AmmoOf(Ann).CarriedPoop);
+            Assert.AreEqual(0, referee.AmmoOf(Ann).Carried);
         }
 
         [Test]
         public void PoopCanBeThrownBySaboteurs()
         {
+            Assert.AreEqual(SabotageDenial.NoAmmo, referee.TryThrow(Ann, SabotageKind.Poop, now, out _), "Hands start empty.");
+            referee.TryPickUp(Ann, PickupKind.Poop);
             Assert.AreEqual(SabotageDenial.None, referee.TryThrow(Ann, SabotageKind.Poop, now, out int id));
             Assert.IsTrue(referee.ResolveHit(id, Bob, now, out _));
             Assert.AreEqual(SabotageDenial.NotSaboteur, referee.TryThrow(Bob, SabotageKind.Poop, now, out _));

@@ -121,15 +121,15 @@ namespace Scrubble.Game
         [Header("Splat (victim's screen)")]
         [SerializeField] private int splatsPerHit = 6;
         [Tooltip("Splat size as a fraction of screen height.")]
-        [SerializeField] private Vector2 splatSize = new(0.6f, 0.95f);
-        [Tooltip("Opacity of a fresh splat; below 1 so the player can see through it.")]
+        [SerializeField] private Vector2 splatSize = new(0.9f, 1.4f);
+        [Tooltip("Opacity of a fresh splat: 0.95 is 5% see-through, barely.")]
         [Range(0f, 1f)]
-        [SerializeField] private float splatOpacity = 0.9f;
+        [SerializeField] private float splatOpacity = 0.95f;
         [Header("Poop splat (victim's screen)")]
         [SerializeField] private int poopSplatsPerHit = 6;
-        [SerializeField] private Vector2 poopSplatSize = new(0.65f, 1f);
+        [SerializeField] private Vector2 poopSplatSize = new(1f, 1.5f);
         [Range(0f, 1f)]
-        [SerializeField] private float poopSplatOpacity = 0.92f;
+        [SerializeField] private float poopSplatOpacity = 0.95f;
         [SerializeField] private float poopDripSeconds = 13f;
         [Header("Splat common")]
         [SerializeField] private float splatDripSeconds = 10f;

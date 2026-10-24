@@ -203,6 +203,8 @@ namespace Scrubble.Tests
         public void Pickups_NotForTheDrawer_UpToTheCarryLimit()
         {
             Assert.AreEqual(SabotageDenial.IsDrawer, referee.TryPickUp(Host));
+            Assert.AreEqual(SabotageDenial.NotSaboteur, referee.TryPickUp(Bob), "Pickups are for players who have guessed.");
+            machine.SubmitGuess(Bob, "rocket");
             for (int i = 0; i < 3; i++)
                 Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Bob));
             Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUp(Bob));
