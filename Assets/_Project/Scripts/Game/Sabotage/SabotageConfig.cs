@@ -85,6 +85,24 @@ namespace Scrubble.Game
         [Tooltip("Height above the carrier's feet where the carried player is held.")]
         [SerializeField] private float carryHeight = 2.2f;
 
+        [Header("Neck bomb")]
+        [Tooltip("Neck bombs a player can carry.")]
+        [SerializeField] private int maxCarriedNeckBombs = 2;
+        [Tooltip("How long a broken neck lasts.")]
+        [SerializeField] private float neckBreakSeconds = 8f;
+        [Tooltip("After a neck has healed it can't be broken again for this long.")]
+        [SerializeField] private float neckImmunitySeconds = 6f;
+        [Tooltip("Everyone still guessing within this distance (metres) of where the bomb lands has their neck broken.")]
+        [SerializeField] private float neckBlastRadius = 3.5f;
+        [Tooltip("Neck bomb pickups on the map.")]
+        [SerializeField] private int neckBombPickups = 2;
+        [Tooltip("How far the victim's own view rolls sideways (degrees).")]
+        [SerializeField] private float neckRollDegrees = 32f;
+        [Tooltip("How far a broken-neck avatar leans sideways (degrees).")]
+        [SerializeField] private float neckLeanDegrees = 22f;
+        [Tooltip("Extra tilt of the head (the accessory) on top of the lean (degrees).")]
+        [SerializeField] private float neckHeadTiltDegrees = 30f;
+
         [Header("Stink cloud (poop)")]
         [SerializeField] private float stinkSeconds = 12f;
         [SerializeField] private float stinkRadius = 2.5f;
@@ -155,7 +173,13 @@ namespace Scrubble.Game
 
         public SabotageRules Rules => new(tomatoesPerTurn, shakeBombsPerTurn, throwCooldownSeconds, shakeImmunitySeconds,
             maxCarried, minShakeSeconds, maxShakeSeconds, poopPerTurn, maxCarriedPoop, batHits, batCooldownSeconds, tumbleSeconds,
-            batImmunityExtraSeconds, maxCarriedBombs, maxCarriedNeedles, 1, tomatoPickupAmount);
+            batImmunityExtraSeconds, maxCarriedBombs, maxCarriedNeedles, 1, tomatoPickupAmount, maxCarriedNeckBombs, neckBreakSeconds, neckImmunitySeconds);
+
+        public float NeckBlastRadius => neckBlastRadius;
+        public float NeckRollDegrees => neckRollDegrees;
+        public float NeckLeanDegrees => neckLeanDegrees;
+        public float NeckHeadTiltDegrees => neckHeadTiltDegrees;
+        public float NeckBreakSeconds => neckBreakSeconds;
 
         public float NeedleReach => needleReach;
         public float NeedleHalfAngleDegrees => needleHalfAngleDegrees;
@@ -203,12 +227,14 @@ namespace Scrubble.Game
         public int NeedlePickups => needlePickups;
         public int SerumPickups => serumPickups;
 
-        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, coins, then the bat (always last).
+        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, neck bombs, coins, then the bat (always last).
         public int FirstPoopSlot => activePickups;
         public int FirstBombSlot => activePickups + poopPickups;
         public int FirstNeedleSlot => FirstBombSlot + bombPickups;
         public int FirstSerumSlot => FirstNeedleSlot + needlePickups;
-        public int FirstCoinSlot => FirstSerumSlot + serumPickups;
+        public int FirstNeckBombSlot => FirstSerumSlot + serumPickups;
+        public int NeckBombPickups => neckBombPickups;
+        public int FirstCoinSlot => FirstNeckBombSlot + neckBombPickups;
         public int CoinPickups => coinPickups;
         public int BatSlot => FirstCoinSlot + coinPickups;
         public float PickupRespawnSeconds => pickupRespawnSeconds;

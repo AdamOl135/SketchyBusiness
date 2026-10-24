@@ -47,6 +47,25 @@ namespace Scrubble.Game
             entries[index] = entry;
         }
 
+        /// <summary>A blast can reach several players: every one after the first gets its own entry for the same throw.</summary>
+        public void RecordExtraHit(int throwId, PlayerId target, bool applied)
+        {
+            int index = IndexOf(throwId);
+            if (index < 0)
+                return;
+
+            SabotageLogEntry entry = entries[index];
+            if (!entry.Target.IsValid)
+            {
+                RecordHit(throwId, target, applied);
+                return;
+            }
+
+            entry.Target = target;
+            entry.Applied = applied;
+            entries.Add(entry);
+        }
+
         public bool TryGet(int throwId, out SabotageLogEntry entry)
         {
             int index = IndexOf(throwId);

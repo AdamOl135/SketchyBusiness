@@ -19,6 +19,7 @@ namespace Scrubble.Game
         private int turn;
         private readonly Dictionary<PlayerId, byte> blind = new();
         private readonly Dictionary<PlayerId, PlayerId> carries = new();
+        private readonly Dictionary<PlayerId, double> neck = new();
 
         public SabotageReferee(MatchStateMachine machine, SabotageRules rules, int seed)
         {
@@ -44,6 +45,9 @@ namespace Scrubble.Game
         /// <summary>A player picked up a coin (they need to have guessed the word).</summary>
         public event Action<PlayerId> CoinCollected;
 
+        /// <summary>A neck broke or healed (the player); the network layer keeps its replicated list in step.</summary>
+        public event Action<PlayerId> NeckChanged;
+
         /// <summary>The bat left its holder's hands, and why (the network layer puts it back on the map).</summary>
         public event Action<BatLoss, PlayerId> BatLost;
 
@@ -64,7 +68,7 @@ namespace Scrubble.Game
             SabotageAmmo ammo = Ledger.AmmoOf(player);
             int bat = player == BatHolder ? BatHitsLeft : 0;
             return new SabotageAmmo(ammo.Tomatoes, ammo.ShakeBombs, ammo.Carried, ammo.CooldownEndsAt, ammo.Poop, ammo.CarriedPoop, bat,
-                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player));
+                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player), ammo.NeckBombs);
         }
 
         /// <summary>Call after every phase change: a match start resets carried items and the log, each turn refills ammo.</summary>
@@ -108,6 +112,8 @@ namespace Scrubble.Game
                     Release(pair.Key, thrown: false, out _);
             }
             blind.Remove(player);
+            if (neck.Remove(player))
+                NeckChanged?.Invoke(player);
             Ledger.Remove(player);
             if (player == BatHolder)
                 LoseBat(BatLoss.Returned);
@@ -270,10 +276,73 @@ namespace Scrubble.Game
             return true;
         }
 
+        // ---------- Neck bomb ----------
+
+        public bool IsNeckBroken(PlayerId player, double now) => neck.TryGetValue(player, out double until) && now < until;
+
+        /// <summary>Server time at which the player's neck heals (0 = not broken).</summary>
+        public double NeckBrokenUntil(PlayerId player) => neck.TryGetValue(player, out double until) ? until : 0d;
+
+        /// <summary>
+        /// The blast of a neck bomb reached <paramref name="victim"/> (one call per player in range). It counts on a player still guessing whose neck is
+        /// not broken and not still immune. The neck then stays broken for the rule's time (<paramref name="until"/> is when it heals).
+        /// </summary>
+        public bool ResolveBlast(int throwId, PlayerId victim, double now, out double until)
+        {
+            until = 0d;
+            if (!Log.TryGet(throwId, out SabotageLogEntry entry))
+                return false;
+
+            bool applied = Enabled && victim.IsValid && machine.CanSabotage(entry.Thrower, victim) && !IsNeckBroken(victim, now) &&
+                           !Ledger.IsNeckImmune(victim, now);
+            if (applied)
+            {
+                until = now + Ledger.Rules.NeckBreakSeconds;
+                neck[victim] = until;
+                Ledger.RegisterNeckBreak(victim, now);
+                NeckChanged?.Invoke(victim);
+            }
+
+            Log.RecordExtraHit(throwId, victim, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, victim, SabotageKind.NeckBomb);
+            return applied;
+        }
+
+        /// <summary>Heals the necks whose time is up (the host calls this every frame).</summary>
+        public void HealNecks(double now)
+        {
+            if (neck.Count == 0)
+                return;
+
+            List<PlayerId> healed = null;
+            foreach (KeyValuePair<PlayerId, double> pair in neck)
+            {
+                if (now >= pair.Value)
+                    (healed ??= new List<PlayerId>()).Add(pair.Key);
+            }
+            if (healed == null)
+                return;
+
+            foreach (PlayerId player in healed)
+            {
+                neck.Remove(player);
+                NeckChanged?.Invoke(player);
+            }
+        }
+
         private void EndTurnEffects()
         {
             foreach (KeyValuePair<PlayerId, PlayerId> pair in new List<KeyValuePair<PlayerId, PlayerId>>(carries))
                 Release(pair.Key, thrown: false, out _);
+
+            if (neck.Count > 0)
+            {
+                var mended = new List<PlayerId>(neck.Keys);
+                neck.Clear();
+                foreach (PlayerId player in mended)
+                    NeckChanged?.Invoke(player);
+            }
 
             if (blind.Count == 0)
                 return;

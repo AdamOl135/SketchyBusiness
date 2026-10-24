@@ -83,6 +83,9 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   - Baseball bat: ONE bat per game; only saboteurs can swing it (left click / RT, ~2 m reach, 1.5 s between swings, breaks after 3
     hits). A hit knocks the victim ~3 m sideways and down; they are out of control for 4 s (slow blink: the eyes shut completely)
     and can't be hit again until 4 s after getting up. **G** (D-pad left) drops the bat; it returns to the map when the turn ends.
+  - Neck bomb (2 on the map, carry 2): thrown like a tomato, explodes where it lands (3.5 m blast, thrower and drawer unaffected) and breaks the neck of
+    every player still guessing in range for 8 s: the victim's view rolls ~32 degrees sideways and everybody sees their avatar lean with the head
+    flopped over; then 6 s of immunity. Tunables in `SabotageConfig` > Neck bomb; rules in `SabotageReferee.ResolveBlast`, visuals in `NeckVisuals`.
   - Sleep needle: left click within ~2 m of a player; one random eye goes dark (half the screen is black) until the turn ends.
   - Purple serum: drink it on yourself (left click with it selected). Your arms grow; press **E** next to a player to lift them
     overhead (the drawer cannot be lifted), left click to throw them about 12 m (E puts them down). After one throw, or when the

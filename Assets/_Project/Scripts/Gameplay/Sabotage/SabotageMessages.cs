@@ -111,6 +111,7 @@ namespace Scrubble.Gameplay
         public bool Carrying;
         /// <summary>0 = both eyes, 1 = left blacked out, 2 = right.</summary>
         public byte BlindEye;
+        public byte NeckBombs;
 
         public static NetSabotageAmmo From(SabotageAmmo ammo) => new()
         {
@@ -120,6 +121,7 @@ namespace Scrubble.Gameplay
             SerumActive = ammo.SerumActive,
             Carrying = ammo.Carrying,
             BlindEye = ammo.BlindEye,
+            NeckBombs = (byte)Mathf.Clamp(ammo.NeckBombs, 0, byte.MaxValue),
             Tomatoes = (byte)Mathf.Clamp(ammo.Tomatoes, 0, byte.MaxValue),
             ShakeBombs = (byte)Mathf.Clamp(ammo.ShakeBombs, 0, byte.MaxValue),
             Carried = (byte)Mathf.Clamp(ammo.Carried, 0, byte.MaxValue),
@@ -131,7 +133,7 @@ namespace Scrubble.Gameplay
         };
 
         public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt, Poop, CarriedPoop, BatHitsLeft, BatCooldownEndsAt,
-            CarriedBombs, Needles, Serum, SerumActive, Carrying, BlindEye);
+            CarriedBombs, Needles, Serum, SerumActive, Carrying, BlindEye, NeckBombs);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -149,6 +151,7 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref SerumActive);
             serializer.SerializeValue(ref Carrying);
             serializer.SerializeValue(ref BlindEye);
+            serializer.SerializeValue(ref NeckBombs);
         }
     }
 
@@ -161,6 +164,7 @@ namespace Scrubble.Gameplay
         public const byte Needle = 6;
         public const byte Serum = 7;
         public const byte Coin = 8;
+        public const byte NeckBomb = 9;
 
         public static PickupKind KindOf(byte variant) => variant switch
         {
@@ -170,8 +174,29 @@ namespace Scrubble.Gameplay
             Needle => PickupKind.Needle,
             Serum => PickupKind.Serum,
             Coin => PickupKind.Coin,
+            NeckBomb => PickupKind.NeckBomb,
             _ => PickupKind.Tomato
         };
+    }
+
+    /// <summary>A broken neck in the replicated list: whose, and the server time it heals.</summary>
+    public struct NeckState : INetworkSerializable, IEquatable<NeckState>
+    {
+        public ulong PlayerValue;
+        public double EndTime;
+
+        public PlayerId Player => new(PlayerValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref PlayerValue);
+            serializer.SerializeValue(ref EndTime);
+        }
+
+        public bool Equals(NeckState other) => PlayerValue == other.PlayerValue && EndTime == other.EndTime;
+
+        public override bool Equals(object obj) => obj is NeckState other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime);
     }
 
     /// <summary>One stink cloud in the replicated list (late joiners see the clouds that are still alive).</summary>

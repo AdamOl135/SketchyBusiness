@@ -28,12 +28,22 @@ namespace Scrubble.Game
         public readonly int MaxSerum;
         /// <summary>Tomatoes one tomato pickup gives (limited by the carry limit).</summary>
         public readonly int TomatoPickupAmount;
+        /// <summary>Neck bombs a player can carry.</summary>
+        public readonly int MaxCarriedNeckBombs;
+        /// <summary>How long a broken neck lasts.</summary>
+        public readonly double NeckBreakSeconds;
+        /// <summary>After a neck has healed, it can't be broken again for this long.</summary>
+        public readonly double NeckImmunitySeconds;
 
         public SabotageRules(int tomatoesPerTurn, int shakeBombsPerTurn, double throwCooldownSeconds, double shakeImmunitySeconds,
             int maxCarried, float minShakeSeconds, float maxShakeSeconds, int poopPerTurn = 2, int maxCarriedPoop = 1, int batHits = 3,
             double batCooldownSeconds = 1.5d, double tumbleSeconds = 4d, double batImmunityExtraSeconds = 4d, int maxCarriedBombs = 2,
-            int maxCarriedNeedles = 2, int maxSerum = 1, int tomatoPickupAmount = 1)
+            int maxCarriedNeedles = 2, int maxSerum = 1, int tomatoPickupAmount = 1, int maxCarriedNeckBombs = 2, double neckBreakSeconds = 8d,
+            double neckImmunitySeconds = 6d)
         {
+            MaxCarriedNeckBombs = maxCarriedNeckBombs;
+            NeckBreakSeconds = neckBreakSeconds;
+            NeckImmunitySeconds = neckImmunitySeconds;
             MaxCarriedBombs = maxCarriedBombs;
             MaxCarriedNeedles = maxCarriedNeedles;
             MaxSerum = maxSerum;

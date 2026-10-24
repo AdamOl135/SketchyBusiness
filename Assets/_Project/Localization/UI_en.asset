@@ -906,6 +906,22 @@ MonoBehaviour:
     m_Localized: Mission complete!  +{0}
     m_Metadata:
       m_Items: []
+  - m_Id: 1055267847397376
+    m_Localized: Neck bomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311936
+    m_Localized: '[E] Pick up a neck bomb'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311937
+    m_Localized: '[X] Pick up a neck bomb'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311938
+    m_Localized: No neck bombs left
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

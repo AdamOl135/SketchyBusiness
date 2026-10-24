@@ -13,7 +13,8 @@ namespace Scrubble.World
         ShakeBomb = 2,
         Bat = 3,
         Needle = 4,
-        Serum = 5
+        Serum = 5,
+        NeckBomb = 6
     }
 
     /// <summary>
@@ -22,7 +23,7 @@ namespace Scrubble.World
     /// </summary>
     public sealed class ItemSelection : MonoBehaviour
     {
-        public const int ItemCount = 6;
+        public const int ItemCount = 7;
 
         [SerializeField] private SabotageController sabotage;
 
@@ -52,6 +53,7 @@ namespace Scrubble.World
             SabotageItem.Bat => SabotageKind.Bat,
             SabotageItem.Needle => SabotageKind.Needle,
             SabotageItem.Serum => SabotageKind.Serum,
+            SabotageItem.NeckBomb => SabotageKind.NeckBomb,
             _ => SabotageKind.Tomato
         };
 
@@ -63,6 +65,7 @@ namespace Scrubble.World
             SabotageItem.Bat => ammo.BatHitsLeft,
             SabotageItem.Needle => ammo.Needles,
             SabotageItem.Serum => ammo.Serum,
+            SabotageItem.NeckBomb => ammo.NeckBombs,
             _ => ammo.TotalTomatoes
         };
 
@@ -74,6 +77,7 @@ namespace Scrubble.World
             PickupKind.Bat => SabotageItem.Bat,
             PickupKind.Needle => SabotageItem.Needle,
             PickupKind.Serum => SabotageItem.Serum,
+            PickupKind.NeckBomb => SabotageItem.NeckBomb,
             PickupKind.Tomato => SabotageItem.Tomato,
             _ => null
         };

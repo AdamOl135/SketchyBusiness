@@ -80,6 +80,37 @@ namespace Scrubble.EditorTools
             }
         });
 
+        /// <summary>A red bomb with a white crossbones mark and a short fuse (about the size of the shake bomb).</summary>
+        private static Mesh NeckBombMesh() => ItemMesh("NeckBomb", b =>
+        {
+            b.Sphere(Vector3.zero, Vector3.one * 0.12f, C("c4261f"), 10, 16);
+            b.Sphere(new Vector3(0.05f, 0.06f, 0.07f), new Vector3(0.03f, 0.02f, 0.012f), C("ffb3a8"), 5, 8, Quaternion.Euler(0f, 25f, -40f));
+            foreach (float angle in new[] { 40f, -40f })
+                b.Cylinder(new Vector3(0f, -0.005f, 0.112f), 0.011f, 0.13f, 6, C("f4efe2"), Quaternion.Euler(0f, 0f, angle), topRadius: 0.011f);
+            b.Sphere(new Vector3(0f, 0.04f, 0.1f), new Vector3(0.032f, 0.03f, 0.02f), C("f4efe2"), 6, 10);
+            b.Cylinder(new Vector3(0f, 0.122f, 0f), 0.04f, 0.04f, 12, C("3a3a46"), topRadius: 0.034f);
+            Vector3 previous = new(0f, 0.14f, 0f);
+            for (int i = 1; i <= 5; i++)
+            {
+                float t = i / 5f;
+                Vector3 point = new(Mathf.Sin(t * 3.2f) * 0.04f, 0.14f + t * 0.06f, 0f);
+                b.Cylinder((previous + point) * 0.5f, 0.0075f, (point - previous).magnitude, 6, C("5a4630"), Quaternion.FromToRotation(Vector3.up, (point - previous).normalized));
+                previous = point;
+            }
+        });
+
+        /// <summary>The flash of a neck bomb going off: a ball with spikes of orange fire (about 0.6 m wide, scaled up in use).</summary>
+        private static Mesh NeckBlastMesh() => ItemMesh("NeckBlast", b =>
+        {
+            b.Sphere(Vector3.zero, Vector3.one * 0.26f, C("ff9a2a"), 8, 14);
+            var random = new System.Random(11);
+            for (int i = 0; i < 18; i++)
+            {
+                Vector3 direction = new Vector3((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f).normalized;
+                b.Cylinder(direction * 0.3f, 0.08f, 0.3f, 8, i % 2 == 0 ? C("ffd34a") : C("ff6a1a"), Quaternion.FromToRotation(Vector3.up, direction), topRadius: 0.005f);
+            }
+        });
+
         private static Mesh SparkMesh() => ItemMesh("Spark", b =>
         {
             Vector3 tip = new(Mathf.Sin(3.2f) * 0.045f, 0.21f, 0f);

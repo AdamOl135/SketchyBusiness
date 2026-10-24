@@ -149,6 +149,7 @@ namespace Scrubble.UI
                 Scrubble.Gameplay.PickupVariants.ShakeBomb => "Bomb",
                 Scrubble.Gameplay.PickupVariants.Needle => "Needle",
                 Scrubble.Gameplay.PickupVariants.Serum => "Serum",
+                Scrubble.Gameplay.PickupVariants.NeckBomb => "NeckBomb",
                 _ => string.Empty
             };
             return Loc.Get((InputPrompts.UsingGamepad ? "PickUpPromptGamepad" : "PickUpPrompt") + suffix);
@@ -167,6 +168,7 @@ namespace Scrubble.UI
                 SabotageKind.Poop => "BlockedNoPoop",
                 SabotageKind.Needle => "BlockedNoNeedles",
                 SabotageKind.Serum => "BlockedNoSerum",
+                SabotageKind.NeckBomb => "BlockedNoNeckBombs",
                 _ => "BlockedNoTomatoes"
             }),
             SabotageDenial.NoBat => Loc.Get("BlockedNoBat"),

@@ -903,6 +903,22 @@ MonoBehaviour:
     m_Key: MissionComplete
     m_Metadata:
       m_Items: []
+  - m_Id: 1055267847397376
+    m_Key: ItemNeckBomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311936
+    m_Key: PickUpPromptNeckBomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311937
+    m_Key: PickUpPromptGamepadNeckBomb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311938
+    m_Key: BlockedNoNeckBombs
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

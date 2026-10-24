@@ -29,11 +29,14 @@ namespace Scrubble.Game
         public readonly bool Carrying;
         /// <summary>0 = both eyes, 1 = left eye blacked out, 2 = right eye (a needle hit, until the turn ends).</summary>
         public readonly byte BlindEye;
+        /// <summary>Neck bombs picked up from the floor.</summary>
+        public readonly int NeckBombs;
 
         public SabotageAmmo(int tomatoes, int shakeBombs, int carried, double cooldownEndsAt, int poop = 0, int carriedPoop = 0,
             int batHitsLeft = 0, double batCooldownEndsAt = 0d, int carriedBombs = 0, int needles = 0, int serum = 0, bool serumActive = false,
-            bool carrying = false, byte blindEye = 0)
+            bool carrying = false, byte blindEye = 0, int neckBombs = 0)
         {
+            NeckBombs = neckBombs;
             CarriedBombs = carriedBombs;
             Needles = needles;
             Serum = serum;
@@ -66,6 +69,7 @@ namespace Scrubble.Game
             : TotalBombs > 0 ? PickupKind.ShakeBomb
             : Needles > 0 ? PickupKind.Needle
             : Serum > 0 ? PickupKind.Serum
+            : NeckBombs > 0 ? PickupKind.NeckBomb
             : null;
     }
 
@@ -86,11 +90,13 @@ namespace Scrubble.Game
             public int CarriedBombs;
             public int Needles;
             public int Serum;
+            public int NeckBombs;
             public bool SerumActive;
             public double CooldownEndsAt;
             public double BatCooldownEndsAt;
             public double ShakeImmuneUntil;
             public double BatImmuneUntil;
+            public double NeckImmuneUntil;
         }
 
         private readonly Dictionary<PlayerId, Entry> entries = new();
@@ -108,7 +114,7 @@ namespace Scrubble.Game
         {
             Entry entry = Get(player);
             return new SabotageAmmo(entry.Tomatoes, entry.ShakeBombs, entry.Carried, entry.CooldownEndsAt, entry.Poop, entry.CarriedPoop,
-                0, entry.BatCooldownEndsAt, entry.CarriedBombs, entry.Needles, entry.Serum, entry.SerumActive);
+                0, entry.BatCooldownEndsAt, entry.CarriedBombs, entry.Needles, entry.Serum, entry.SerumActive, false, 0, entry.NeckBombs);
         }
 
         /// <summary>New turn: everyone's per-turn throws refill; cooldowns and immunity end. Carried items stay.</summary>
@@ -128,6 +134,7 @@ namespace Scrubble.Game
                 entry.CarriedBombs = 0;
                 entry.Needles = 0;
                 entry.Serum = 0;
+                entry.NeckBombs = 0;
             }
             BeginTurn();
         }
@@ -144,6 +151,7 @@ namespace Scrubble.Game
             {
                 SabotageKind.ShakeBomb => entry.ShakeBombs + entry.CarriedBombs > 0,
                 SabotageKind.Needle => entry.Needles > 0,
+                SabotageKind.NeckBomb => entry.NeckBombs > 0,
                 SabotageKind.Poop => entry.Poop + entry.CarriedPoop > 0,
                 _ => entry.Tomatoes + entry.Carried > 0
             };
@@ -164,6 +172,9 @@ namespace Scrubble.Game
                     break;
                 case SabotageKind.Needle:
                     entry.Needles--;
+                    break;
+                case SabotageKind.NeckBomb:
+                    entry.NeckBombs--;
                     break;
                 case SabotageKind.Poop:
                     if (entry.Poop > 0)
@@ -193,6 +204,7 @@ namespace Scrubble.Game
                 PickupKind.ShakeBomb => entry.CarriedBombs < rules.MaxCarriedBombs,
                 PickupKind.Needle => entry.Needles < rules.MaxCarriedNeedles,
                 PickupKind.Serum => entry.Serum < rules.MaxSerum,
+                PickupKind.NeckBomb => entry.NeckBombs < rules.MaxCarriedNeckBombs,
                 _ => entry.Carried < rules.MaxCarried
             };
         }
@@ -215,6 +227,9 @@ namespace Scrubble.Game
                 case PickupKind.Serum:
                     entry.Serum = System.Math.Min(rules.MaxSerum, entry.Serum + 1);
                     break;
+                case PickupKind.NeckBomb:
+                    entry.NeckBombs = System.Math.Min(rules.MaxCarriedNeckBombs, entry.NeckBombs + 1);
+                    break;
                 default:
                     entry.Carried = System.Math.Min(rules.MaxCarried, entry.Carried + System.Math.Max(1, rules.TomatoPickupAmount));
                     break;
@@ -225,8 +240,8 @@ namespace Scrubble.Game
         public bool DropCarried(PlayerId player)
         {
             Entry entry = Get(player);
-            bool any = entry.Tomatoes + entry.Carried + entry.Poop + entry.CarriedPoop + entry.ShakeBombs + entry.CarriedBombs + entry.Needles + entry.Serum > 0;
-            entry.Tomatoes = entry.Carried = entry.Poop = entry.CarriedPoop = entry.ShakeBombs = entry.CarriedBombs = entry.Needles = entry.Serum = 0;
+            bool any = entry.Tomatoes + entry.Carried + entry.Poop + entry.CarriedPoop + entry.ShakeBombs + entry.CarriedBombs + entry.Needles + entry.Serum + entry.NeckBombs > 0;
+            entry.Tomatoes = entry.Carried = entry.Poop = entry.CarriedPoop = entry.ShakeBombs = entry.CarriedBombs = entry.Needles = entry.Serum = entry.NeckBombs = 0;
             return any;
         }
 
@@ -272,6 +287,13 @@ namespace Scrubble.Game
             Get(player).ShakeImmuneUntil = now + shakeSeconds + rules.ShakeImmunitySeconds;
         }
 
+        // ---------- Neck ----------
+
+        public bool IsNeckImmune(PlayerId player, double now) => now < Get(player).NeckImmuneUntil;
+
+        /// <summary>A broken neck: no second one while it lasts and for the immunity window after it heals.</summary>
+        public void RegisterNeckBreak(PlayerId player, double now) => Get(player).NeckImmuneUntil = now + rules.NeckBreakSeconds + rules.NeckImmunitySeconds;
+
         // ---------- Bat ----------
 
         public bool CanSwing(PlayerId player, double now) => now >= Get(player).BatCooldownEndsAt;
@@ -296,6 +318,7 @@ namespace Scrubble.Game
             entry.BatCooldownEndsAt = 0d;
             entry.ShakeImmuneUntil = 0d;
             entry.BatImmuneUntil = 0d;
+            entry.NeckImmuneUntil = 0d;
         }
 
         private Entry Get(PlayerId player)

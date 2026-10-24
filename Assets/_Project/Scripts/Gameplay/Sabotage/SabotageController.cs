@@ -36,6 +36,7 @@ namespace Scrubble.Gameplay
         private NetworkList<CloudState> clouds;
         private NetworkList<CarryState> carries;
         private NetworkList<ulong> serumUsers;
+        private NetworkList<NeckState> necks;
         private readonly NetworkVariable<ulong> batHolder = new();
         private NetworkSessionBehaviour session;
 
@@ -78,6 +79,8 @@ namespace Scrubble.Gameplay
         public event Action CarriesChanged;
         /// <summary>Someone's serum started or wore off (big arms).</summary>
         public event Action SerumUsersChanged;
+        /// <summary>A neck broke or healed (every peer; <see cref="NeckCount"/> / <see cref="GetNeck"/> have the list).</summary>
+        public event Action NecksChanged;
 
         public SabotageConfig Config => config;
         public SabotageAmmo LocalAmmo { get; private set; }
@@ -98,6 +101,22 @@ namespace Scrubble.Gameplay
 
         /// <summary>The pickup slot that carries the bat (the last one).</summary>
         public int BatSlot => config.BatSlot;
+
+        public int NeckCount => necks.Count;
+        public NeckState GetNeck(int index) => necks[index];
+
+        /// <summary>When the player's neck heals, in server time (0 = it is not broken).</summary>
+        public double NeckBrokenUntil(PlayerId player)
+        {
+            for (int i = 0; i < necks.Count; i++)
+            {
+                if (necks[i].PlayerValue == player.Value)
+                    return necks[i].EndTime;
+            }
+            return 0d;
+        }
+
+        public bool IsNeckBroken(PlayerId player) => NeckBrokenUntil(player) > ServerTime;
 
         public int CarryCount => carries.Count;
         public CarryState GetCarry(int index) => carries[index];
@@ -148,6 +167,7 @@ namespace Scrubble.Gameplay
             clouds = new NetworkList<CloudState>();
             carries = new NetworkList<CarryState>();
             serumUsers = new NetworkList<ulong>();
+            necks = new NetworkList<NeckState>();
         }
 
         public override void OnNetworkSpawn()
@@ -157,9 +177,11 @@ namespace Scrubble.Gameplay
             clouds.OnListChanged += HandleCloudsChanged;
             carries.OnListChanged += HandleCarriesChanged;
             serumUsers.OnListChanged += HandleSerumUsersChanged;
+            necks.OnListChanged += HandleNecksListChanged;
             batHolder.OnValueChanged += HandleBatHolderChanged;
             if (IsServer)
             {
+                necks.Clear();
                 pickups.Clear();
                 clouds.Clear();
                 carries.Clear();
@@ -171,6 +193,7 @@ namespace Scrubble.Gameplay
             BatHolderChanged?.Invoke();
             CarriesChanged?.Invoke();
             SerumUsersChanged?.Invoke();
+            NecksChanged?.Invoke();
         }
 
         public override void OnNetworkDespawn()
@@ -179,6 +202,7 @@ namespace Scrubble.Gameplay
             clouds.OnListChanged -= HandleCloudsChanged;
             carries.OnListChanged -= HandleCarriesChanged;
             serumUsers.OnListChanged -= HandleSerumUsersChanged;
+            necks.OnListChanged -= HandleNecksListChanged;
             batHolder.OnValueChanged -= HandleBatHolderChanged;
             if (machine != null)
             {
@@ -192,6 +216,7 @@ namespace Scrubble.Gameplay
                 referee.BatChanged -= HandleBatChanged;
                 referee.BatLost -= HandleBatLost;
                 referee.CarryChanged -= HandleCarryChanged;
+                referee.NeckChanged -= HandleNeckChanged;
             }
             referee = null;
             machine = null;
@@ -225,6 +250,7 @@ namespace Scrubble.Gameplay
             SabotageKind.Bat => LocalAmmo.HasBat,
             SabotageKind.Needle => LocalAmmo.Needles > 0,
             SabotageKind.Serum => LocalAmmo.Serum > 0 && !LocalAmmo.SerumActive,
+            SabotageKind.NeckBomb => LocalAmmo.NeckBombs > 0,
             _ => LocalAmmo.TotalTomatoes > 0
         };
 
@@ -574,6 +600,7 @@ namespace Scrubble.Gameplay
 
             double now = ServerTime;
             AdvanceFlights(now);
+            referee.HealNecks(now);
             RespawnPickups(now);
             PruneClouds(now);
             FlushAmmo();
@@ -593,6 +620,7 @@ namespace Scrubble.Gameplay
             referee.BatChanged += HandleBatChanged;
             referee.BatLost += HandleBatLost;
             referee.CarryChanged += HandleCarryChanged;
+            referee.NeckChanged += HandleNeckChanged;
             machine.PhaseChanged += HandlePhaseChanged;
             machine.RosterChanged += MarkAllDirty;
             machine.SettingsChanged += RefreshPickupAvailability;
@@ -657,7 +685,11 @@ namespace Scrubble.Gameplay
                 Normal = hit.Normal
             };
 
-            if (hit.Player.IsValid)
+            if (launch.Kind == SabotageKind.NeckBomb)
+            {
+                impact.Applied = BlastNecks(launch, hit, now);
+            }
+            else if (hit.Player.IsValid)
             {
                 impact.Applied = referee.ResolveHit(launch.Id, hit.Player, now, out float shakeSeconds);
                 impact.ShakeSeconds = shakeSeconds;
@@ -668,6 +700,51 @@ namespace Scrubble.Gameplay
             if (launch.Kind == SabotageKind.Poop)
                 AddCloud(world.GroundAt(hit.Point), now);
         }
+
+        // ---------- Neck bomb (host) ----------
+
+        /// <summary>The bomb went off at the landing point: everyone still guessing within reach gets a broken neck. True if anyone did.</summary>
+        private bool BlastNecks(ProjectileLaunch launch, SabotageCastHit hit, double now)
+        {
+            float radius = config.NeckBlastRadius + 0.5f; // The host sees other players slightly behind where they are.
+            bool any = false;
+            foreach (PlayerId player in machine.Players)
+            {
+                bool inReach = player == hit.Player;
+                if (!inReach && world.TryGetPlayerPosition(player, out Vector3 position))
+                    inReach = (position + Vector3.up * 0.9f - hit.Point).sqrMagnitude <= radius * radius;
+                if (inReach)
+                    any |= referee.ResolveBlast(launch.Id, player, now, out _);
+            }
+            return any;
+        }
+
+        /// <summary>Keeps the replicated list of broken necks in step with the referee.</summary>
+        private void HandleNeckChanged(PlayerId player)
+        {
+            double until = referee.NeckBrokenUntil(player);
+            int index = -1;
+            for (int i = 0; i < necks.Count; i++)
+            {
+                if (necks[i].PlayerValue == player.Value)
+                    index = i;
+            }
+
+            if (until <= 0d)
+            {
+                if (index >= 0)
+                    necks.RemoveAt(index);
+                return;
+            }
+
+            var state = new NeckState { PlayerValue = player.Value, EndTime = until };
+            if (index >= 0)
+                necks[index] = state;
+            else
+                necks.Add(state);
+        }
+
+        private void HandleNecksListChanged(NetworkListEvent<NeckState> change) => NecksChanged?.Invoke();
 
         // ---------- Stink clouds (host) ----------
 
@@ -779,6 +856,8 @@ namespace Scrubble.Gameplay
                 return PickupVariants.Bat;
             if (slot >= config.FirstCoinSlot)
                 return PickupVariants.Coin;
+            if (slot >= config.FirstNeckBombSlot)
+                return PickupVariants.NeckBomb;
             if (slot >= config.FirstSerumSlot)
                 return PickupVariants.Serum;
             if (slot >= config.FirstNeedleSlot)

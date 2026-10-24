@@ -39,6 +39,12 @@ namespace Scrubble.World
         private Vector3 bodyRest;
         private Quaternion leftArmRest;
         private Quaternion rightArmRest;
+        private Quaternion accessoryRest = Quaternion.identity;
+        private bool neckBroken;
+        private int neckSide = 1;
+        private float neckLean;
+        private float neckHeadTilt;
+        private float neckBlend;
 
         private void Awake()
         {
@@ -48,6 +54,17 @@ namespace Scrubble.World
             bodyRest = rig.Body.localPosition;
             leftArmRest = rig.LeftArm.localRotation;
             rightArmRest = rig.RightArm.localRotation;
+            if (rig.AccessorySocket != null)
+                accessoryRest = rig.AccessorySocket.localRotation;
+        }
+
+        /// <summary>A neck bomb broke (or healed) the neck: the body leans to one side and the head (the accessory) flops further over.</summary>
+        public void SetNeckBroken(bool broken, int side, float leanDegrees, float headTiltDegrees)
+        {
+            neckBroken = broken;
+            neckSide = side >= 0 ? 1 : -1;
+            neckLean = leanDegrees;
+            neckHeadTilt = headTiltDegrees;
         }
 
         /// <summary>A cough: the body squashes and bounces once (stink clouds).</summary>
@@ -139,6 +156,25 @@ namespace Scrubble.World
             ApplyBody(walk, deltaTime);
             ApplyCarryAndSize(deltaTime);
             ApplyEmote(walk, deltaTime);
+            ApplyNeck(deltaTime);
+        }
+
+        private void ApplyNeck(float deltaTime)
+        {
+            neckBlend = Mathf.MoveTowards(neckBlend, neckBroken ? 1f : 0f, 3.5f * deltaTime);
+            Transform socket = rig.AccessorySocket;
+            if (neckBlend <= 0f)
+            {
+                if (socket != null)
+                    socket.localRotation = accessoryRest;
+                return;
+            }
+
+            // Limp: a slow loll on top of the lean.
+            float loll = Mathf.Sin(Time.time * 1.9f) * 3f;
+            rig.Body.localRotation *= Quaternion.Euler(0f, 0f, neckSide * (neckLean + loll) * neckBlend);
+            if (socket != null)
+                socket.localRotation = accessoryRest * Quaternion.Euler(0f, 0f, neckSide * neckHeadTilt * neckBlend);
         }
 
         /// <summary>Adds the running emote's pose on top of everything else; ends it if the avatar starts doing something else.</summary>

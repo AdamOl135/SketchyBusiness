@@ -52,6 +52,7 @@ namespace Scrubble.World
         private float targetDistance;
         private Vector3 shakePosition;
         private Vector3 shakeEuler;
+        private float neckRoll;
         private Vector3 basePosition;
         private Quaternion baseRotation;
         private bool hasBasePose;
@@ -136,6 +137,9 @@ namespace Scrubble.World
             shakeEuler = localEuler;
         }
 
+        /// <summary>Tilts the view sideways (degrees; a broken neck), on top of every mode and the shake.</summary>
+        public void SetNeckRoll(float degrees) => neckRoll = degrees;
+
         private Mode ModeForRule() => viewRule == ViewMode.FirstPerson ? Mode.FirstPerson : Mode.Follow;
 
         private void Attach(PlayerAvatar avatar)
@@ -188,8 +192,8 @@ namespace Scrubble.World
             basePosition = transform.position;
             baseRotation = transform.rotation;
             hasBasePose = true;
-            if (shakePosition != Vector3.zero || shakeEuler != Vector3.zero)
-                transform.SetPositionAndRotation(basePosition + baseRotation * shakePosition, baseRotation * Quaternion.Euler(shakeEuler));
+            if (shakePosition != Vector3.zero || shakeEuler != Vector3.zero || neckRoll != 0f)
+                transform.SetPositionAndRotation(basePosition + baseRotation * shakePosition, baseRotation * Quaternion.Euler(shakeEuler) * Quaternion.Euler(0f, 0f, neckRoll));
         }
 
         private void UpdateFollow(float deltaTime)

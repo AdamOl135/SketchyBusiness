@@ -54,6 +54,14 @@ namespace Scrubble.EditorTools
             ItemObject("Bomb", bombTemplate.transform, BombMesh());
             ItemObject("Spark", bombTemplate.transform, SparkMesh(), spark: true);
 
+            // The neck bomb: a red bomb with crossbones in flight and a flash of fire when it goes off.
+            GameObject neckBombTemplate = Template("Neck Bomb Template", projectiles.transform);
+            ItemObject("NeckBomb", neckBombTemplate.transform, NeckBombMesh());
+            ItemObject("Spark", neckBombTemplate.transform, SparkMesh(), spark: true);
+            GameObject neckBlastTemplate = Template("Neck Blast Template", projectiles.transform);
+            GameObject blast = ItemObject("Blast", neckBlastTemplate.transform, NeckBlastMesh(), spark: true, scale: Vector3.one * (config.NeckBlastRadius / 0.55f));
+            blast.GetComponent<MeshRenderer>().sharedMaterial = ToonMaterial("Toon_NeckBlast", new Color(1f, 0.45f, 0.1f), emission: new Color(1.5f, 0.42f, 0.06f), rim: 0f);
+
             // Impacts: a splat facing the hit normal; a purple burst for the shake bomb.
             GameObject splatTemplate = Template("Tomato Splat Template", projectiles.transform);
             ItemObject("Splat", splatTemplate.transform, SplatMesh("TomatoSplat", "d62a1c", "ff9a8a", 3));
@@ -106,6 +114,10 @@ namespace Scrubble.EditorTools
             if (!PlaceModel(FlaskPrefabPath, serumPickupTemplate.transform, Vector3.zero, Quaternion.identity, 0.55f, SerumFlaskMaterial()))
                 ItemObject("Serum", serumPickupTemplate.transform, SerumMesh(), position: new Vector3(0f, 0f, 0f), scale: Vector3.one * 1.1f);
 
+            GameObject neckBombPickupTemplate = Template("Pickup Neck Bomb", pickupVisuals.transform);
+            ItemObject("NeckBomb", neckBombPickupTemplate.transform, NeckBombMesh(), position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
+            ItemObject("Spark", neckBombPickupTemplate.transform, SparkMesh(), spark: true, position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
+
             // The coin for the "collect coins" mission: a gold disc standing on its edge (variant 8).
             GameObject coinTemplate = Template("Pickup Coin", pickupVisuals.transform);
             Material gold = ToonMaterial("Toon_Coin", new Color(1f, 0.78f, 0.15f), specular: 0.6f, emission: new Color(0.3f, 0.2f, 0f));
@@ -126,6 +138,8 @@ namespace Scrubble.EditorTools
             clouds.transform.SetParent(root.transform, false);
 
             var items = root.AddComponent<ItemSelection>();
+            var neckVisuals = root.AddComponent<NeckVisuals>();
+            Wire(neckVisuals, ("sabotage", sabotage), ("cameraController", cameraController));
             var carryVisuals = root.AddComponent<CarryVisuals>();
             Wire(carryVisuals, ("sabotage", sabotage));
             var batVisuals = root.AddComponent<BatVisuals>();
@@ -138,10 +152,11 @@ namespace Scrubble.EditorTools
             Wire(sabotage, ("controller", controller), ("state", state), ("config", config), ("world", world));
             Wire(projectiles, ("sabotage", sabotage), ("tomatoTemplate", tomatoTemplate), ("shakeBombTemplate", bombTemplate),
                 ("tomatoSplatTemplate", splatTemplate), ("shakePuffTemplate", puffTemplate),
-                ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts));
+                ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts),
+                ("neckBombTemplate", neckBombTemplate), ("neckBlastTemplate", neckBlastTemplate));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
-                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate });
+                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate, neckBombPickupTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
             Wire(items, ("sabotage", sabotage));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),

@@ -35,6 +35,7 @@ namespace Scrubble.World
             public GameObject Template;
             public Vector3 Scale;
             public float Age;
+            public float Lifetime;
         }
 
         [SerializeField] private SabotageController sabotage;
@@ -45,8 +46,12 @@ namespace Scrubble.World
         [SerializeField] private GameObject shakePuffTemplate;
         [SerializeField] private GameObject poopTemplate;
         [SerializeField] private GameObject poopSplatTemplate;
+        [SerializeField] private GameObject neckBombTemplate;
+        [SerializeField] private GameObject neckBlastTemplate;
         [SerializeField] private BurstEffects bursts;
         [SerializeField] private float splatSeconds = 3f;
+        [Tooltip("The neck bomb's blast flash is short.")]
+        [SerializeField] private float blastSeconds = 0.7f;
         [SerializeField] private float spinDegreesPerSecond = 540f;
 
         private readonly List<Flight> flights = new();
@@ -136,6 +141,7 @@ namespace Scrubble.World
             {
                 SabotageKind.Tomato => tomatoSplatTemplate,
                 SabotageKind.Poop => poopSplatTemplate,
+                SabotageKind.NeckBomb => neckBlastTemplate,
                 _ => shakePuffTemplate
             };
             Sfx impactSound = impact.Projectile switch
@@ -145,7 +151,7 @@ namespace Scrubble.World
                 _ => Sfx.ShakeBoom
             };
             Transform parent = null;
-            if (impact.Kind == ImpactKind.Avatar)
+            if (impact.Kind == ImpactKind.Avatar && impact.Projectile != SabotageKind.NeckBomb)
             {
                 PlayerAvatar avatar = PlayerAvatar.Find(impact.Target);
                 parent = avatar != null ? avatar.transform : null;
@@ -159,6 +165,7 @@ namespace Scrubble.World
                 {
                     SabotageKind.Tomato => (new Color(0.88f, 0.14f, 0.1f), 22, 1f),
                     SabotageKind.Poop => (new Color(0.45f, 0.27f, 0.11f), 20, 0.9f),
+                    SabotageKind.NeckBomb => (new Color(1f, 0.55f, 0.12f), 46, 2.4f),
                     _ => (new Color(0.68f, 0.42f, 0.95f), 26, 1.6f)
                 };
                 bursts.Spawn(impact.Point, impact.Normal, color, count, speed);
@@ -206,7 +213,7 @@ namespace Scrubble.World
             {
                 Splat splat = splats[i];
                 splat.Age += Time.deltaTime;
-                if (splat.Age >= splatSeconds || splat.View == null)
+                if (splat.Age >= splat.Lifetime || splat.View == null)
                 {
                     if (splat.View != null)
                         Release(splat.Template, splat.View);
@@ -215,7 +222,7 @@ namespace Scrubble.World
                 }
 
                 // Pop in fast, then shrink away.
-                float t = splat.Age / splatSeconds;
+                float t = splat.Age / splat.Lifetime;
                 float size = t < 0.08f ? t / 0.08f : 1f - Mathf.SmoothStep(0f, 1f, (t - 0.6f) / 0.4f);
                 splat.View.transform.localScale = splat.Scale * Mathf.Max(0.01f, size);
             }
@@ -227,13 +234,14 @@ namespace Scrubble.World
             if (normal.sqrMagnitude > 0.001f)
                 view.transform.rotation = Quaternion.LookRotation(normal);
             view.transform.SetParent(parent != null ? parent : transform, true);
-            splats.Add(new Splat { View = view, Template = template, Scale = template.transform.localScale, Age = 0f });
+            splats.Add(new Splat { View = view, Template = template, Scale = template.transform.localScale, Age = 0f, Lifetime = template == neckBlastTemplate ? blastSeconds : splatSeconds });
         }
 
         private GameObject TemplateFor(SabotageKind kind) => kind switch
         {
             SabotageKind.ShakeBomb => shakeBombTemplate,
             SabotageKind.Poop => poopTemplate,
+            SabotageKind.NeckBomb => neckBombTemplate,
             _ => tomatoTemplate
         };
 

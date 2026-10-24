@@ -14,7 +14,9 @@ namespace Scrubble.Game
         /// <summary>Melee: injected into a player within reach; blacks out one eye (half the screen) until the turn ends.</summary>
         Needle = 4,
         /// <summary>Used on yourself: your arms grow and you can grab a player and throw them far (one throw).</summary>
-        Serum = 5
+        Serum = 5,
+        /// <summary>Thrown; explodes on impact and breaks the neck of every player still guessing within the blast (view and neck tilt for a while).</summary>
+        NeckBomb = 6
     }
 
     /// <summary>Which kind of pickup a player takes from the floor.</summary>
@@ -30,7 +32,8 @@ namespace Scrubble.Game
         Needle = 4,
         Serum = 5,
         /// <summary>A coin for the missions: not an item, it never takes the slot.</summary>
-        Coin = 6
+        Coin = 6,
+        NeckBomb = 7
     }
 
     /// <summary>Why the host refused a throw, swing or pickup.</summary>
