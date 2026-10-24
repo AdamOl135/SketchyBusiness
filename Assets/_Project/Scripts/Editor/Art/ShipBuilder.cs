@@ -39,7 +39,7 @@ namespace Scrubble.EditorTools
         // Parts of the pack's ship that get collision (everything walkable or solid on the deck); the rigging, sails and glass do not.
         private static readonly HashSet<string> SolidParts = new()
         {
-            "Floor", "Rail", "Staircase", "Small_Steps", "Hatch1", "Hatch2", "Hatch3", "Hatch4", "Wheel_Area", "front_basket",
+            "Floor", "Rail", "Hatch1", "Hatch2", "Hatch3", "Hatch4", "Wheel_Area", "front_basket",
             "Mast_01", "Mast_02", "Mast_Parts", "Cannons_Set", "Sandbags", "Doors", "Boxes_01", "Boxes_02", "Boxes_03", "Boxes_04",
             "Cannon_R_01", "Cannon_R_02", "Cannon_R_03", "Cannon_R_04", "Cannon_R_05", "Cannon_R_06", "Cannon_Back_03", "Cannon_Back_04",
             "Treasure_Chest_01", "Treasure_Chest_02", "Cannon_Balls_Set", "Cannon_Balls_Set 1"
@@ -94,6 +94,11 @@ namespace Scrubble.EditorTools
                 ("overviewPose", overviewPose), ("ceremonyPose", ceremonyPose), ("skybox", sky));
             ScrubbleSceneBuilder.WireArray(mapRoot, "stagePlaces", stagePlaces);
             ScrubbleSceneBuilder.WireArray(mapRoot, "pickupSurfaces", pickupSurfaces);
+
+            // Collision fixes for the pack: solid barrels, and a low curb round the deck (the pack's rail is no barrier).
+            ShipHull.AddBarrelColliders(root.gameObject);
+            ShipHull.RebuildRamps(root.gameObject, layer);
+            ShipHull.RebuildFence(root.gameObject, layer);
 
             ScrubbleSceneBuilder.SetLayerRecursively(root.gameObject, layer);
             return root.gameObject;
@@ -188,9 +193,6 @@ namespace Scrubble.EditorTools
             ship.transform.localPosition = new Vector3(0f, -PackDeckHeight * ShipScale, ScreenZ + ShipScale * PackSailFrontZ);
             ship.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             ship.transform.localScale = Vector3.one * ShipScale;
-
-            // The canvas hangs in front of the sail, so nobody gets to walk behind it (an invisible wall at the screen).
-            Collider(Group("Screen Barrier"), "Behind The Screen", new Vector3(0f, 2f, ScreenZ + 0.7f), new Vector3(30f, 4f, 0.4f));
 
             foreach (MeshRenderer renderer in ship.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -345,8 +347,9 @@ namespace Scrubble.EditorTools
             // The playable volume: the whole ship, down to just under the sea (below that you are in the water).
             bounds = new GameObject("Ship Bounds").AddComponent<TheaterBounds>();
             bounds.transform.SetParent(points, false);
-            bounds.transform.localPosition = new Vector3(0f, WaterHeight + 0.6f, 6.5f);
-            ScrubbleSceneBuilder.SetVector3(bounds, "size", new Vector3(28f, 40f, 88f));
+            // The floor sits well below the surface, so a swimmer sinks for a moment before the guard puts them back on the ship.
+            bounds.transform.localPosition = new Vector3(0f, WaterHeight - 14f, 6.5f);
+            ScrubbleSceneBuilder.SetVector3(bounds, "size", new Vector3(28f, 60f, 88f));
 
             overviewPose = ScrubbleSceneBuilder.Pivot("Overview Pose", points, new Vector3(0f, 7f, -12f));
             overviewPose.LookAt(screen.position);

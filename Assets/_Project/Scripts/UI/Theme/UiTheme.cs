@@ -57,7 +57,7 @@ namespace Scrubble.UI
         [SerializeField] private float chatWidth = 340f;
         [Tooltip("Chat height as a fraction of the screen height (it sits in the bottom-right corner).")]
         [Range(0.2f, 1f)]
-        [SerializeField] private float chatHeightFraction = 0.55f;
+        [SerializeField] private float chatHeightFraction = 0.275f;
         [SerializeField] private float toolbarHeight = 84f;
         [SerializeField] private Vector2 bannerSize = new(640f, 320f);
 

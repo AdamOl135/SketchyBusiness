@@ -30,6 +30,6 @@ MonoBehaviour:
   playerListWidth: 250
   playerRowHeight: 40
   chatWidth: 340
-  chatHeightFraction: 0.55
+  chatHeightFraction: 0.275
   toolbarHeight: 84
   bannerSize: {x: 640, y: 320}

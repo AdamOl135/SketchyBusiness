@@ -42,10 +42,13 @@ namespace Scrubble.Game
         [SerializeField] private bool enabled = true;
         [Tooltip("The missions on offer. Leave empty for the built-in set.")]
         [SerializeField] private List<MissionEntry> missions = new(DefaultMissions());
+        [Tooltip("Points for every coin collected (on top of the coin mission's reward).")]
+        [SerializeField] private int coinPoints = 5;
         [Tooltip("A player knocked into the water counts for whoever hit or threw them in the last seconds.")]
         [SerializeField] private float overboardCreditSeconds = 8f;
 
         public bool Enabled => enabled;
+        public int CoinPoints => coinPoints;
         public float OverboardCreditSeconds => overboardCreditSeconds;
         public IReadOnlyList<MissionEntry> Missions => missions != null && missions.Count > 0 ? missions : DefaultMissions();
 
@@ -58,19 +61,21 @@ namespace Scrubble.Game
             new MissionEntry(MissionKind.Overboard, 1, 80)
         };
 
-        /// <summary>A random mission; <paramref name="overboardPossible"/> is false on maps without water.</summary>
-        public bool TryPick(System.Random random, bool overboardPossible, out MissionEntry entry)
+        /// <summary>A random mission; <paramref name="overboardPossible"/> is false on maps without water. <paramref name="exclude"/> skips one kind (the one just finished).</summary>
+        public bool TryPick(System.Random random, bool overboardPossible, out MissionEntry entry, MissionKind? exclude = null)
         {
             IReadOnlyList<MissionEntry> all = Missions;
             var candidates = new List<MissionEntry>(all.Count);
             foreach (MissionEntry candidate in all)
             {
-                if (candidate.Target > 0 && candidate.Reward > 0 && (overboardPossible || candidate.Kind != MissionKind.Overboard))
+                if (candidate.Target > 0 && candidate.Reward > 0 && (overboardPossible || candidate.Kind != MissionKind.Overboard) && candidate.Kind != exclude)
                     candidates.Add(candidate);
             }
 
             if (candidates.Count == 0)
             {
+                if (exclude.HasValue)
+                    return TryPick(random, overboardPossible, out entry); // Only one kind on offer: repeat it.
                 entry = default;
                 return false;
             }

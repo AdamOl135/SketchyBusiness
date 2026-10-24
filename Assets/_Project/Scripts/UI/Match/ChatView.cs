@@ -85,8 +85,10 @@ namespace Scrubble.UI
 
         private void Render()
         {
+            // Follow new lines unless the reader scrolled up to look at older ones.
+            bool follow = scroll.verticalNormalizedPosition <= 0.02f || log.text.Length == 0;
             log.text = string.Join("\n", lines);
-            if (isActiveAndEnabled)
+            if (follow && isActiveAndEnabled)
                 StartCoroutine(ScrollToBottom());
         }
 

@@ -28,6 +28,9 @@ namespace Scrubble.EditorTools
             Debug.Log("[Scrubble] Regenerated Maps/Ship.prefab from ShipBuilder.");
         }
 
+        [MenuItem("Tools/Scrubble/Fix Ship Colliders (keeps hand edits)")]
+        private static void FixShipColliders() => ShipHull.FixPrefab(ShipPrefabPath);
+
         private static void BuildShipMap(bool regenerate = false)
         {
             EnsureAssetFolder(MapFolder);

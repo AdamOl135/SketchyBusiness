@@ -189,7 +189,14 @@ namespace Scrubble.Gameplay
                 Record(attacker, mission);
         }
 
-        private void HandleCoin(PlayerId player) => Record(player, MissionKind.CollectCoins);
+        private void HandleCoin(PlayerId player)
+        {
+            if (!Active)
+                return;
+            if (config.CoinPoints > 0)
+                machine.AwardBonus(player, config.CoinPoints);
+            Record(player, MissionKind.CollectCoins);
+        }
 
         /// <summary>A carried player was thrown: whoever threw them gets the credit if they land in the water.</summary>
         private void HandleCarryChanged(PlayerId carrier, PlayerId target, bool carrying, bool thrown)
@@ -216,8 +223,15 @@ namespace Scrubble.Gameplay
             if (!Active || !board.Record(player, kind, out Mission finished))
                 return;
 
-            if (machine.AwardBonus(player, finished.Reward))
-                CompletedRpc(player.Value, finished.Kind, (ushort)finished.Reward);
+            if (!machine.AwardBonus(player, finished.Reward))
+                return;
+
+            CompletedRpc(player.Value, finished.Kind, (ushort)finished.Reward);
+
+            // There is always a next mission: a different one, straight away.
+            board.Remove(player);
+            if (config.TryPick(random, OverboardPossible, out MissionEntry next, finished.Kind))
+                board.Assign(player, next);
         }
 
         /// <summary>Keeps the replicated list in step with the board.</summary>

@@ -123,6 +123,19 @@ namespace Scrubble.Tests
         }
 
         [Test]
+        public void TheNextMissionIsADifferentKind()
+        {
+            var config = ScriptableObject.CreateInstance<MissionConfig>();
+            var random = new System.Random(5);
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.IsTrue(config.TryPick(random, true, out MissionEntry next, MissionKind.PoopHits));
+                Assert.AreNotEqual(MissionKind.PoopHits, next.Kind);
+            }
+            Object.DestroyImmediate(config);
+        }
+
+        [Test]
         public void MissionRewardsStayWellBelowAGuess()
         {
             foreach (MissionEntry entry in MissionConfig.DefaultMissions())

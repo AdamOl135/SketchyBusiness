@@ -54,7 +54,10 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - The third map is the **Colonial Ship** (`Maps/Ship.prefab`, first generated from `Scripts/Editor/Art/ShipBuilder.cs`, then hand-editable like the others): the
   Nokobot "Colonial Ship" Asset Store pack scaled 1.2x, with collision added, the canvas screen hung in front of the aft main sail,
   an endless sea (a plane that follows the camera, `Shaders/Water.shader`, plus a procedural skybox set by `MapRoot`) and a splash when
-  anyone falls in; the host's bounds guard sends swimmers back to the deck. Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
+  anyone falls in; the host's bounds guard sends swimmers back to the deck after they have sunk a few metres. The pack's rail has no
+  collider at deck level, so a low invisible curb (knee high: a jump or a throw clears it) runs round the deck, the barrels are solid, and
+  invisible ramps replace the stairs' own colliders (their steps are too tall to walk). `Tools > Scrubble > Fix Ship Colliders` redoes these
+  on the existing prefab without discarding hand edits (`Art/ShipHull.cs`). Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
   import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
 - An FPS counter shows in the top-right corner (Settings > Display > Show FPS counter turns it off).
 - Look: `Scrubble/Toon` shader (banded light, shadows, additional lights, outline), URP Forward+ with 2x MSAA, SSAO and a post volume
@@ -113,7 +116,8 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - **Missions:** every player who guesses the word gets one random personal mission for the rest of that turn, shown under the top bar:
   collect 5 coins (walk over the gold coins lying around; they only count after you guessed), hit 2 players with poop, hit 3 with
   tomatoes, hit 2 with the bat, or (on maps with water) knock a player into the water (a bat knock-back or a serum throw counts for 8 s).
-  Finishing pays bonus points (50-80, a guess is worth 100-300) with a banner; mission points do not raise the drawer's share. Rules in
+  Finishing pays bonus points (50-80, a guess is worth 100-300) with a banner and a new mission follows straight away; every coin also pays
+  5 points (`MissionConfig` > Coin Points). Mission points do not raise the drawer's share. Rules in
   `Game/Missions` (`MissionConfig` asset lists the missions, targets and rewards), network in `Gameplay/Missions/MissionController`,
   panel in `UI/Match/MissionHud`.
 - Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **B** paint bucket (click inside a shape to fill it; pick a colour first or after), **[ / ]** brush size (ignored while typing in chat).
