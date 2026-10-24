@@ -142,7 +142,24 @@ namespace Scrubble.Game
         [SerializeField] private int serumPickups = 1;
         [Tooltip("Coins on the map (for the 'collect coins' mission).")]
         [SerializeField] private int coinPickups = 8;
-        [SerializeField] private float pickupRespawnSeconds = 20f;
+        [Tooltip("Nothing lies on the map until someone has guessed the word; then a new item appears every this many seconds.")]
+        [SerializeField] private float pickupSpawnIntervalSeconds = 2f;
+        [Tooltip("An item nobody takes disappears after this long.")]
+        [SerializeField] private float pickupLifetimeSeconds = 25f;
+        [Tooltip("At most this many items (coins included) lie on the map at once; at the cap the oldest makes room.")]
+        [SerializeField] private int maxPickupsOnMap = 12;
+        [Tooltip("An item blinks for this long before it disappears.")]
+        [SerializeField] private float pickupWarnSeconds = 4f;
+        [Header("How often each kind appears (relative; a kind's weight is shared by its slots)")]
+        [SerializeField] private float tomatoWeight = 4f;
+        [SerializeField] private float poopWeight = 3f;
+        [SerializeField] private float bombWeight = 2f;
+        [SerializeField] private float needleWeight = 1.5f;
+        [SerializeField] private float serumWeight = 1f;
+        [SerializeField] private float neckBombWeight = 1.5f;
+        [SerializeField] private float potionWeight = 1.5f;
+        [SerializeField] private float coinWeight = 5f;
+        [SerializeField] private float batWeight = 1f;
         [Tooltip("How close a player must be to pick something up.")]
         [SerializeField] private float pickupRadius = 1.6f;
         [Tooltip("New pickups keep at least this distance from the others.")]
@@ -251,7 +268,32 @@ namespace Scrubble.Game
         public int FirstCoinSlot => FirstPotionSlot + potionPickups;
         public int CoinPickups => coinPickups;
         public int BatSlot => FirstCoinSlot + coinPickups;
-        public float PickupRespawnSeconds => pickupRespawnSeconds;
+        public float PickupSpawnIntervalSeconds => pickupSpawnIntervalSeconds;
+        public float PickupLifetimeSeconds => pickupLifetimeSeconds;
+        public int MaxPickupsOnMap => maxPickupsOnMap;
+        public float PickupWarnSeconds => pickupWarnSeconds;
+
+        /// <summary>How likely the pickup slot is to get the next item: its kind's weight shared among the kind's slots.</summary>
+        public float SlotWeight(int slot)
+        {
+            if (slot == BatSlot)
+                return batWeight;
+            if (slot >= FirstCoinSlot)
+                return coinWeight / Mathf.Max(1, coinPickups);
+            if (slot >= FirstPotionSlot)
+                return potionWeight / Mathf.Max(1, potionPickups);
+            if (slot >= FirstNeckBombSlot)
+                return neckBombWeight / Mathf.Max(1, neckBombPickups);
+            if (slot >= FirstSerumSlot)
+                return serumWeight / Mathf.Max(1, serumPickups);
+            if (slot >= FirstNeedleSlot)
+                return needleWeight / Mathf.Max(1, needlePickups);
+            if (slot >= FirstBombSlot)
+                return bombWeight / Mathf.Max(1, bombPickups);
+            if (slot >= FirstPoopSlot)
+                return poopWeight / Mathf.Max(1, poopPickups);
+            return tomatoWeight / Mathf.Max(1, activePickups);
+        }
         public float PickupRadius => pickupRadius;
         public float PickupSpacing => pickupSpacing;
         public int SplatsPerHit => splatsPerHit;

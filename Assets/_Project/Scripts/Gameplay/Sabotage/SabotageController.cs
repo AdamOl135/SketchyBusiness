@@ -46,7 +46,8 @@ namespace Scrubble.Gameplay
         private readonly HashSet<PlayerId> dirtyAmmo = new();
         private readonly List<PlayerId> dirtyScratch = new();
         private readonly List<Vector3> spotScratch = new();
-        private readonly List<double> respawnAt = new();
+        private readonly List<int> vanishedScratch = new();
+        private PickupTrickle trickle;
         private readonly List<BatSwing.Candidate> candidateScratch = new();
         private readonly List<int> idScratch = new();
         private StinkCloudSet cloudSet;
@@ -233,6 +234,7 @@ namespace Scrubble.Gameplay
                 machine.PhaseChanged -= HandlePhaseChanged;
                 machine.RosterChanged -= MarkAllDirty;
                 machine.SettingsChanged -= RefreshPickupAvailability;
+                machine.PlayerGuessed -= HandlePlayerGuessed;
             }
             if (referee != null)
             {
@@ -578,9 +580,9 @@ namespace Scrubble.Gameplay
                 return;
 
             pickup.Available = false;
+            pickup.ExpiresAt = 0d;
             pickups[slot] = pickup;
-            // The bat comes back when it is dropped, broken or returned; the other props refill after a while.
-            respawnAt[slot] = kind == PickupKind.Bat ? 0d : ServerTime + config.PickupRespawnSeconds;
+            trickle.Free(slot); // A taken item is replaced only by the trickle: a later item in some free slot.
         }
 
         // ---------- Broadcasts (host → peers) ----------
@@ -628,7 +630,7 @@ namespace Scrubble.Gameplay
             AdvanceFlights(now);
             referee.HealNecks(now);
             referee.HealConfusion(now);
-            RespawnPickups(now);
+            UpdateTrickle(now);
             PruneClouds(now);
             FlushAmmo();
         }
@@ -652,16 +654,19 @@ namespace Scrubble.Gameplay
             machine.PhaseChanged += HandlePhaseChanged;
             machine.RosterChanged += MarkAllDirty;
             machine.SettingsChanged += RefreshPickupAvailability;
+            machine.PlayerGuessed += HandlePlayerGuessed;
 
-            // Slots: tomato props, poop piles, shake bombs, needles, serum, then the bat (always last).
+            // Slots: tomato props, poop piles, shake bombs, needles, serum, neck bombs, potions, coins, then the bat (always last). They start
+            // empty: items appear one at a time (the trickle) once someone has guessed the word.
             int slots = config.BatSlot + 1;
-            respawnAt.Clear();
+            var weights = new List<float>(slots);
             for (int i = 0; i < slots; i++)
             {
-                respawnAt.Add(0d);
-                pickups.Add(new PickupState { Available = false });
-                PlacePickup(i);
+                weights.Add(config.SlotWeight(i));
+                pickups.Add(new PickupState { Available = false, Variant = VariantForSlot(i) });
             }
+            trickle = new PickupTrickle(weights, config.PickupSpawnIntervalSeconds, config.PickupLifetimeSeconds, config.MaxPickupsOnMap,
+                new System.Random(seed ^ 0x7121));
             RefreshPickupAvailability();
             MarkAllDirty();
         }
@@ -669,7 +674,7 @@ namespace Scrubble.Gameplay
         private void HandlePhaseChanged()
         {
             referee.HandlePhaseChanged();
-            RefreshPickupAvailability();
+            ClearPickups(); // Every turn starts with an empty map (and ends with one).
             if (machine.Phase != MatchPhase.Drawing)
             {
                 flights.Clear(); // The turn is over: anything still in the air lands harmlessly on every screen anyway.
@@ -867,21 +872,47 @@ namespace Scrubble.Gameplay
 
         // ---------- Pickups and the bat (host) ----------
 
-        private void RespawnPickups(double now)
+        /// <summary>Items come one at a time after the first correct guess of a turn; old ones vanish, and the oldest makes room at the cap.</summary>
+        private void UpdateTrickle(double now)
         {
             if (!referee.PickupsActive)
                 return;
 
-            for (int i = 0; i < pickups.Count; i++)
-            {
-                if (pickups[i].Available || respawnAt[i] <= 0d || now < respawnAt[i])
-                    continue;
-                PlacePickup(i);
-            }
+            vanishedScratch.Clear();
+            int spawn = trickle.Step(now, vanishedScratch);
+            foreach (int slot in vanishedScratch)
+                ClearSlot(slot);
+            if (spawn >= 0 && !PlacePickup(spawn))
+                trickle.Free(spawn); // No free spot right now: try another slot at the next tick.
         }
 
-        /// <summary>Moves a slot to a fresh random spot and makes it available.</summary>
-        private void PlacePickup(int slot)
+        private void HandlePlayerGuessed(PlayerId player, int points)
+        {
+            if (machine.Phase == MatchPhase.Drawing && referee.PickupsActive && !trickle.Active)
+                trickle.Start(ServerTime);
+        }
+
+        /// <summary>Takes one item off the map (no player took it).</summary>
+        private void ClearSlot(int slot)
+        {
+            PickupState pickup = pickups[slot];
+            if (!pickup.Available && pickup.ExpiresAt == 0d)
+                return;
+            pickup.Available = false;
+            pickup.ExpiresAt = 0d;
+            pickups[slot] = pickup;
+        }
+
+        /// <summary>Empties the map and stops the trickle (a turn began or ended, or sabotage was switched off).</summary>
+        private void ClearPickups()
+        {
+            trickle.Stop();
+            for (int i = 0; i < pickups.Count; i++)
+                ClearSlot(i);
+        }
+
+        /// <summary>Puts the slot's item at a fresh random spot. False if no free spot was found.</summary>
+        private bool PlacePickup(int slot)
         {
             spotScratch.Clear();
             for (int i = 0; i < pickups.Count; i++)
@@ -891,18 +922,16 @@ namespace Scrubble.Gameplay
             }
 
             if (!world.TryPickPickupSpot(random, spotScratch, config.PickupSpacing, out Vector3 spot))
-            {
-                respawnAt[slot] = ServerTime + 2d; // Try again shortly (e.g. everything crowded).
-                return;
-            }
+                return false;
 
-            respawnAt[slot] = 0d;
             pickups[slot] = new PickupState
             {
                 Position = spot,
-                Available = referee == null || (referee.PickupsActive && !(slot == BatSlot && referee.BatIsHeld)),
-                Variant = VariantForSlot(slot)
+                Available = true,
+                Variant = VariantForSlot(slot),
+                ExpiresAt = trickle.ExpiresAt(slot)
             };
+            return true;
         }
 
         private byte VariantForSlot(int slot)
@@ -933,11 +962,15 @@ namespace Scrubble.Gameplay
             if (slot >= pickups.Count)
                 return;
 
-            respawnAt[slot] = 0d;
+            trickle.PlaceLasting(slot); // A put-down bat stays until someone takes it or the turn ends.
             pickups[slot] = new PickupState { Position = position, Available = referee.PickupsActive, Variant = PickupVariants.Bat };
         }
 
-        private void HandleBatChanged() => batHolder.Value = referee.BatHolder.Value;
+        private void HandleBatChanged()
+        {
+            batHolder.Value = referee.BatHolder.Value;
+            trickle?.SetBlocked(BatSlot, referee.BatIsHeld); // The trickle cannot hand out the bat while someone has it.
+        }
 
         /// <summary>The referee started or ended a carry: keep the replicated list in step, and launch a thrown player.</summary>
         private void HandleCarryChanged(PlayerId carrier, PlayerId target, bool carrying, bool thrown)
@@ -1002,38 +1035,18 @@ namespace Scrubble.Gameplay
                     Vector3 where = world.TryGetPlayerPosition(holder, out Vector3 position) ? world.GroundAt(position + Vector3.up) : pickups[slot].Position;
                     PlaceBatAt(where);
                     break;
-                case BatLoss.Broken:
-                    PickupState broken = pickups[slot];
-                    broken.Available = false;
-                    pickups[slot] = broken;
-                    respawnAt[slot] = ServerTime + config.BatRespawnSeconds;
-                    break;
-                default:
-                    PlacePickup(slot); // Back on the map at a new random spot.
+                default: // Broken, or returned at the end of the turn: it is off the map and can turn up again with the trickle.
+                    trickle.Free(slot);
+                    ClearSlot(slot);
                     break;
             }
         }
 
-        /// <summary>Pickups show during a match with sabotage on; the lobby (or sabotage off) hides them all.</summary>
+        /// <summary>Sabotage off (or no match): nothing lies on the map.</summary>
         private void RefreshPickupAvailability()
         {
-            bool enabled = referee.PickupsActive;
-            for (int i = 0; i < pickups.Count; i++)
-            {
-                PickupState pickup = pickups[i];
-                bool heldBat = i == BatSlot && referee.BatIsHeld;
-                if (enabled && !pickup.Available && respawnAt[i] <= 0d && !heldBat)
-                {
-                    pickup.Available = true;
-                    pickups[i] = pickup;
-                }
-                else if (!enabled && pickup.Available)
-                {
-                    pickup.Available = false;
-                    pickups[i] = pickup;
-                    respawnAt[i] = 0d;
-                }
-            }
+            if (!referee.PickupsActive)
+                ClearPickups();
         }
 
         // ---------- Ammo (host) ----------

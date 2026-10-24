@@ -74,7 +74,12 @@ namespace Scrubble.World
                 if (view == null || !view.activeSelf || slot >= sabotage.PickupCount)
                     continue;
 
-                Vector3 basePosition = sabotage.GetPickup(slot).Position;
+                PickupState state = sabotage.GetPickup(slot);
+                Vector3 basePosition = state.Position;
+                // About to vanish: blink.
+                double left = state.ExpiresAt > 0d ? state.ExpiresAt - sabotage.ServerTime : double.MaxValue;
+                bool blinkOff = left < sabotage.Config.PickupWarnSeconds && Mathf.Repeat(Time.time * 4f, 1f) < 0.5f;
+                view.transform.localScale = blinkOff ? Vector3.zero : Vector3.one;
                 view.transform.position = basePosition + Vector3.up * (bobHeight * (1f + Mathf.Sin(Time.time * bobSpeed + slot)));
                 view.transform.Rotate(0f, turnDegreesPerSecond * Time.deltaTime, 0f, Space.World);
             }

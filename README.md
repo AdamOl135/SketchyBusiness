@@ -71,11 +71,13 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   arrive in Phase 5). At game over the top three are placed on the gold/silver/bronze stage blocks.
   Tunables: `MatchRulesConfig` > Scoring.
 - Sabotage (saboteurs only, i.e. players who have already guessed the word): a crosshair is always shown. **Everyone starts with
-  empty hands and there is ONE item slot**: every item lies on the floor (4 tomato crates, 3 poop piles, 2 shake bombs, 2 needles,
-  1 serum and the one bat), picked up with **E** after you guessed (not the drawer; taken items respawn after 20 s). The slot holds
-  one kind at a time and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum); **G** (D-pad left) puts the item away.
+  empty hands and there is ONE item slot.** The map is empty at the start of every turn; **after the first correct guess of the turn one
+  item appears every 2 s** (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one bat and the
+  coins, picked at random by weight), at most 12 at a time (the oldest makes room), and an item nobody takes blinks and disappears after
+  25 s (a bat put down stays until taken). Pick items up with **E** after you guessed (not the drawer). The slot holds one kind at a time
+  and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions); **G** (D-pad left) puts the item away.
   **Left click** (RT) uses it, **hold right mouse** (LT) aims (over-the-shoulder view, zoomed in first person). 3 s between throws.
-  A crate gives 2 tomatoes.
+  A crate gives 2 tomatoes. Tunables (interval, lifetime, cap, weights): `SabotageConfig` > Pickups; the schedule is `Game/Sabotage/PickupTrickle`.
   - Tomato: a mostly solid splat over about 40% of the victim's screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per
     press). Shake bomb: shakes their view for 1-2 s, then they can't be shaken again for 4 s.
   - Poop: a brown splat on the victim's screen (drips ~13 s, wipe with **R**) and a green stink cloud where it lands (12 s, 2.5 m

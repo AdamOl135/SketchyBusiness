@@ -77,17 +77,20 @@ namespace Scrubble.Gameplay
         public bool Available;
         /// <summary>Which prop to show (crate, cabbage, ...); purely visual.</summary>
         public byte Variant;
+        /// <summary>Server time at which the item vanishes if nobody takes it (0 = it stays); the prop blinks before then.</summary>
+        public double ExpiresAt;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Position);
             serializer.SerializeValue(ref Available);
             serializer.SerializeValue(ref Variant);
+            serializer.SerializeValue(ref ExpiresAt);
         }
 
-        public bool Equals(PickupState other) => Position == other.Position && Available == other.Available && Variant == other.Variant;
+        public bool Equals(PickupState other) => Position == other.Position && Available == other.Available && Variant == other.Variant && ExpiresAt == other.ExpiresAt;
         public override bool Equals(object obj) => obj is PickupState other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(Position, Available, Variant);
+        public override int GetHashCode() => HashCode.Combine(Position, Available, Variant, ExpiresAt);
     }
 
     /// <summary>A player's ammo and bat as sent to them by the host.</summary>
