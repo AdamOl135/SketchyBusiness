@@ -116,3 +116,5 @@ InitTestScene*.unity*
 # Asset Store pack (licence: not redistributable on its own); re-import it, see README
 /Assets/SciFi Warehouse Kit/
 /Assets/SciFi Warehouse Kit.meta
+/Assets/Nokobot/
+/Assets/Nokobot.meta

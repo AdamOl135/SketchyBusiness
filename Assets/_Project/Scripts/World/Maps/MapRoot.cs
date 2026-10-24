@@ -33,6 +33,10 @@ namespace Scrubble.World
         [SerializeField] private Color ambientEquator = new(0.32f, 0.28f, 0.33f);
         [SerializeField] private Color ambientGround = new(0.18f, 0.14f, 0.12f);
 
+        [Header("Sky (optional)")]
+        [Tooltip("A skybox for open-air maps (the ship). Empty for indoor maps, which keep the camera's plain background.")]
+        [SerializeField] private Material skybox;
+
         public Transform Screen => screen;
         public CanvasScreenDisplay ScreenDisplay => screenDisplay;
         public DrawingPodium Podium => podium;
@@ -43,13 +47,44 @@ namespace Scrubble.World
         public Transform CeremonyPose => ceremonyPose;
         public PickupSpawnSurface[] PickupSurfaces => pickupSurfaces;
 
-        /// <summary>Sets the scene's ambient lighting to this map's.</summary>
+        // The game camera's background before any map showed a sky (restored for maps without one).
+        private static bool hasCameraDefaults;
+        private static CameraClearFlags defaultClearFlags;
+        private static Color defaultBackground;
+
+        /// <summary>Sets the scene's ambient lighting (and sky, if the map has one) to this map's.</summary>
         public void ApplyAmbient()
         {
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = ambientSky;
-            RenderSettings.ambientEquatorColor = ambientEquator;
-            RenderSettings.ambientGroundColor = ambientGround;
+            RenderSettings.skybox = skybox;
+            if (skybox != null)
+            {
+                // Open sky: light and reflections come from the skybox itself.
+                RenderSettings.ambientMode = AmbientMode.Skybox;
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+            }
+            else
+            {
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = ambientSky;
+                RenderSettings.ambientEquatorColor = ambientEquator;
+                RenderSettings.ambientGroundColor = ambientGround;
+            }
+
+            Camera camera = Camera.main;
+            if (camera != null)
+            {
+                if (!hasCameraDefaults)
+                {
+                    hasCameraDefaults = true;
+                    defaultClearFlags = camera.clearFlags;
+                    defaultBackground = camera.backgroundColor;
+                }
+                camera.clearFlags = skybox != null ? CameraClearFlags.Skybox : defaultClearFlags;
+                camera.backgroundColor = defaultBackground;
+            }
+
+            if (skybox != null)
+                DynamicGI.UpdateEnvironment();
         }
     }
 }

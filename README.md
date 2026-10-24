@@ -51,6 +51,11 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   control deck. **The pack (`Assets/SciFi Warehouse Kit`, ~480 MB) is not in Git.** After cloning, import "Sci-Fi Construction Kit
   Modular" from your Asset Store library, then run `Tools > Scrubble > Build Scenes` (it converts the pack's materials to URP and caps its
   textures; `Tools > Scrubble > Prepare Sci-Fi Kit` does just that step). Without the pack the hangar is skipped and the game has one map.
+- The third map is the **Colonial Ship** (`Maps/Ship.prefab`, first generated from `Scripts/Editor/Art/ShipBuilder.cs`, then hand-editable like the others): the
+  Nokobot "Colonial Ship" Asset Store pack scaled 1.2x, with collision added, the canvas screen hung in front of the aft main sail,
+  an endless sea (a plane that follows the camera, `Shaders/Water.shader`, plus a procedural skybox set by `MapRoot`) and a splash when
+  anyone falls in; the host's bounds guard sends swimmers back to the deck. Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
+  import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
 - An FPS counter shows in the top-right corner (Settings > Display > Show FPS counter turns it off).
 - Look: `Scrubble/Toon` shader (banded light, shadows, additional lights, outline), URP Forward+ with 2x MSAA, SSAO and a post volume
   (bloom, neutral tonemapping, colour grading, vignette; switched off on the Mobile quality level). Props come from generated meshes
