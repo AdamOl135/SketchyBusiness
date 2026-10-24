@@ -823,6 +823,38 @@ MonoBehaviour:
     m_Key: UnlimitedFps
     m_Metadata:
       m_Items: []
+  - m_Id: 974521304604672
+    m_Key: EmoteHello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130624
+    m_Key: EmoteLaugh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130625
+    m_Key: EmoteLove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130626
+    m_Key: EmoteCheer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130627
+    m_Key: EmoteSad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130628
+    m_Key: EmoteAngry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130629
+    m_Key: EmoteHuh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130630
+    m_Key: EmoteDance
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

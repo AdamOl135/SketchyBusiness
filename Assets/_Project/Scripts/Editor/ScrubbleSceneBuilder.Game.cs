@@ -103,6 +103,7 @@ namespace Scrubble.EditorTools
             CreatePauseAndCursor(canvas.transform, state, cameraController, settingsPanel, hud);
             CreateStaminaBar(canvas.transform);
             CreateSabotageOverlay(sabotage.Controller, state, sabotage.Shake);
+            CreateEmotes(match, canvas.transform);
 
             // Wiring.
             Wire(mapLoader, ("catalog", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)), ("state", state),

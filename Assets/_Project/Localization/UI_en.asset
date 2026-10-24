@@ -151,11 +151,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2173333533
-    m_Localized: "Left stick move  \xB7  L3 sprint  \xB7  A jump  \xB7  Right stick look  \xB7  LT look at screen  \xB7  D-pad down panels  \xB7  Start menu  \xB7  View help"
+    m_Localized: "Left stick move  \xB7  L3 sprint  \xB7  A jump  \xB7  Right stick look  \xB7  LT look at screen  \xB7  Hold D-pad up emotes  \xB7  D-pad down panels  \xB7  Start menu  \xB7  View help"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333534
-    m_Localized: "WASD move  \xB7  Shift sprint  \xB7  Space jump  \xB7  Mouse look  \xB7  Scroll zoom  \xB7  F look at screen  \xB7  Tab free cursor  \xB7  Enter chat  \xB7  Esc menu"
+    m_Localized: "WASD move  \xB7  Shift sprint  \xB7  Space jump  \xB7  Mouse look  \xB7  Scroll zoom  \xB7  F look at screen  \xB7  Hold T emotes  \xB7  Tab free cursor  \xB7  Enter chat  \xB7  Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 2173333535
@@ -824,6 +824,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 570408595087360
     m_Localized: Unlimited frame rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521304604672
+    m_Localized: Hello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130624
+    m_Localized: Laugh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130625
+    m_Localized: Love
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130626
+    m_Localized: Cheer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130627
+    m_Localized: Sad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130628
+    m_Localized: Angry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130629
+    m_Localized: Huh?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130630
+    m_Localized: Dance
     m_Metadata:
       m_Items: []
   references:

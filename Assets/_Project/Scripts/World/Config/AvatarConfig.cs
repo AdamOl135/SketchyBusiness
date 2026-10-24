@@ -58,6 +58,8 @@ namespace Scrubble.World
         [SerializeField] private float tumbleFallDegrees = 82f;
         [Tooltip("The body pivots about the feet when it falls, so it is raised this much (metres) to lie on the floor instead of in it.")]
         [SerializeField] private float tumbleLift = 0.3f;
+        [Tooltip("How long an emote's body animation (and its icon bubble) lasts.")]
+        [SerializeField] private float emoteSeconds = 2.2f;
 
         public float WalkSpeed => walkSpeed;
         public float Acceleration => acceleration;
@@ -91,5 +93,6 @@ namespace Scrubble.World
         public float SwingSweepDegrees => swingSweepDegrees;
         public float TumbleFallDegrees => tumbleFallDegrees;
         public float TumbleLift => tumbleLift;
+        public float EmoteSeconds => emoteSeconds;
     }
 }

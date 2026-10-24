@@ -1,4 +1,5 @@
 using Scrubble.Core;
+using Scrubble.Game;
 using UnityEngine;
 
 namespace Scrubble.World
@@ -28,6 +29,8 @@ namespace Scrubble.World
         private float carryBlend;
         private bool carrying;
         private bool heldDown;
+        private EmoteKind emoteKind;
+        private float emoteElapsed = 999f;
         private float tumbleElapsed = 999f;
         private float tumbleTotal;
         private Vector3 tumbleDirection = Vector3.forward;
@@ -73,6 +76,13 @@ namespace Scrubble.World
             tumbleDirection = direction.sqrMagnitude > 1e-4f ? direction.normalized : Vector3.forward;
             tumbleTotal = Mathf.Max(0.1f, seconds);
             tumbleElapsed = 0f;
+        }
+
+        /// <summary>Starts an emote's body animation (every machine plays it). Walking, a knock-down or being carried cuts it short.</summary>
+        public void PlayEmote(EmoteKind kind)
+        {
+            emoteKind = kind;
+            emoteElapsed = 0f;
         }
 
         /// <summary>Arm size (the serum makes them big); eased, so they grow and shrink visibly.</summary>
@@ -128,6 +138,29 @@ namespace Scrubble.World
             ApplyLimbs(walk);
             ApplyBody(walk, deltaTime);
             ApplyCarryAndSize(deltaTime);
+            ApplyEmote(walk, deltaTime);
+        }
+
+        /// <summary>Adds the running emote's pose on top of everything else; ends it if the avatar starts doing something else.</summary>
+        private void ApplyEmote(float walk, float deltaTime)
+        {
+            if (emoteElapsed >= config.EmoteSeconds)
+                return;
+
+            bool busy = walk > 0.3f || carrying || heldDown || tumbleElapsed < tumbleTotal;
+            emoteElapsed += deltaTime;
+            if (busy || emoteElapsed >= config.EmoteSeconds)
+            {
+                emoteElapsed = config.EmoteSeconds;
+                return;
+            }
+
+            EmotePose pose = EmotePose.Evaluate(emoteKind, emoteElapsed, config.EmoteSeconds);
+            rig.Body.localPosition += pose.BodyOffset;
+            rig.Body.localRotation *= Quaternion.Euler(pose.BodyEuler);
+            rig.Body.localScale = Vector3.Scale(rig.Body.localScale, pose.BodyScale);
+            rig.LeftArm.localRotation *= Quaternion.Euler(pose.LeftArmEuler);
+            rig.RightArm.localRotation *= Quaternion.Euler(pose.RightArmEuler);
         }
 
         private void ApplyCarryAndSize(float deltaTime)

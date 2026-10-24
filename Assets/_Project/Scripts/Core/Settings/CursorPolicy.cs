@@ -9,6 +9,9 @@ namespace Scrubble.Core
     {
         public static bool Locked { get; set; }
 
+        /// <summary>The emote wheel is open and is using the look input to pick a slot, so the camera must not turn.</summary>
+        public static bool LookSuppressed { get; set; }
+
         /// <summary>
         /// The rule for locking the cursor: it is free whenever the player is typing, a dialog is open or the camera is
         /// held on a pose, and (for mouse players only) while UI mode is on. Gamepad players never need the cursor
