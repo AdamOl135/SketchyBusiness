@@ -20,6 +20,7 @@ namespace Scrubble.Game
         private readonly Dictionary<PlayerId, byte> blind = new();
         private readonly Dictionary<PlayerId, PlayerId> carries = new();
         private readonly Dictionary<PlayerId, double> neck = new();
+        private readonly Dictionary<PlayerId, double> confusion = new();
 
         public SabotageReferee(MatchStateMachine machine, SabotageRules rules, int seed)
         {
@@ -48,6 +49,9 @@ namespace Scrubble.Game
         /// <summary>A neck broke or healed (the player); the network layer keeps its replicated list in step.</summary>
         public event Action<PlayerId> NeckChanged;
 
+        /// <summary>A player's controls were reversed or are back to normal (the player).</summary>
+        public event Action<PlayerId> ConfusionChanged;
+
         /// <summary>The bat left its holder's hands, and why (the network layer puts it back on the map).</summary>
         public event Action<BatLoss, PlayerId> BatLost;
 
@@ -68,7 +72,7 @@ namespace Scrubble.Game
             SabotageAmmo ammo = Ledger.AmmoOf(player);
             int bat = player == BatHolder ? BatHitsLeft : 0;
             return new SabotageAmmo(ammo.Tomatoes, ammo.ShakeBombs, ammo.Carried, ammo.CooldownEndsAt, ammo.Poop, ammo.CarriedPoop, bat,
-                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player), ammo.NeckBombs);
+                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player), ammo.NeckBombs, ammo.Potions);
         }
 
         /// <summary>Call after every phase change: a match start resets carried items and the log, each turn refills ammo.</summary>
@@ -114,6 +118,8 @@ namespace Scrubble.Game
             blind.Remove(player);
             if (neck.Remove(player))
                 NeckChanged?.Invoke(player);
+            if (confusion.Remove(player))
+                ConfusionChanged?.Invoke(player);
             Ledger.Remove(player);
             if (player == BatHolder)
                 LoseBat(BatLoss.Returned);
@@ -150,6 +156,8 @@ namespace Scrubble.Game
             shakeSeconds = 0f;
             if (!Log.TryGet(throwId, out SabotageLogEntry entry))
                 return false;
+            if (entry.Kind == SabotageKind.Potion)
+                return ResolvePotion(throwId, entry, target, now);
 
             bool applied = Enabled && target.IsValid && machine.CanSabotage(entry.Thrower, target);
             if (applied && entry.Kind == SabotageKind.ShakeBomb)
@@ -170,6 +178,57 @@ namespace Scrubble.Game
             if (applied)
                 HitApplied?.Invoke(entry.Thrower, target, entry.Kind);
             return applied;
+        }
+
+        // ---------- Confusion potion ----------
+
+        public bool IsConfused(PlayerId player, double now) => confusion.TryGetValue(player, out double until) && now < until;
+
+        /// <summary>Server time at which the player's controls are back to normal (0 = not confused).</summary>
+        public double ConfusedUntil(PlayerId player) => confusion.TryGetValue(player, out double until) ? until : 0d;
+
+        /// <summary>
+        /// A potion hit <paramref name="target"/>: any other player in the match who is still guessing, or the drawer (the one effect that works on
+        /// the drawer), unless already confused or still immune from the last potion.
+        /// </summary>
+        private bool ResolvePotion(int throwId, SabotageLogEntry entry, PlayerId target, double now)
+        {
+            bool reachable = target.IsValid && target != entry.Thrower && machine.IsPlayer(target) &&
+                             (machine.IsGuesser(target) || (machine.Phase == MatchPhase.Drawing && target == machine.Drawer));
+            bool applied = Enabled && machine.IsSaboteur(entry.Thrower) && reachable && !IsConfused(target, now) && !Ledger.IsConfusionImmune(target, now);
+            if (applied)
+            {
+                confusion[target] = now + Ledger.Rules.ConfusionSeconds;
+                Ledger.RegisterConfusion(target, now);
+                ConfusionChanged?.Invoke(target);
+            }
+
+            Log.RecordHit(throwId, target, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, target, SabotageKind.Potion);
+            return applied;
+        }
+
+        /// <summary>Gives the controls back to those whose time is up (the host calls this every frame).</summary>
+        public void HealConfusion(double now)
+        {
+            if (confusion.Count == 0)
+                return;
+
+            List<PlayerId> done = null;
+            foreach (KeyValuePair<PlayerId, double> pair in confusion)
+            {
+                if (now >= pair.Value)
+                    (done ??= new List<PlayerId>()).Add(pair.Key);
+            }
+            if (done == null)
+                return;
+
+            foreach (PlayerId player in done)
+            {
+                confusion.Remove(player);
+                ConfusionChanged?.Invoke(player);
+            }
         }
 
         // ---------- Needle ----------
@@ -335,6 +394,14 @@ namespace Scrubble.Game
         {
             foreach (KeyValuePair<PlayerId, PlayerId> pair in new List<KeyValuePair<PlayerId, PlayerId>>(carries))
                 Release(pair.Key, thrown: false, out _);
+
+            if (confusion.Count > 0)
+            {
+                var cleared = new List<PlayerId>(confusion.Keys);
+                confusion.Clear();
+                foreach (PlayerId player in cleared)
+                    ConfusionChanged?.Invoke(player);
+            }
 
             if (neck.Count > 0)
             {

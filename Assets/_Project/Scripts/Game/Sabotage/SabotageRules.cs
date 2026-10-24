@@ -34,13 +34,22 @@ namespace Scrubble.Game
         public readonly double NeckBreakSeconds;
         /// <summary>After a neck has healed, it can't be broken again for this long.</summary>
         public readonly double NeckImmunitySeconds;
+        /// <summary>Confusion potions a player can carry.</summary>
+        public readonly int MaxCarriedPotions;
+        /// <summary>How long reversed controls last.</summary>
+        public readonly double ConfusionSeconds;
+        /// <summary>After the controls are back to normal, they can't be reversed again for this long.</summary>
+        public readonly double ConfusionImmunitySeconds;
 
         public SabotageRules(int tomatoesPerTurn, int shakeBombsPerTurn, double throwCooldownSeconds, double shakeImmunitySeconds,
             int maxCarried, float minShakeSeconds, float maxShakeSeconds, int poopPerTurn = 2, int maxCarriedPoop = 1, int batHits = 3,
             double batCooldownSeconds = 1.5d, double tumbleSeconds = 4d, double batImmunityExtraSeconds = 4d, int maxCarriedBombs = 2,
             int maxCarriedNeedles = 2, int maxSerum = 1, int tomatoPickupAmount = 1, int maxCarriedNeckBombs = 2, double neckBreakSeconds = 8d,
-            double neckImmunitySeconds = 6d)
+            double neckImmunitySeconds = 6d, int maxCarriedPotions = 2, double confusionSeconds = 8d, double confusionImmunitySeconds = 5d)
         {
+            MaxCarriedPotions = maxCarriedPotions;
+            ConfusionSeconds = confusionSeconds;
+            ConfusionImmunitySeconds = confusionImmunitySeconds;
             MaxCarriedNeckBombs = maxCarriedNeckBombs;
             NeckBreakSeconds = neckBreakSeconds;
             NeckImmunitySeconds = neckImmunitySeconds;

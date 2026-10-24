@@ -96,7 +96,7 @@ namespace Scrubble.Drawing
                 return;
 
             float now = Time.unscaledTime;
-            Vector2 screenPosition = gamepadCursor != null && gamepadCursor.InUse ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>();
+            Vector2 screenPosition = InputScramble.Pointer(gamepadCursor != null && gamepadCursor.InUse ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>());
 
             if (!recorder.IsRecording)
             {

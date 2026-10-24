@@ -111,6 +111,17 @@ namespace Scrubble.EditorTools
             }
         });
 
+        /// <summary>A round green flask with a cork and bubbles (about the size of the shake bomb).</summary>
+        private static Mesh PotionMesh() => ItemMesh("Potion", b =>
+        {
+            b.Sphere(new Vector3(0f, 0f, 0f), new Vector3(0.115f, 0.105f, 0.115f), C("56c23a"), 10, 16);
+            b.Sphere(new Vector3(0.05f, 0.05f, 0.07f), new Vector3(0.03f, 0.02f, 0.012f), C("d4fbb0"), 5, 8, Quaternion.Euler(0f, 25f, -40f));
+            b.Cylinder(new Vector3(0f, 0.125f, 0f), 0.04f, 0.09f, 12, C("a8e8f0"), topRadius: 0.032f);
+            b.Cylinder(new Vector3(0f, 0.19f, 0f), 0.034f, 0.04f, 12, C("8a5a2c"), topRadius: 0.04f);
+            foreach (Vector3 bubble in new[] { new Vector3(-0.04f, 0.02f, 0.1f), new Vector3(0.02f, -0.04f, 0.105f), new Vector3(0.05f, 0.01f, 0.095f) })
+                b.Sphere(bubble, Vector3.one * 0.016f, C("e8ffd0"), 5, 8);
+        });
+
         private static Mesh SparkMesh() => ItemMesh("Spark", b =>
         {
             Vector3 tip = new(Mathf.Sin(3.2f) * 0.045f, 0.21f, 0f);

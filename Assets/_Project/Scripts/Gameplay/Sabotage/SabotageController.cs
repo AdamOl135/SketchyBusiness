@@ -37,6 +37,7 @@ namespace Scrubble.Gameplay
         private NetworkList<CarryState> carries;
         private NetworkList<ulong> serumUsers;
         private NetworkList<NeckState> necks;
+        private NetworkList<ConfusionState> confusions;
         private readonly NetworkVariable<ulong> batHolder = new();
         private NetworkSessionBehaviour session;
 
@@ -81,6 +82,8 @@ namespace Scrubble.Gameplay
         public event Action SerumUsersChanged;
         /// <summary>A neck broke or healed (every peer; <see cref="NeckCount"/> / <see cref="GetNeck"/> have the list).</summary>
         public event Action NecksChanged;
+        /// <summary>Someone's controls were reversed or came back to normal (every peer).</summary>
+        public event Action ConfusionsChanged;
 
         public SabotageConfig Config => config;
         public SabotageAmmo LocalAmmo { get; private set; }
@@ -101,6 +104,22 @@ namespace Scrubble.Gameplay
 
         /// <summary>The pickup slot that carries the bat (the last one).</summary>
         public int BatSlot => config.BatSlot;
+
+        public int ConfusionCount => confusions.Count;
+        public ConfusionState GetConfusion(int index) => confusions[index];
+
+        /// <summary>When the player's controls are back to normal, in server time (0 = they are not reversed).</summary>
+        public double ConfusedUntil(PlayerId player)
+        {
+            for (int i = 0; i < confusions.Count; i++)
+            {
+                if (confusions[i].PlayerValue == player.Value)
+                    return confusions[i].EndTime;
+            }
+            return 0d;
+        }
+
+        public bool IsConfused(PlayerId player) => ConfusedUntil(player) > ServerTime;
 
         public int NeckCount => necks.Count;
         public NeckState GetNeck(int index) => necks[index];
@@ -168,6 +187,7 @@ namespace Scrubble.Gameplay
             carries = new NetworkList<CarryState>();
             serumUsers = new NetworkList<ulong>();
             necks = new NetworkList<NeckState>();
+            confusions = new NetworkList<ConfusionState>();
         }
 
         public override void OnNetworkSpawn()
@@ -178,10 +198,12 @@ namespace Scrubble.Gameplay
             carries.OnListChanged += HandleCarriesChanged;
             serumUsers.OnListChanged += HandleSerumUsersChanged;
             necks.OnListChanged += HandleNecksListChanged;
+            confusions.OnListChanged += HandleConfusionsListChanged;
             batHolder.OnValueChanged += HandleBatHolderChanged;
             if (IsServer)
             {
                 necks.Clear();
+                confusions.Clear();
                 pickups.Clear();
                 clouds.Clear();
                 carries.Clear();
@@ -194,6 +216,7 @@ namespace Scrubble.Gameplay
             CarriesChanged?.Invoke();
             SerumUsersChanged?.Invoke();
             NecksChanged?.Invoke();
+            ConfusionsChanged?.Invoke();
         }
 
         public override void OnNetworkDespawn()
@@ -203,6 +226,7 @@ namespace Scrubble.Gameplay
             carries.OnListChanged -= HandleCarriesChanged;
             serumUsers.OnListChanged -= HandleSerumUsersChanged;
             necks.OnListChanged -= HandleNecksListChanged;
+            confusions.OnListChanged -= HandleConfusionsListChanged;
             batHolder.OnValueChanged -= HandleBatHolderChanged;
             if (machine != null)
             {
@@ -217,6 +241,7 @@ namespace Scrubble.Gameplay
                 referee.BatLost -= HandleBatLost;
                 referee.CarryChanged -= HandleCarryChanged;
                 referee.NeckChanged -= HandleNeckChanged;
+                referee.ConfusionChanged -= HandleConfusionChanged;
             }
             referee = null;
             machine = null;
@@ -251,6 +276,7 @@ namespace Scrubble.Gameplay
             SabotageKind.Needle => LocalAmmo.Needles > 0,
             SabotageKind.Serum => LocalAmmo.Serum > 0 && !LocalAmmo.SerumActive,
             SabotageKind.NeckBomb => LocalAmmo.NeckBombs > 0,
+            SabotageKind.Potion => LocalAmmo.Potions > 0,
             _ => LocalAmmo.TotalTomatoes > 0
         };
 
@@ -601,6 +627,7 @@ namespace Scrubble.Gameplay
             double now = ServerTime;
             AdvanceFlights(now);
             referee.HealNecks(now);
+            referee.HealConfusion(now);
             RespawnPickups(now);
             PruneClouds(now);
             FlushAmmo();
@@ -621,6 +648,7 @@ namespace Scrubble.Gameplay
             referee.BatLost += HandleBatLost;
             referee.CarryChanged += HandleCarryChanged;
             referee.NeckChanged += HandleNeckChanged;
+            referee.ConfusionChanged += HandleConfusionChanged;
             machine.PhaseChanged += HandlePhaseChanged;
             machine.RosterChanged += MarkAllDirty;
             machine.SettingsChanged += RefreshPickupAvailability;
@@ -746,6 +774,33 @@ namespace Scrubble.Gameplay
 
         private void HandleNecksListChanged(NetworkListEvent<NeckState> change) => NecksChanged?.Invoke();
 
+        /// <summary>Keeps the replicated list of reversed controls in step with the referee.</summary>
+        private void HandleConfusionChanged(PlayerId player)
+        {
+            double until = referee.ConfusedUntil(player);
+            int index = -1;
+            for (int i = 0; i < confusions.Count; i++)
+            {
+                if (confusions[i].PlayerValue == player.Value)
+                    index = i;
+            }
+
+            if (until <= 0d)
+            {
+                if (index >= 0)
+                    confusions.RemoveAt(index);
+                return;
+            }
+
+            var state = new ConfusionState { PlayerValue = player.Value, EndTime = until };
+            if (index >= 0)
+                confusions[index] = state;
+            else
+                confusions.Add(state);
+        }
+
+        private void HandleConfusionsListChanged(NetworkListEvent<ConfusionState> change) => ConfusionsChanged?.Invoke();
+
         // ---------- Stink clouds (host) ----------
 
         private void AddCloud(Vector3 position, double now)
@@ -856,6 +911,8 @@ namespace Scrubble.Gameplay
                 return PickupVariants.Bat;
             if (slot >= config.FirstCoinSlot)
                 return PickupVariants.Coin;
+            if (slot >= config.FirstPotionSlot)
+                return PickupVariants.Potion;
             if (slot >= config.FirstNeckBombSlot)
                 return PickupVariants.NeckBomb;
             if (slot >= config.FirstSerumSlot)

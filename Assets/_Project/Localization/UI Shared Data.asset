@@ -919,6 +919,26 @@ MonoBehaviour:
     m_Key: BlockedNoNeckBombs
     m_Metadata:
       m_Items: []
+  - m_Id: 1059606141853696
+    m_Key: ItemPotion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573952
+    m_Key: PickUpPromptPotion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573953
+    m_Key: PickUpPromptGamepadPotion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573954
+    m_Key: BlockedNoPotions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573955
+    m_Key: ConfusedBanner
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

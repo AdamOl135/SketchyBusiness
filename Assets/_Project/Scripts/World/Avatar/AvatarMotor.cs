@@ -162,7 +162,7 @@ namespace Scrubble.World
                 tumbleElapsed += deltaTime;
             bool acceptInput = !Locked && !TextInputFocus.IsTyping && !tumbling && !launching;
 
-            Vector2 input = acceptInput ? Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f) : Vector2.zero;
+            Vector2 input = acceptInput ? Vector2.ClampMagnitude(InputScramble.Move(moveAction.action.ReadValue<Vector2>()), 1f) : Vector2.zero;
             bool wantsSprint = acceptInput && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
             IsSprinting = Stamina.Tick(deltaTime, wantsSprint);
             Quaternion yaw = Quaternion.Euler(0f, ReferenceYaw, 0f);

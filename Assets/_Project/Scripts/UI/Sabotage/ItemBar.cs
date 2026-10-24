@@ -22,7 +22,7 @@ namespace Scrubble.UI
         [SerializeField] private Color empty = new(1f, 1f, 1f, 0.12f);
         [SerializeField] private Color emptyText = new(1f, 1f, 1f, 0.55f);
 
-        private static readonly string[] NameKeys = { "ItemTomato", "ItemPoop", "ItemShake", "ItemBat", "ItemNeedle", "ItemSerum", "ItemNeckBomb" };
+        private static readonly string[] NameKeys = { "ItemTomato", "ItemPoop", "ItemShake", "ItemBat", "ItemNeedle", "ItemSerum", "ItemNeckBomb", "ItemPotion" };
 
         private void Update()
         {

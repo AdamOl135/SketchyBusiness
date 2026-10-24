@@ -104,6 +104,7 @@ namespace Scrubble.World
                 PickupKind.Needle => ammo.Needles >= rules.MaxCarriedNeedles,
                 PickupKind.Serum => ammo.Serum >= rules.MaxSerum,
                 PickupKind.NeckBomb => ammo.NeckBombs >= rules.MaxCarriedNeckBombs,
+                PickupKind.Potion => ammo.Potions >= rules.MaxCarriedPotions,
                 _ => ammo.Carried >= rules.MaxCarried
             };
         }
@@ -168,7 +169,7 @@ namespace Scrubble.World
         private void HandleAmmoChanged()
         {
             SabotageAmmo ammo = sabotage.LocalAmmo;
-            int carried = ammo.Carried + ammo.CarriedPoop + ammo.CarriedBombs + ammo.Needles + ammo.Serum + ammo.NeckBombs + (ammo.HasBat ? 1 : 0);
+            int carried = ammo.Carried + ammo.CarriedPoop + ammo.CarriedBombs + ammo.Needles + ammo.Serum + ammo.NeckBombs + ammo.Potions + (ammo.HasBat ? 1 : 0);
             if (carried > lastCarried && SfxPlayer.Instance != null)
                 SfxPlayer.Instance.Play2D(Sfx.PickUp, 0.8f);
             lastCarried = carried;

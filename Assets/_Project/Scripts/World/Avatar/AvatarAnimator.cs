@@ -45,6 +45,8 @@ namespace Scrubble.World
         private float neckLean;
         private float neckHeadTilt;
         private float neckBlend;
+        private bool confused;
+        private float confusedBlend;
 
         private void Awake()
         {
@@ -57,6 +59,9 @@ namespace Scrubble.World
             if (rig.AccessorySocket != null)
                 accessoryRest = rig.AccessorySocket.localRotation;
         }
+
+        /// <summary>Reversed controls (a confusion potion): the body staggers about.</summary>
+        public void SetConfused(bool value) => confused = value;
 
         /// <summary>A neck bomb broke (or healed) the neck: the body leans to one side and the head (the accessory) flops further over.</summary>
         public void SetNeckBroken(bool broken, int side, float leanDegrees, float headTiltDegrees)
@@ -161,6 +166,10 @@ namespace Scrubble.World
 
         private void ApplyNeck(float deltaTime)
         {
+            confusedBlend = Mathf.MoveTowards(confusedBlend, confused ? 1f : 0f, 3f * deltaTime);
+            if (confusedBlend > 0f)
+                rig.Body.localRotation *= Quaternion.Euler(Mathf.Sin(Time.time * 3.1f) * 10f * confusedBlend, Mathf.Sin(Time.time * 1.3f) * 25f * confusedBlend, Mathf.Sin(Time.time * 2.4f) * 12f * confusedBlend);
+
             neckBlend = Mathf.MoveTowards(neckBlend, neckBroken ? 1f : 0f, 3.5f * deltaTime);
             Transform socket = rig.AccessorySocket;
             if (neckBlend <= 0f)

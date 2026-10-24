@@ -287,7 +287,7 @@ namespace Scrubble.World
         private void ReadLookInput(float deltaTime, float minPitch, float maxPitch, bool allowZoom)
         {
             bool typing = TextInputFocus.IsTyping;
-            Vector2 look = CursorPolicy.LookSuppressed ? Vector2.zero : lookAction.action.ReadValue<Vector2>();
+            Vector2 look = CursorPolicy.LookSuppressed ? Vector2.zero : InputScramble.Look(lookAction.action.ReadValue<Vector2>());
             bool fromGamepad = lookAction.action.activeControl?.device is Gamepad;
 
             PlayerSettings settings = PlayerSettingsStore.Current;

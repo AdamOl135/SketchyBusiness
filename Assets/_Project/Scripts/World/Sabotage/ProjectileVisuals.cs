@@ -48,6 +48,8 @@ namespace Scrubble.World
         [SerializeField] private GameObject poopSplatTemplate;
         [SerializeField] private GameObject neckBombTemplate;
         [SerializeField] private GameObject neckBlastTemplate;
+        [SerializeField] private GameObject potionTemplate;
+        [SerializeField] private GameObject potionSplatTemplate;
         [SerializeField] private BurstEffects bursts;
         [SerializeField] private float splatSeconds = 3f;
         [Tooltip("The neck bomb's blast flash is short.")]
@@ -142,12 +144,14 @@ namespace Scrubble.World
                 SabotageKind.Tomato => tomatoSplatTemplate,
                 SabotageKind.Poop => poopSplatTemplate,
                 SabotageKind.NeckBomb => neckBlastTemplate,
+                SabotageKind.Potion => potionSplatTemplate,
                 _ => shakePuffTemplate
             };
             Sfx impactSound = impact.Projectile switch
             {
                 SabotageKind.Tomato => impact.Kind == ImpactKind.Avatar ? Sfx.TomatoHit : Sfx.TomatoPlop,
                 SabotageKind.Poop => impact.Kind == ImpactKind.Avatar ? Sfx.PoopHit : Sfx.PoopSplat,
+                SabotageKind.Potion => Sfx.PotionSplash,
                 _ => Sfx.ShakeBoom
             };
             Transform parent = null;
@@ -166,6 +170,7 @@ namespace Scrubble.World
                     SabotageKind.Tomato => (new Color(0.88f, 0.14f, 0.1f), 22, 1f),
                     SabotageKind.Poop => (new Color(0.45f, 0.27f, 0.11f), 20, 0.9f),
                     SabotageKind.NeckBomb => (new Color(1f, 0.55f, 0.12f), 46, 2.4f),
+                    SabotageKind.Potion => (new Color(0.45f, 0.9f, 0.3f), 34, 1.5f),
                     _ => (new Color(0.68f, 0.42f, 0.95f), 26, 1.6f)
                 };
                 bursts.Spawn(impact.Point, impact.Normal, color, count, speed);
@@ -242,6 +247,7 @@ namespace Scrubble.World
             SabotageKind.ShakeBomb => shakeBombTemplate,
             SabotageKind.Poop => poopTemplate,
             SabotageKind.NeckBomb => neckBombTemplate,
+            SabotageKind.Potion => potionTemplate,
             _ => tomatoTemplate
         };
 

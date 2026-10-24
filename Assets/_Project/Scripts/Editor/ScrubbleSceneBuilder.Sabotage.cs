@@ -62,6 +62,12 @@ namespace Scrubble.EditorTools
             GameObject blast = ItemObject("Blast", neckBlastTemplate.transform, NeckBlastMesh(), spark: true, scale: Vector3.one * (config.NeckBlastRadius / 0.55f));
             blast.GetComponent<MeshRenderer>().sharedMaterial = ToonMaterial("Toon_NeckBlast", new Color(1f, 0.45f, 0.1f), emission: new Color(1.5f, 0.42f, 0.06f), rim: 0f);
 
+            // The confusion potion: a green flask in flight, a green splash where it breaks.
+            GameObject potionTemplate = Template("Potion Template", projectiles.transform);
+            ItemObject("Potion", potionTemplate.transform, PotionMesh());
+            GameObject potionSplatTemplate = Template("Potion Splat Template", projectiles.transform);
+            ItemObject("Splat", potionSplatTemplate.transform, SplatMesh("PotionSplat", "4fb82a", "a6f06a", 5));
+
             // Impacts: a splat facing the hit normal; a purple burst for the shake bomb.
             GameObject splatTemplate = Template("Tomato Splat Template", projectiles.transform);
             ItemObject("Splat", splatTemplate.transform, SplatMesh("TomatoSplat", "d62a1c", "ff9a8a", 3));
@@ -118,6 +124,9 @@ namespace Scrubble.EditorTools
             ItemObject("NeckBomb", neckBombPickupTemplate.transform, NeckBombMesh(), position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
             ItemObject("Spark", neckBombPickupTemplate.transform, SparkMesh(), spark: true, position: new Vector3(0f, 0.16f, 0f), scale: Vector3.one * 1.3f);
 
+            GameObject potionPickupTemplate = Template("Pickup Potion", pickupVisuals.transform);
+            ItemObject("Potion", potionPickupTemplate.transform, PotionMesh(), position: new Vector3(0f, 0.15f, 0f), scale: Vector3.one * 1.4f);
+
             // The coin for the "collect coins" mission: a gold disc standing on its edge (variant 8).
             GameObject coinTemplate = Template("Pickup Coin", pickupVisuals.transform);
             Material gold = ToonMaterial("Toon_Coin", new Color(1f, 0.78f, 0.15f), specular: 0.6f, emission: new Color(0.3f, 0.2f, 0f));
@@ -140,6 +149,8 @@ namespace Scrubble.EditorTools
             var items = root.AddComponent<ItemSelection>();
             var neckVisuals = root.AddComponent<NeckVisuals>();
             Wire(neckVisuals, ("sabotage", sabotage), ("cameraController", cameraController));
+            var confusionVisuals = root.AddComponent<ConfusionVisuals>();
+            Wire(confusionVisuals, ("sabotage", sabotage));
             var carryVisuals = root.AddComponent<CarryVisuals>();
             Wire(carryVisuals, ("sabotage", sabotage));
             var batVisuals = root.AddComponent<BatVisuals>();
@@ -153,10 +164,11 @@ namespace Scrubble.EditorTools
             Wire(projectiles, ("sabotage", sabotage), ("tomatoTemplate", tomatoTemplate), ("shakeBombTemplate", bombTemplate),
                 ("tomatoSplatTemplate", splatTemplate), ("shakePuffTemplate", puffTemplate),
                 ("poopTemplate", poopTemplate), ("poopSplatTemplate", poopSplatTemplate), ("bursts", bursts),
-                ("neckBombTemplate", neckBombTemplate), ("neckBlastTemplate", neckBlastTemplate));
+                ("neckBombTemplate", neckBombTemplate), ("neckBlastTemplate", neckBlastTemplate),
+                ("potionTemplate", potionTemplate), ("potionSplatTemplate", potionSplatTemplate));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
-                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate, neckBombPickupTemplate });
+                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate, neckBombPickupTemplate, potionPickupTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
             Wire(items, ("sabotage", sabotage));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),
@@ -369,6 +381,26 @@ namespace Scrubble.EditorTools
             Wire(hud, ("sabotage", refs.Controller), ("state", state), ("aim", refs.Aim), ("pickups", refs.Pickups), ("crosshair", crosshair.gameObject),
                 ("items", refs.Items), ("ammoPanel", ammo.gameObject), ("statusText", status), ("pickupPrompt", prompt.gameObject),
                 ("pickupText", promptText), ("feedbackText", feedback));
+        }
+
+        /// <summary>A banner under the mission panel while the local player's controls are reversed.</summary>
+        private static void CreateConfusionHud(Transform parent, SabotageController sabotage)
+        {
+            Image panel = CreatePanel("Confusion Banner", parent, new Color(0.25f, 0.55f, 0.15f, 0.8f));
+            panel.raycastTarget = false;
+            panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            panel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            panel.rectTransform.sizeDelta = new Vector2(560f, 40f);
+            panel.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, -(SideTop + 100f));
+            var group = panel.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            group.alpha = 0f;
+            TMP_Text label = CreateText("Text", panel.transform, string.Empty, 18f, FontStyles.Bold, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(label.rectTransform);
+            var hud = panel.gameObject.AddComponent<ConfusionHud>();
+            Wire(hud, ("sabotage", sabotage), ("panel", group), ("label", label));
         }
 
         /// <summary>Its own canvas above the HUD, with no raycaster, so splats never block clicks.</summary>

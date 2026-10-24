@@ -922,6 +922,26 @@ MonoBehaviour:
     m_Localized: No neck bombs left
     m_Metadata:
       m_Items: []
+  - m_Id: 1059606141853696
+    m_Localized: Confusion potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573952
+    m_Localized: '[E] Pick up a confusion potion'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573953
+    m_Localized: '[X] Pick up a confusion potion'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573954
+    m_Localized: No potions left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573955
+    m_Localized: Confused! Your controls are reversed ({0}s)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

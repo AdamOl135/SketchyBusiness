@@ -23,7 +23,9 @@ namespace Scrubble.World
         Footstep,
         TomatoHit,
         /// <summary>A neck breaks: two sharp cracks (played for the victim, and in the air around them).</summary>
-        NeckCrack
+        NeckCrack,
+        /// <summary>A glass flask smashing into a wet splash.</summary>
+        PotionSplash
     }
 
     /// <summary>
@@ -65,6 +67,7 @@ namespace Scrubble.World
             Sfx.PoopHit => Build("PoopHit", 0.4f, Squelch),
             Sfx.TomatoHit => Build("TomatoHit", 0.32f, Plop),
             Sfx.NeckCrack => Build("NeckCrack", 0.5f, (t, d, n) => Crack(t, d, n) + Crack(Mathf.Max(0f, t - 0.16f), d, n) * (t > 0.16f ? 0.8f : 0f)),
+            Sfx.PotionSplash => Build("PotionSplash", 0.5f, (t, d, n) => (Mathf.Sin(2f * Mathf.PI * 2400f * t) * Mathf.Exp(-t * 55f) * 0.4f + Noise(n) * Mathf.Exp(-t * 14f) * 0.5f) * (t < 0.004f ? t / 0.004f : 1f)),
             Sfx.Footstep => Build("Footstep", 0.09f, (t, d, n) => (Noise(n) * 0.35f + Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.5f) * Mathf.Exp(-t * 45f)),
             _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };

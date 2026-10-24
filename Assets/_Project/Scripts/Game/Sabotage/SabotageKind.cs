@@ -16,7 +16,9 @@ namespace Scrubble.Game
         /// <summary>Used on yourself: your arms grow and you can grab a player and throw them far (one throw).</summary>
         Serum = 5,
         /// <summary>Thrown; explodes on impact and breaks the neck of every player still guessing within the blast (view and neck tilt for a while).</summary>
-        NeckBomb = 6
+        NeckBomb = 6,
+        /// <summary>Thrown at a player: their controls are reversed for a while. Works on the drawer too.</summary>
+        Potion = 7
     }
 
     /// <summary>Which kind of pickup a player takes from the floor.</summary>
@@ -33,7 +35,8 @@ namespace Scrubble.Game
         Serum = 5,
         /// <summary>A coin for the missions: not an item, it never takes the slot.</summary>
         Coin = 6,
-        NeckBomb = 7
+        NeckBomb = 7,
+        Potion = 8
     }
 
     /// <summary>Why the host refused a throw, swing or pickup.</summary>
