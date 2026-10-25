@@ -32,8 +32,6 @@ namespace Scrubble.World
         [SerializeField] private float stickSensitivity = 160f;
         [SerializeField] private float collisionRadius = 0.25f;
         [SerializeField] private float followSmoothing = 12f;
-        [Tooltip("How quickly holding 'look at screen' turns the camera towards it.")]
-        [SerializeField] private float focusTurnSpeed = 6f;
 
         [Header("Drawing view")]
         [Tooltip("Wide enough that the screen sits between the HUD side panels.")]
@@ -76,7 +74,6 @@ namespace Scrubble.World
         public float StickSensitivity => stickSensitivity;
         public float CollisionRadius => collisionRadius;
         public float FollowSmoothing => followSmoothing;
-        public float FocusTurnSpeed => focusTurnSpeed;
         public float DrawingFieldOfView => drawingFieldOfView;
         public float FollowFieldOfView => followFieldOfView;
         public float ModeBlendSpeed => modeBlendSpeed;

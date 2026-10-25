@@ -93,6 +93,7 @@ namespace Scrubble.EditorTools
                 ("screen", screen), ("screenDisplay", screenDisplay), ("podium", podium), ("spawnArea", spawnArea), ("bounds", bounds),
                 ("overviewPose", overviewPose), ("ceremonyPose", ceremonyPose), ("skybox", sky));
             ScrubbleSceneBuilder.WireArray(mapRoot, "stagePlaces", stagePlaces);
+            WinnersPodiums.Apply(root.gameObject, WinnersPodiums.Ship);
             ScrubbleSceneBuilder.WireArray(mapRoot, "pickupSurfaces", pickupSurfaces);
 
             // Collision fixes for the pack: solid barrels, and a low curb round the deck (the pack's rail is no barrier).

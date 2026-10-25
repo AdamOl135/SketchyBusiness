@@ -116,8 +116,11 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - **Text / languages:** every player-facing string is in the "UI" string table (Window > Asset Management >
   Localization Tables). To add a language: add a Locale in Localization Settings and fill in its column; code looks
   text up by key (`MatchText`, `SessionMessages`, `Loc.Get`), and a test fails if a key is missing.
+- **Winners' podium:** each map has three big blocks (3 m wide, 1.4 / 1.0 / 0.7 m tall; the ship's stand on the raised front deck at the bow) that only exist from
+  the game-over ceremony until the next lobby (`MapRoot.WinnersPodium`, switched by `StageCeremony`). `Tools > Scrubble > Resize Winners Podiums (keeps hand edits)`
+  (`Art/WinnersPodiums.cs`) rebuilds the blocks, colliders, standing spots and ceremony camera of all three prefabs without touching anything else.
 - Controls: **WASD** move, **Shift** sprint (stamina bar: about 4 s, locks out at empty until 25% is back),
-  **Space** jump, **mouse** look (no button needed), **scroll** zoom (third person), **F** look at the screen,
+  **Space** jump, **mouse** look (no button needed), **scroll** zoom (third person),
   **Enter** chat, **Tab** frees/locks the cursor (the lobby starts free), **Esc** pause menu (or leaves chat),
   **F1** / View shows the controls line during play.
 - **View rule:** the host picks First or Third person before creating the lobby (button next to Host a game; also in

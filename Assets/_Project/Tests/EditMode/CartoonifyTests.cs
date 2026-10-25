@@ -174,8 +174,10 @@ namespace Scrubble.Tests
             Assert.AreEqual(0.9f, source.GetFloat("_Metallic"), 1e-4f);
             Assert.AreEqual(0.15f, clone.GetFloat("_Metallic"), 1e-4f);
 
+            string path = AssetDatabase.GetAssetPath(clone);
             Material again = CartoonMaterials.CloneAndStylize(source, TempFolder, look);
-            Assert.AreSame(clone, again, "The same source refreshes its clone instead of piling up copies.");
+            Assert.AreEqual(path, AssetDatabase.GetAssetPath(again), "The same source refreshes its clone instead of piling up copies.");
+            Assert.AreEqual(1, AssetDatabase.FindAssets("t:Material", new[] { TempFolder }).Length);
         }
     }
 }

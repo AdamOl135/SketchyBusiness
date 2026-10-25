@@ -305,15 +305,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "FocusScreen",
-                    "type": "Button",
-                    "id": "3a925e6c-021c-48f9-9324-7d9e1f3a5bbc",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "FocusChat",
                     "type": "Button",
                     "id": "4ba36f7d-132d-490a-a435-8eaf2a4b6ccd",
@@ -487,28 +478,6 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Zoom",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "18703c4a-e0fa-46d7-b102-5b7cf17c3990",
-                    "path": "<Keyboard>/f",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "FocusScreen",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "29814d5b-f10b-47e8-8213-6c8d028d4aa1",
-                    "path": "<Gamepad>/leftTrigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
-                    "action": "FocusScreen",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

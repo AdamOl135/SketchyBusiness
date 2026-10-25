@@ -9,8 +9,8 @@ namespace Scrubble.World
 {
     /// <summary>
     /// Game-over ceremony, run locally on every machine: everyone's camera faces the stage, and each of the
-    /// top three players moves their own avatar onto their podium place (owner-authoritative movement).
-    /// Back in the lobby, they return to the audience.
+    /// top three players moves their own avatar onto their podium place (owner-authoritative movement). The podium itself
+    /// (<see cref="MapRoot.WinnersPodium"/>) only exists while the game is over. Back in the lobby, they return to the audience.
     /// </summary>
     public sealed class StageCeremony : MonoBehaviour
     {
@@ -42,9 +42,13 @@ namespace Scrubble.World
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
         }
 
+        /// <summary>The winners' podium stands from the end of the game until the next lobby.</summary>
+        public static bool ShowsPodium(bool matchActive, MatchPhase phase) => matchActive && phase == MatchPhase.GameOver;
+
         private void Refresh()
         {
-            bool gameOver = state.IsActive && state.Phase == MatchPhase.GameOver;
+            bool gameOver = ShowsPodium(state.IsActive, state.Phase);
+            bool podiumAppeared = ShowPodium(gameOver);
 
             if (gameOver && !viewing)
             {
@@ -62,6 +66,13 @@ namespace Scrubble.World
                 return;
 
             int place = gameOver ? PlaceOf(session.LocalPlayerId) : -1;
+            if (place < 0 && podiumAppeared && IsOnPodium(local.transform.position))
+            {
+                // Someone was standing where the podium rises: back to the audience instead of inside a block.
+                SpawnArea audience = maps.Current.SpawnArea;
+                local.Motor.Teleport(audience.RandomPoint(), audience.FacingYaw);
+            }
+
             if (place >= 0 && !onStage)
             {
                 TeleportZone spot = maps.Current.StagePlaces[place];
@@ -76,6 +87,29 @@ namespace Scrubble.World
                 local.Motor.Teleport(spawnArea.RandomPoint(), spawnArea.FacingYaw);
                 onStage = false;
             }
+        }
+
+        /// <summary>Raises or removes the map's podium; true when it has just appeared.</summary>
+        private bool ShowPodium(bool shown)
+        {
+            GameObject podium = maps.Current.WinnersPodium;
+            if (podium == null || podium.activeSelf == shown)
+                return false;
+
+            podium.SetActive(shown);
+            return shown;
+        }
+
+        private bool IsOnPodium(Vector3 position)
+        {
+            foreach (Collider block in maps.Current.WinnersPodium.GetComponentsInChildren<Collider>())
+            {
+                Bounds bounds = block.bounds;
+                bounds.Expand(Vector3.one); // An avatar's width on every side.
+                if (bounds.Contains(position))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>0-based podium place among the top finishers, or -1.</summary>

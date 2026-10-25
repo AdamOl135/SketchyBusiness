@@ -90,6 +90,7 @@ namespace Scrubble.EditorTools
                 ("screen", screen), ("screenDisplay", screenDisplay), ("podium", podium), ("spawnArea", spawnArea), ("bounds", bounds),
                 ("overviewPose", overviewPose), ("ceremonyPose", ceremonyPose));
             ScrubbleSceneBuilder.WireArray(mapRoot, "stagePlaces", stagePlaces);
+            WinnersPodiums.Apply(root.gameObject, WinnersPodiums.Theater);
             ScrubbleSceneBuilder.WireArray(mapRoot, "pickupSurfaces", pickupSurfaces);
             SetColor(mapRoot, "ambientSky", new Color(0.52f, 0.44f, 0.52f));
             SetColor(mapRoot, "ambientEquator", new Color(0.40f, 0.32f, 0.34f));

@@ -25,6 +25,8 @@ namespace Scrubble.World
         [Tooltip("1st, 2nd and 3rd place spots at game over.")]
         [SerializeField] private TeleportZone[] stagePlaces;
         [SerializeField] private Transform ceremonyPose;
+        [Tooltip("The winners' blocks and their colliders: switched on when the game ends and off again afterwards.")]
+        [SerializeField] private GameObject winnersPodium;
         [Tooltip("Where pickups may appear (weighted by area).")]
         [SerializeField] private PickupSpawnSurface[] pickupSurfaces;
 
@@ -45,6 +47,7 @@ namespace Scrubble.World
         public Transform OverviewPose => overviewPose;
         public TeleportZone[] StagePlaces => stagePlaces;
         public Transform CeremonyPose => ceremonyPose;
+        public GameObject WinnersPodium => winnersPodium;
         public PickupSpawnSurface[] PickupSurfaces => pickupSurfaces;
 
         /// <summary>The map has an open sea around it (players can be knocked into the water).</summary>

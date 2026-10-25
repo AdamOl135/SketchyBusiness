@@ -9,7 +9,7 @@ namespace Scrubble.World
     /// The local player's camera. Overview (no avatar yet) → Follow (third person) or FirstPerson (the host's view rule)
     /// → Held (a fixed pose: the drawer's eyes on the podium, or the stage during the game-over ceremony).
     /// While the cursor is locked (<see cref="CursorPolicy.Locked"/>) the mouse looks around, the right stick always
-    /// does; scroll zooms in third person; hold F turns towards the screen. Saboteurs aiming a throw get a tighter
+    /// does; scroll zooms in third person. Saboteurs aiming a throw get a tighter
     /// view. Sabotage shakes are layered on top of every mode. The cursor itself is managed by the UI's cursor controller.
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -26,16 +26,14 @@ namespace Scrubble.World
         [SerializeField] private CameraRigConfig config;
         [Tooltip("Geometry the follow camera must not pass through.")]
         [SerializeField] private LayerMask collisionMask;
-        [Tooltip("The loaded map: its screen (for 'look at screen') and the overview pose.")]
+        [Tooltip("The loaded map: its overview pose.")]
         [SerializeField] private MapLoader maps;
 
-        private Transform screenFocus => maps.Current.Screen;
         private Transform overviewPose => maps.Current.OverviewPose;
 
         [Header("Input")]
         [SerializeField] private InputActionReference lookAction;
         [SerializeField] private InputActionReference zoomAction;
-        [SerializeField] private InputActionReference focusAction;
 
         private Camera viewCamera;
         private Mode mode = Mode.Overview;
@@ -96,7 +94,6 @@ namespace Scrubble.World
         {
             lookAction.action.Enable();
             zoomAction.action.Enable();
-            focusAction.action.Enable();
 
             PlayerAvatar.LocalSpawned += Attach;
             if (PlayerAvatar.Local != null)
@@ -201,8 +198,6 @@ namespace Scrubble.World
             ReadLookInput(deltaTime, config.MinPitch, config.MaxPitch, allowZoom: true);
 
             Vector3 basePivot = target.transform.position + Vector3.up * config.PivotHeight;
-            if (!Aiming && focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
-                TurnTowards(screenFocus.position - basePivot, deltaTime, config.MinPitch, config.MaxPitch);
 
             // The camera is rigidly attached to the avatar sideways (the avatar already moves smoothly, so any extra smoothing only
             // makes walking feel floaty); only height is eased, so stairs and jumps do not jerk the view. The view direction comes
@@ -252,12 +247,6 @@ namespace Scrubble.World
         private void UpdateFirstPerson(float deltaTime)
         {
             ReadLookInput(deltaTime, config.FirstPersonMinPitch, config.FirstPersonMaxPitch, allowZoom: false);
-
-            if (!Aiming && focusAction.action.IsPressed() && !TextInputFocus.IsTyping && screenFocus != null)
-            {
-                Vector3 eye = EyePosition();
-                TurnTowards(screenFocus.position - eye, deltaTime, config.FirstPersonMinPitch, config.FirstPersonMaxPitch);
-            }
 
             // The eyes sit right on the avatar: no smoothing, so the view never lags behind the body.
             // Knocked down: the head falls with the body, so the view drops and rolls towards the fall.
@@ -313,19 +302,6 @@ namespace Scrubble.World
             if (!typing && CursorPolicy.Locked && Mathf.Abs(scroll) > 0.01f)
                 targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * config.ZoomStep, config.MinDistance, config.MaxDistance);
             distance = Mathf.MoveTowards(distance, targetDistance, config.ZoomSpeed * deltaTime);
-        }
-
-        private void TurnTowards(Vector3 direction, float deltaTime, float minPitch, float maxPitch)
-        {
-            if (direction.sqrMagnitude < 0.01f)
-                return;
-
-            Quaternion look = Quaternion.LookRotation(direction);
-            Vector3 euler = look.eulerAngles;
-            float targetPitch = Mathf.Clamp(Mathf.DeltaAngle(0f, euler.x), minPitch, maxPitch);
-            float t = 1f - Mathf.Exp(-config.FocusTurnSpeed * deltaTime);
-            yaw = Mathf.LerpAngle(yaw, euler.y, t);
-            pitch = Mathf.Lerp(pitch, targetPitch, t);
         }
 
         private void BlendTo(Vector3 position, Quaternion rotation, float fieldOfView, float deltaTime)

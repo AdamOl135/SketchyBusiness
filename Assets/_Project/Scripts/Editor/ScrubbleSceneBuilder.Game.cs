@@ -192,7 +192,7 @@ namespace Scrubble.EditorTools
             Wire(controller,
                 ("config", config), ("maps", maps),
                 ("lookAction", PlayerAction("Look")),
-                ("zoomAction", PlayerAction("Zoom")), ("focusAction", PlayerAction("FocusScreen")));
+                ("zoomAction", PlayerAction("Zoom")));
             SetLayerMask(controller, "collisionMask", 1 << theater.EnvironmentLayer);
             BuildFirstPersonArms(cameraObject.transform, controller);
             return controller;

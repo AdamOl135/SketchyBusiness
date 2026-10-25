@@ -109,6 +109,10 @@ Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one 
 - Ship: from the "Colonial Ship" pack (`Assets/Nokobot`, git-ignored), scaled 1.2x, screen on the aft main sail, `Scrubble/Water` shader sea that follows the camera plus a procedural skybox,
   players who fall below the bounds floor sink for about a second then respawn on the deck (host `AvatarBoundsGuard`). `Art/ShipHull.cs` adds the missing colliders (knee-high curb round the deck,
   solid barrels, invisible ramps replacing the unclimbable stairs); `Tools > Scrubble > Fix Ship Colliders (keeps hand edits)` redoes them on the existing prefab.
+- Winners' podium (all maps): `Winners Podium` group (3 blocks + colliders, inactive in the prefab) referenced by `MapRoot.winnersPodium`; `StageCeremony` switches it on at game over and off in the lobby
+  and moves anyone standing there back to the audience. 3 m wide, 1.4/1.0/0.7 m. Ship: on the raised forecastle at the bow (z -23, y 1.8; the bow points to -Z), camera on the main deck.
+  `Tools > Scrubble > Resize Winners Podiums (keeps hand edits)` (`Editor/Art/WinnersPodiums.cs`, Site table per map) rebuilds only the podium parts and the ceremony camera; the map builders call it too.
+  The old hold-F / LT "look at the screen" camera feature was REMOVED on purpose (the user says it cheats the sabotages): do not bring it back.
 - `Tools > Cartoonify Map` (`Editor/Art/Cartoonify*.cs`, `CartoonMaterials.cs`, `TextureAverage.cs`, `WarmAmbient.cs`; tests in `CartoonifyTests`): restyles the OPEN prefab (Prefab Mode) or scene.
   Clones URP Lit / Simple Lit materials into `Assets/_Project/Stylized_Materials` (never edits the pack's), solid base colour = texture average x tint, saturation x1.25 and brightness +15 % towards white,
   grit maps removed, metallic and smoothness 0.15, renderers repointed with Undo. Cutout/transparent keep their base map. It edits the hand-made map prefabs when run in Prefab Mode (it asks first and
