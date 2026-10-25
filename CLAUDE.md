@@ -1,0 +1,146 @@
+# Scrubble With Friends: handover for agents
+
+Read this first. It records everything the owner ("the user") has decided and asked for in chat, how they want the work run, how the
+project is built and tested, and where things stand. `README.md` documents the features and the folder layout; this file documents the
+decisions, the working rules and the gotchas that are not obvious from the code.
+
+## 1. The game
+
+A multiplayer drawing-and-guessing game (Skribbl.io style) for **Steam**, played in a 3D world. Unity **6000.6.4f1**, URP (Forward+),
+Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6, Input System, Unity Localization, TextMeshPro, Windows only for v1
+(Steam Deck friendly). Project folder: `D:\Scrubble_Game\ScrubbleWithFriends`, GitHub remote `AdamOl135/ScrubbleWithFriends`.
+
+- One player (the **drawer**) draws a secret word on a big in-world screen (a 4:3 canvas); everyone else walks around as an egg-shaped
+  "mecha-chameleon" avatar, chats and guesses. Correct guesses score 100-300 points by time left (+50 for the first guess); the drawer earns 50%
+  of what the guessers earned that turn (mission bonuses are NOT counted in that share).
+- Max 8 players (hard cap 12). The host's machine is the server; **no developer-run servers, ever**. Host leaving ends the session (no host migration in v1).
+- Rules are host-configurable in the lobby (rounds, draw time, word choices, hints, etc.); defaults 3 rounds / 80 s / pick 1 of 3 words / 2 letter hints.
+  First or third person view is a HOST lobby rule; the drawer is always first person. Sabotage Normal / Low / Off is a host lobby setting.
+- Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship** (see section 6).
+- English only at launch; all player-facing text goes through Unity Localization (table "UI"). **No music yet**: the user will send music files later
+  (adding music after the Steam phase is fine; it is just audio files plus a small player).
+
+## 2. How the user wants the work run (standing rules)
+
+- The user works in **strict phases / iterations**. Never build ahead of what was asked. For anything non-trivial: **ask a batch of questions with
+  recommended defaults first, then present a plan and wait for approval**, then implement. The user often says "ask any questions you have".
+  They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
+- After each iteration/phase: run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<label>.zip`, delete the previous zip,
+  commit locally**. Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
+  number counts up (`-73.zip` is the latest); build folders are `Builds/Phase<N>/`.
+- **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
+- **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
+  display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.
+- Small single-purpose scripts; tunables go in ScriptableObjects/inspector fields (`Config/*.asset`), not constants buried in code; game rules are pure C# in
+  `Scrubble.Game` with explicit times so they are unit-testable. Match the surrounding code's comment density and naming.
+- **Never edit scripts while Play Mode is running** (domain reload breaks NGO sessions). Stop Play first.
+- Verify package/API facts instead of guessing. Report outcomes faithfully (failed tests, skipped steps, things not verified such as "not tested with real clients").
+- End every commit message with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` (use whatever attribution line the session instructs).
+- Phase report format used so far: what changed, how to test, known limitations, what is not verified, then the next question (e.g. "push?").
+
+## 3. Roadmap and status
+
+Phases: 1 foundation/drawing, 2 game loop over direct connection, 3 3D theater + avatars, 4 scoring + saboteur status, 5 sabotage effects, 6 art/audio/UI/settings/
+controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps), **7 Steam integration (NOT started)**, 8 release prep.
+
+Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
+FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
+(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 298 EditMode tests pass.
+
+The last batch the user asked for, all delivered and pushed: half-height chat; coins pay 5 points each; a finished mission is followed by a new one; ship edges/barrels/barrier
+fixed; deeper water respawn; the user's bat swing sound; **neck bomb**; **confusion potion**; **items spawn only after the first correct guess**.
+
+Open items / ideas offered but not decided:
+- Steam phase (Phase 7). The user asked whether they can still change the game and add music afterwards: yes. Questions to ask first: game name, Steam developer account /
+  real App ID (test App ID 480 until then), friend invites vs lobby list. Add a build-version check on join so mismatched versions get "please update".
+- Real rigged chameleon model (Phase 6.5c part 2): the user supplies it later into `Assets/_Project/Art/Incoming/`; spec in `docs/ChameleonRigSpec.md`
+  (ragdoll with it). Today's avatar is a procedural egg with arms and feet (no neck: the "broken neck" effect leans the body and flops the accessory).
+- No deliberate jump-off point on the ship (offered a "walk the plank"). The ship zip is large (about 138 MB); texture compression could shrink it.
+- Music (waiting for files). More maps later. The user may want `main` brought up to date.
+- Nothing has been tested with real second clients in the latest batches (editor play with stand-in fake players only). Say so when reporting.
+
+## 4. Gameplay rules as built (details are in README.md)
+
+- **Saboteur** = a player who has guessed the word, until the turn ends; never the drawer; saboteurs may only hit players still guessing. No avatar appearance change for saboteurs
+  (the user rejected that idea). Victims are not told who threw; the host keeps a who-threw-at-whom log.
+- **One inventory slot** holding one kind of item at a time (stacks of the same kind; limits: 4 tomatoes, 2 poop, 2 shake bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions;
+  tomato pickup gives 2). Items come only from pickups and only after you guessed (`E`; **G** puts the held item away). Left click throws/uses, hold right mouse aims,
+  3 s between throws, `R` wipes screen splats.
+- Items: tomato (screen splat, 95% opaque and big, drips off in 10 s), poop (brown splat + stink cloud 12 s, max 4 clouds, cough), shake bomb (1-2 s shake, 4 s immunity), one baseball
+  bat (3 hits then breaks, knocks the victim sideways, 4 s out of control), sleep needle (one eye goes dark until the turn ends), purple serum (big arms; lift a player with E, throw them 12 m),
+  **neck bomb** (thrown, explodes on impact, 3.5 m blast; everyone still guessing in range gets a broken neck for 8 s: view rolls ~32 degrees, avatar leans, then 6 s immunity),
+  **confusion potion** (thrown; reverses movement and look for 8 s, mirrors a drawer's drawing pointer, the ONE effect that also works on the drawer, 5 s immunity).
+- **Item trickle**: the map is empty at the start/end of every turn. After the first correct guess one item or coin appears every 2 s (random by weight), max 12 on the map (oldest makes room),
+  an item nobody takes blinks and disappears after 25 s (a put-down bat stays). Taken items are not respawned by a timer. All in `Game/Sabotage/PickupTrickle` + `SabotageConfig` > Pickups.
+- **Missions**: every player who guesses gets one random personal mission for the rest of the turn (collect 5 coins, hit 2 with poop, 3 with tomatoes, 2 with the bat, knock a player into the
+  water on maps with water; 50-80 bonus points, a new different mission follows at once). Every coin also pays 5 points. `Game/Missions/MissionConfig` asset lists missions/rewards.
+- Emotes: hold T (D-pad up), 8 emotes, icon bubble + body animation, host enforces 2 s cooldown. Chat: shared chat/guess box, host-side filter, "close!" at one letter off.
+- Sounds: Kenney CC0 packs plus owner-supplied clips (poop hit, bonk, footsteps, win, bat swing = floraphonic whoosh). Missing sounds fall back to generated placeholders in `PlaceholderClips`.
+
+## 5. Code architecture (assemblies under `Assets/_Project/Scripts`)
+
+`Core` (ids, settings, `Loc`, `InputScramble`) <- `Game` (pure rules: match state machine, scoring, `SabotageLedger/Referee/Log/Trickle`, missions) <- `Networking`
+(`INetworkSession`, NGO session, join codes, LAN discovery) <- `Drawing` <- `Gameplay` (NetworkBehaviours: `MatchController`, `SabotageController`, `MissionController`, roster, chat, drawing sync)
+<- `World` (3D: avatars, motor, camera, maps, sabotage visuals, `SfxPlayer`) <- `UI` <- `Editor` (scene/map builders, tools). Tests in `Assets/_Project/Tests/EditMode`.
+
+Patterns to follow:
+- The **host is authoritative**. Clients send requests by RPC (`RequestThrow`, `RequestPickUp`...), the host's `SabotageReferee`/`Ledger` decide, the controller replicates state with
+  `NetworkList`s (pickup slots, clouds, carries, serum users, necks, confusions, missions) and broadcast RPCs for one-off events. Every peer renders from replicated state.
+- Pickups are **fixed slots** (`PickupState` list); slot layout from `SabotageConfig`: tomatoes, poop, shake bombs, needles, serum, neck bombs, potions, coins, then the bat (always last).
+  Prop variants (`PickupVariants`): 0-2 tomato props, 3 poop, 4 bat, 5 bomb, 6 needle, 7 serum, 8 coin, 9 neck bomb, 10 potion; `PickupVisuals.variantTemplates` is indexed by variant.
+- Adding an item touches: `SabotageKind`/`PickupKind`, `SabotageRules`, `SabotageLedger` (+ `SabotageAmmo` field), referee, `NetSabotageAmmo` message, controller (`HasAmmoFor`, slots,
+  `VariantForSlot`), `SabotageConfig` (limits, slots, weights), `ItemSelection`/`ItemBar`/`PickupInput`/`MatchText`, `ProjectileVisuals` templates, builder (`ScrubbleSceneBuilder.Sabotage.cs`
+  + meshes in `.Items.cs`), localization strings, tests. The neck bomb and potion commits (`9353a6f`, `342f018`) are the template for this.
+- Scene/prefab files are **generated** by `Tools > Scrubble > Build Scenes` (`ScrubbleSceneBuilder*.cs`). Hand edits to scenes are lost; edit the builder. Map prefabs are the exception (section 6).
+- Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)`; read with `Loc.Get(key)` / `Loc.Format`.
+- Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.
+
+## 6. Maps
+
+`MapRoot` + `MapDefinition` per map in `Config/MapCatalog`; `MapLoader` instantiates the prefab at runtime. **The prefabs `Theater`, `Hangar` and `Ship` are the source of truth:
+Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one regeneration once threw their edits away). Rebuilding from code is a separate menu item per map
+(`Tools > Scrubble > Regenerate ... (discards hand edits)`). Never overwrite these prefabs without asking.
+- Theater: 40 x 52 m playhouse, generated code in `Editor/Art/TheaterBuilder*.cs`.
+- Hangar: from the Asset Store pack "Sci-Fi Construction Kit Modular" (`Assets/SciFi Warehouse Kit`, git-ignored; local only; needs the pack to regenerate).
+- Ship: from the "Colonial Ship" pack (`Assets/Nokobot`, git-ignored), scaled 1.2x, screen on the aft main sail, `Scrubble/Water` shader sea that follows the camera plus a procedural skybox,
+  players who fall below the bounds floor sink for about a second then respawn on the deck (host `AvatarBoundsGuard`). `Art/ShipHull.cs` adds the missing colliders (knee-high curb round the deck,
+  solid barrels, invisible ramps replacing the unclimbable stairs); `Tools > Scrubble > Fix Ship Colliders (keeps hand edits)` redoes them on the existing prefab.
+- The user imports other Asset Store packs into `Assets/` (Character_Cactus, Free Burrow Cute Series, GhostCharacter_Free, RPG Monster DUO, RPGPP_LT, Stylized3DMonster, Stylized_Astronaut,
+  StylizedFlasks, Syringe_With_Water...). They are untracked on purpose: **never `git add` them** (an accidental `git add -A` once committed 410 pack files and had to be undone).
+  Track project folders explicitly. Pack credits go in `Art/ASSET-LICENSES.md`.
+
+## 7. Tooling and workflow that works
+
+Run everything from `D:\Scrubble_Game\ScrubbleWithFriends`. Use forward slashes in the bash tool. A Unity Editor is usually open; drive it with the Unity CLI (`unity command ...`):
+- Compile: `unity command script recompile`, then poll `unity command script recompile_status` (check `errors`). A compile error in the test assembly silently skips tests, so always check it.
+- Tests: `unity command test run --mode EditMode` (result JSON has Summary and per-test Results).
+- Run C# in the editor: `unity command script eval '<code>'` or `unity command script eval_file --file <path.cs>` (code is a method body, `return` a string). Handy for menu items:
+  `UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Scrubble/Build Scenes")`.
+- Play mode: `unity command editor.playmode start` / `stop`. Open the Bootstrap scene first (`EditorSceneManager.OpenScene("Assets/_Project/Scenes/Bootstrap.unity")`), enter Play, then host with an eval:
+  `SessionServices.Instance.Identity.SetDisplayName("Host"); SessionServices.Instance.Session.Host()`.
+- Console: `unity command console get` / `clear`. Build: `unity command build run --confirm true --outputPath "D:/Scrubble_Game/ScrubbleWithFriends/Builds/Phase<N>/ScrubbleWithFriends.exe"`,
+  poll `unity command build status`. The build fails if the Editor is in Play Mode. Sanity check: `UnityPlayer.dll` md5 should equal the earlier good builds
+  (`ad83eccc683708dd7fdf9813126dfd1c`); a build interrupted by Unity's "Scene Backup" dialog is corrupt. The first build after new shaders can take 15-25 minutes.
+- **After the editor has been in Play Mode, `Build Scenes` fails with a NullReferenceException in `BuildNetworkManagerPrefab` and silently leaves scenes stale** (NGO clears its Reset hook).
+  Force a domain reload first (`script recompile` or `EditorUtility.RequestScriptReload()`), run Build Scenes, then confirm the console says "Built Bootstrap, Menu and Game scenes."
+- Test with fake players in one editor: get the private `machine` field of `MatchController` by reflection, `machine.AddPlayer(new PlayerId(99))`, `SetReady`, `c.StartMatch()`,
+  `machine.TryChooseWord(machine.Drawer, 0)`, `machine.SubmitGuess(...)`; swap the drawer with `typeof(MatchStateMachine).GetProperty("Drawer").SetValue(...)` to make the host a guesser.
+  Pickups/hits can be driven through `SabotageController.Referee` (`TryPickUp`, `TryThrow`, `ResolveHit/ResolveBlast`). Fake players have no avatar, so blasts only reach the host's own avatar.
+  Screenshots of the editor window: a small PowerShell `PrintWindow` capture of the Unity process works (the `mcp__Claude_Browser` tools do not see the editor).
+- Real multi-client tests: Development builds join with `-join <code> -ready -name X`; dev flags `-perflog` and `-autostart` exist (see README).
+- Gotchas: `Mathf.SmoothStep(a,b,t)` is a lerp, not GLSL smoothstep. `Theater`/`Hangar`/`Ship` hand edits (section 6). Unity rewrites `ProjectSettings/UnityConnectSettings.asset`,
+  `ProjectSettings/ScriptableBuildPipeline.json` and `Assets/AddressableAssetsData/AddressableAssetSettings.asset` on its own: revert them (`git checkout -- <files>`) before committing.
+  Source files in this repo mix line endings; edit with exact-match replacements and avoid rewriting whole files. `ChatView`, `UiTheme` etc. read from assets that Unity may hold
+  in memory: if an asset value edited on disk is not picked up, reimport it.
+- Git: stage explicit paths only (never `git add -A`); commit locally per iteration; the branch for all recent work is `phase-6.5c`.
+
+## 8. Steam phase (Phase 7), when the user starts it
+
+Plan agreed earlier: Steamworks.NET behind the existing abstractions (`INetworkSession`, identity provider, join code). Use test App ID 480 until the user has a real app. Ask the question
+batch first (name, App ID, invites vs lobby list, Steam Deck, achievements later), then plan, then build. Do not add any Steam dependency before that. The game stays updatable through SteamPipe
+builds; keep a version check on join.
+
+## 9. Memory notes
+
+The assistant's per-user memory (`~/.claude/projects/D--Scrubble-Game/memory/`) holds shorter versions of sections 2, 3 and 6 plus the iteration-delivery routine. This file is the portable copy:
+update it when decisions change.
