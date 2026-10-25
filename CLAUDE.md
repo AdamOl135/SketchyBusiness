@@ -95,6 +95,7 @@ Patterns to follow:
 - Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)`; read with `Loc.Get(key)` / `Loc.Format`.
 - `World/Avatar/AvatarShowcase` (menu `Tools > Scrubble > Add Avatar Showcase to Selected Character`) poses a character placed in a scene/prefab in the editor: colour, accessory number,
   name tag on/off, live in the Scene view (edit mode only; never on the game's own avatar prefab). Used for menu/trailer pictures.
+- The Menu scene is a live title screen (theater + two characters + `TitleScreenDirector` writing "Welcome!" on the board); built by `BuildTitleBackground` in `ScrubbleSceneBuilder.Menu.cs`. `Build()` builds the Game scene before the Menu scene because the menu uses the theater prefab and the game's post-processing profile.
 - Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.
 
 ## 6. Maps

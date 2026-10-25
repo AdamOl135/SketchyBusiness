@@ -69,8 +69,8 @@ namespace Scrubble.EditorTools
             AssetDatabase.SaveAssets();
 
             BuildBootstrapScene();
-            BuildMenuScene();
             BuildGameScene();
+            BuildMenuScene(); // After the game: its background is the theater prefab and the game's post-processing profile.
 
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LegacyScenePath) != null)
                 AssetDatabase.DeleteAsset(LegacyScenePath);

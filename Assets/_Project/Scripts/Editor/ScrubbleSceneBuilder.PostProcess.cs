@@ -43,6 +43,15 @@ namespace Scrubble.EditorTools
 
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
+            AddPostProcessingVolume();
+        }
+
+        /// <summary>A global volume using the profile that <see cref="CreatePostProcessing"/> made (the menu's theater background looks like the game).</summary>
+        private static void AddPostProcessingVolume()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PostProcessProfilePath);
+            if (profile == null)
+                return;
 
             var volumeObject = new GameObject("Post Processing");
             var volume = volumeObject.AddComponent<Volume>();

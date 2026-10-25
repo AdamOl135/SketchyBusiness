@@ -133,10 +133,11 @@ namespace Scrubble.EditorTools
             if (addLight)
             {
                 var light = new GameObject("Preview Light").AddComponent<Light>();
-                light.type = LightType.Directional;
-                light.intensity = 1.2f;
+                light.type = LightType.Point; // Local to the preview: the menu background (the theater) has its own lights.
+                light.range = 14f;
+                light.intensity = 25f;
                 light.transform.SetParent(root.transform, false);
-                light.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+                light.transform.localPosition = new Vector3(-1.5f, 3f, 3.5f);
             }
 
             SetLayerRecursively(root, layer);

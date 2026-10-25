@@ -41,7 +41,8 @@ namespace Scrubble.World
             switch (kind)
             {
                 case EmoteKind.Hello: // Right arm up, waving.
-                    pose.RightArmEuler = new Vector3(-140f + 18f * Mathf.Sin(t * 16f), 0f, -15f) * e;
+                    // Raised and out to the side, so the wave reads from the front too (a straight-ahead arm points at the viewer and hides).
+                    pose.RightArmEuler = new Vector3(-150f + 18f * Mathf.Sin(t * 16f), 0f, 40f) * e;
                     pose.BodyEuler = new Vector3(0f, 0f, Mathf.Sin(t * 3f) * 3f * e);
                     break;
                 case EmoteKind.Laugh: // Shaking with laughter.
