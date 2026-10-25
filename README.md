@@ -59,6 +59,12 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   invisible ramps replace the stairs' own colliders (their steps are too tall to walk). `Tools > Scrubble > Fix Ship Colliders` redoes these
   on the existing prefab without discarding hand edits (`Art/ShipHull.cs`). Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
   import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
+- `Tools > Cartoonify Map` (`Scripts/Editor/Art/Cartoonify*.cs`) pushes the gritty pack maps towards the theater's flat, matte look. Open a map prefab (Prefab Mode) or a
+  scene and press *Cartoonify materials*: every URP Lit material under it is cloned into `Assets/_Project/Stylized_Materials` (the pack's own files are not touched), the
+  clone's main texture is averaged into a solid base colour (a bit more saturated and brighter), normal / occlusion / metallic maps are dropped and metallic and smoothness
+  go to 0.15, and the renderers are pointed at the clones (Ctrl+Z undoes the swap; save the prefab or scene yourself). Cutout and transparent materials keep their texture for the
+  shape; Toon, water, canvas, particle and UI materials are left alone. *Warm up ambient light* sets the open scene's ambient light to a warm sky / equator / ground gradient
+  and writes it into the map's `MapRoot` ambient colours (a map with a skybox, like the ship, is lit from its sky in the game, so there it only shows in the editor).
 - An FPS counter shows in the top-right corner (Settings > Display > Show FPS counter turns it off).
 - Look: `Scrubble/Toon` shader (banded light, shadows, additional lights, outline), URP Forward+ with 2x MSAA, SSAO and a post volume
   (bloom, neutral tonemapping, colour grading, vignette; switched off on the Mobile quality level). Props come from generated meshes

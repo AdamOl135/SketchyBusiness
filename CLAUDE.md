@@ -109,6 +109,10 @@ Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one 
 - Ship: from the "Colonial Ship" pack (`Assets/Nokobot`, git-ignored), scaled 1.2x, screen on the aft main sail, `Scrubble/Water` shader sea that follows the camera plus a procedural skybox,
   players who fall below the bounds floor sink for about a second then respawn on the deck (host `AvatarBoundsGuard`). `Art/ShipHull.cs` adds the missing colliders (knee-high curb round the deck,
   solid barrels, invisible ramps replacing the unclimbable stairs); `Tools > Scrubble > Fix Ship Colliders (keeps hand edits)` redoes them on the existing prefab.
+- `Tools > Cartoonify Map` (`Editor/Art/Cartoonify*.cs`, `CartoonMaterials.cs`, `TextureAverage.cs`, `WarmAmbient.cs`; tests in `CartoonifyTests`): restyles the OPEN prefab (Prefab Mode) or scene.
+  Clones URP Lit / Simple Lit materials into `Assets/_Project/Stylized_Materials` (never edits the pack's), solid base colour = texture average x tint, saturation x1.25 and brightness +15 % towards white,
+  grit maps removed, metallic and smoothness 0.15, renderers repointed with Undo. Cutout/transparent keep their base map. It edits the hand-made map prefabs when run in Prefab Mode (it asks first and
+  nothing is saved until the user saves), so never run it on them yourself. Its ambient button also writes `MapRoot`'s ambient colours; a map with a skybox ignores them in play.
 - The user imports other Asset Store packs into `Assets/` (Character_Cactus, Free Burrow Cute Series, GhostCharacter_Free, RPG Monster DUO, RPGPP_LT, Stylized3DMonster, Stylized_Astronaut,
   StylizedFlasks, Syringe_With_Water...). They are untracked on purpose: **never `git add` them** (an accidental `git add -A` once committed 410 pack files and had to be undone).
   Track project folders explicitly. Pack credits go in `Art/ASSET-LICENSES.md`.
