@@ -939,6 +939,42 @@ MonoBehaviour:
     m_Key: ConfusedBanner
     m_Metadata:
       m_Items: []
+  - m_Id: 1311802544611328
+    m_Key: HomeHostGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720192
+    m_Key: HomeJoinGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720193
+    m_Key: HomeOptions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720194
+    m_Key: HomeCredits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720195
+    m_Key: HomeQuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720196
+    m_Key: HomeDiscord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720197
+    m_Key: HomeLogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720198
+    m_Key: HomeBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720199
+    m_Key: CreditsBody
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

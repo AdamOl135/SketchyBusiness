@@ -942,6 +942,70 @@ MonoBehaviour:
     m_Localized: Confused! Your controls are reversed ({0}s)
     m_Metadata:
       m_Items: []
+  - m_Id: 1311802544611328
+    m_Localized: Host Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720192
+    m_Localized: Join Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720193
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720194
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720195
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720196
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720197
+    m_Localized: Logo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720198
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720199
+    m_Localized: '<b>Sound effects</b>
+
+      Kenney Interface Sounds and Impact Sounds (CC0, kenney.nl)
+
+      Bat swing whoosh by floraphonic
+
+      Further sounds supplied by the game''s creator
+
+
+      <b>Font</b>
+
+      Madimi One (SIL Open Font License 1.1)
+
+
+      <b>Props</b>
+
+      Kenney Furniture Kit (CC0)
+
+
+      <b>Maps</b>
+
+      Hangar: Sci-Fi Construction Kit Modular by Sickhead Games
+
+      Ship: Colonial Ship by Nokobot
+
+      (Unity Asset Store)
+
+
+      Made with Unity.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

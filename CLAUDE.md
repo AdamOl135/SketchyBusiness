@@ -96,6 +96,7 @@ Patterns to follow:
 - `World/Avatar/AvatarShowcase` (menu `Tools > Scrubble > Add Avatar Showcase to Selected Character`) poses a character placed in a scene/prefab in the editor: colour, accessory number,
   name tag on/off, live in the Scene view (edit mode only; never on the game's own avatar prefab). Used for menu/trailer pictures.
 - The Menu scene is a live title screen (theater + two characters + `TitleScreenDirector` writing "Welcome!" on the board); built by `BuildTitleBackground` in `ScrubbleSceneBuilder.Menu.cs`. `Build()` builds the Game scene before the Menu scene because the menu uses the theater prefab and the game's post-processing profile.
+- The home screen text layout comes from the owner's Figma file `SPiel` (https://www.figma.com/design/ubZPwg5gfPQ2MSqYVoIsrK/SPiel, frame 1:4, 1920x1080): title + placeholder logo top left, five entries (Host Game, Join Game, Options, Credits, Quit) down the left in Madimi One, Discord text bottom right; the 3D title animation behind it is the owner's approved video and must stay. The Figma connector cannot browse folders: it needs a file link with a node id. Panels per entry live in `MenuScreen` (`ShowPlay/ShowCredits`); the Discord invite URL is the `discordUrl` field (empty = does nothing).
 - Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.
 
 ## 6. Maps

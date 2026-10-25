@@ -14,6 +14,16 @@ namespace Scrubble.EditorTools
 {
     public static partial class ScrubbleSceneBuilder
     {
+        // The home screen as designed in Figma (file "SPiel", frame 1920 x 1080): positions are from its top-left corner, in reference pixels.
+        private static readonly Vector2 HomeTitlePosition = new(231f, 100f);
+        private static readonly Vector2 HomeTitleSize = new(420f, 146f);
+        private static readonly Vector2 HomeLogoPosition = new(121f, 111f);
+        private const float HomeLogoSize = 110f;
+        private static readonly Vector2 HomeMenuPosition = new(153f, 362f);
+        private const float HomeMenuPitch = 112f;
+        private const float HomeMenuItemHeight = 73f;
+        private static readonly Vector2 HomeDiscordCenterTop = new(1715.5f, 959f);
+
         private static void BuildMenuScene()
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -23,30 +33,47 @@ namespace Scrubble.EditorTools
             AvatarPreview preview = BuildAvatarPreview(addLight: true);
             TitleScreenDirector director = BuildTitleBackground();
 
-            // No solid background: the theater shows behind the panels.
+            // No solid background: the theater shows behind the home screen.
             Canvas canvas = CreateCanvas("Menu Canvas");
+            Material homeMaterial = MadimiHomeMaterial(out TMP_FontAsset homeFont);
 
-            // A dark band behind the title: it sits over the bright board and would not be readable otherwise.
-            Image banner = CreatePanel("Title Banner", canvas.transform, new Color(0.08f, 0.09f, 0.18f, 0.82f));
-            banner.raycastTarget = false;
-            banner.rectTransform.anchorMin = banner.rectTransform.anchorMax = banner.rectTransform.pivot = new Vector2(0.5f, 1f);
-            banner.rectTransform.sizeDelta = new Vector2(980f, 112f);
-            banner.rectTransform.anchoredPosition = new Vector2(0f, -52f);
+            // The title, the logo placeholder, the five menu entries and the Discord text, placed as in the Figma frame.
+            TMP_Text title = HomeText("Title", canvas.transform, MatchText.GameTitle, 55f, TextAlignmentOptions.Top, homeFont, homeMaterial);
+            TopLeft(title.rectTransform, HomeTitlePosition, HomeTitleSize);
 
-            TMP_Text title = CreateText("Title", canvas.transform, MatchText.GameTitle, 72f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), 0f, -170f, 0f, 60f);
+            Image logo = CreatePanel("Logo Placeholder", canvas.transform, new Color32(0x1B, 0x5B, 0xD1, 255));
+            logo.raycastTarget = false;
+            TopLeft(logo.rectTransform, HomeLogoPosition, new Vector2(HomeLogoSize, HomeLogoSize));
+            TMP_Text logoText = HomeText("Logo Text", logo.transform, MatchText.HomeLogo, 48f, TextAlignmentOptions.Center, homeFont, homeMaterial);
+            logoText.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(logoText.rectTransform);
 
-            // Left: name, join, host.
-            Image left = CreatePanel("Play Panel", canvas.transform, ThemeColor.Panel);
-            Place(left.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), 0f, 0f, 0f, 0f);
-            left.rectTransform.anchorMin = left.rectTransform.anchorMax = left.rectTransform.pivot = new Vector2(0f, 0.5f);
-            left.rectTransform.sizeDelta = new Vector2(500f, 620f);
-            left.rectTransform.anchoredPosition = new Vector2(24f, -60f);
-            left.color = new Color(left.color.r, left.color.g, left.color.b, 0.9f);
-            AddVerticalLayout(left.gameObject, 32, 12f);
+            RectTransform homeItems = CreateRect("Home Items", canvas.transform);
+            Stretch(homeItems);
+            Button hostEntry = HomeEntry("Host Game Button", homeItems, MatchText.HomeHostGame, 0, homeFont, homeMaterial);
+            Button joinEntry = HomeEntry("Join Game Button", homeItems, MatchText.HomeJoinGame, 1, homeFont, homeMaterial);
+            Button optionsEntry = HomeEntry("Options Button", homeItems, MatchText.HomeOptions, 2, homeFont, homeMaterial);
+            Button creditsEntry = HomeEntry("Credits Button", homeItems, MatchText.HomeCredits, 3, homeFont, homeMaterial);
+            Button quitEntry = HomeEntry("Quit Button", homeItems, MatchText.HomeQuit, 4, homeFont, homeMaterial);
 
-            Size(CreateText("Name Label", left.transform, MatchText.YourName, 22f), height: 30f);
-            RectTransform nameRow = CreateRect("Name Row", left.transform);
+            Button discordButton = HomeEntry("Discord Button", canvas.transform, MatchText.HomeDiscord, 0, homeFont, homeMaterial, fontSize: 48f);
+            var discordRect = (RectTransform)discordButton.transform;
+            discordRect.anchorMin = discordRect.anchorMax = new Vector2(0f, 1f);
+            discordRect.pivot = new Vector2(0.5f, 1f);
+            discordRect.sizeDelta = new Vector2(220f, 63f);
+            discordRect.anchoredPosition = new Vector2(HomeDiscordCenterTop.x, -HomeDiscordCenterTop.y);
+            discordButton.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Center;
+
+            // Host Game and Join Game open this panel (name, Customize and either the host options or the join code and the LAN games).
+            Image play = CreatePanel("Play Panel", canvas.transform, ThemeColor.Panel);
+            RightPanel(play, new Vector2(700f, 760f));
+            AddVerticalLayout(play.gameObject, 28, 12f);
+
+            TMP_Text playTitle = HomeText("Panel Title", play.transform, MatchText.HomeHostGame, 44f, TextAlignmentOptions.Center, homeFont, homeMaterial);
+            Size(playTitle, height: 60f);
+
+            Size(CreateText("Name Label", play.transform, MatchText.YourName, 22f), height: 30f);
+            RectTransform nameRow = CreateRect("Name Row", play.transform);
             AddHorizontalLayout(nameRow.gameObject, 0, 12f);
             Size(nameRow, height: 52f);
             TMP_InputField nameField = CreateInputField("Name Field", nameRow, MatchText.YourName, 24f);
@@ -54,64 +81,179 @@ namespace Scrubble.EditorTools
             Button customize = CreateTextButton("Customize Button", nameRow, MatchText.Customize, Vector2.zero, 20f);
             Size(customize, 150f, 52f);
 
-            Size(CreateText("Join Label", left.transform, MatchText.JoinCodeOrIp, 22f), height: 30f);
-            TMP_InputField joinField = CreateInputField("Join Field", left.transform, MatchText.JoinPlaceholder, 24f);
+            // Host options.
+            RectTransform hostGroup = CreateRect("Host Group", play.transform);
+            AddVerticalLayout(hostGroup.gameObject, 0, 12f);
+            Size(hostGroup, height: 150f);
+            Button viewButton = CreateTextButton("View Button", hostGroup, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 22f);
+            Size(viewButton, height: 56f);
+            Button hostButton = CreateTextButton("Host Button", hostGroup, MatchText.HostAGame, Vector2.zero, 28f);
+            Size(hostButton, height: 70f);
+
+            // Join options.
+            RectTransform joinGroup = CreateRect("Join Group", play.transform);
+            AddVerticalLayout(joinGroup.gameObject, 0, 12f);
+            Size(joinGroup, flexibleHeight: 1f);
+            Size(CreateText("Join Label", joinGroup, MatchText.JoinCodeOrIp, 22f), height: 30f);
+            TMP_InputField joinField = CreateInputField("Join Field", joinGroup, MatchText.JoinPlaceholder, 24f);
             Size(joinField, height: 52f);
-
-            Button joinButton = CreateTextButton("Join Button", left.transform, MatchText.Join, Vector2.zero, 26f);
+            Button joinButton = CreateTextButton("Join Button", joinGroup, MatchText.Join, Vector2.zero, 26f);
             Size(joinButton, height: 60f);
-
-            Size(CreateRect("Spacer", left.transform), height: 16f);
-            RectTransform hostRow = CreateRect("Host Row", left.transform);
-            AddHorizontalLayout(hostRow.gameObject, 0, 12f);
-            Size(hostRow, height: 60f);
-            Button hostButton = CreateTextButton("Host Button", hostRow, MatchText.HostAGame, Vector2.zero, 26f);
-            Size(hostButton, height: 60f, flexibleWidth: 1f);
-            Button viewButton = CreateTextButton("View Button", hostRow, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 18f);
-            Size(viewButton, 190f, 60f);
-
-            TMP_Text status = CreateText("Status", left.transform, string.Empty, 20f, FontStyles.Italic);
-            Size(status, height: 90f);
-
-            // Right: LAN games.
-            Image right = CreatePanel("LAN Panel", canvas.transform, ThemeColor.Panel);
-            Place(right.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), 0f, 0f, 0f, 0f);
-            right.rectTransform.anchorMin = right.rectTransform.anchorMax = right.rectTransform.pivot = new Vector2(1f, 0.5f);
-            right.rectTransform.sizeDelta = new Vector2(500f, 620f);
-            right.rectTransform.anchoredPosition = new Vector2(-24f, -60f);
-            right.color = new Color(right.color.r, right.color.g, right.color.b, 0.9f);
-            AddVerticalLayout(right.gameObject, 32, 12f);
-
-            Size(CreateText("LAN Title", right.transform, SessionMessages.SearchingLan, 26f, FontStyles.Bold), height: 36f);
-            RectTransform listContent = CreateScrollList("LAN List", right.transform, out ScrollRect scroll);
+            Size(CreateText("LAN Title", joinGroup, SessionMessages.SearchingLan, 24f, FontStyles.Bold), height: 34f);
+            RectTransform listContent = CreateScrollList("LAN List", joinGroup, out ScrollRect scroll);
             Size(scroll, flexibleHeight: 1f);
             Button template = CreateTextButton("Listing Template", listContent, "Game", Vector2.zero, 22f);
             template.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.MidlineLeft;
             Size(template, height: 52f);
-            TMP_Text empty = CreateText("No Games", right.transform, SessionMessages.NoLanGames, 20f, FontStyles.Italic);
+            TMP_Text empty = CreateText("No Games", joinGroup, SessionMessages.NoLanGames, 20f, FontStyles.Italic);
             Size(empty, height: 30f);
 
-            Button settings = CreateTextButton("Settings Button", canvas.transform, MatchText.Settings, Vector2.zero, 22f);
-            Place((RectTransform)settings.transform, Vector2.one, Vector2.one, 0f, 0f, 0f, 0f);
-            ((RectTransform)settings.transform).sizeDelta = new Vector2(180f, 56f);
-            ((RectTransform)settings.transform).anchoredPosition = new Vector2(-(Margin + 90f), -(Margin + 28f));
+            TMP_Text status = CreateText("Status", play.transform, string.Empty, 20f, FontStyles.Italic);
+            Size(status, height: 54f);
+            Button playBack = CreateTextButton("Back Button", play.transform, MatchText.HomeBack, Vector2.zero, 26f);
+            Size(playBack, height: 56f);
 
-            AddFocusRoot(canvas.gameObject, 0, modal: true, first: hostButton);
+            // Credits.
+            Image credits = CreatePanel("Credits Panel", canvas.transform, ThemeColor.Panel);
+            RightPanel(credits, new Vector2(700f, 760f));
+            AddVerticalLayout(credits.gameObject, 28, 12f);
+            TMP_Text creditsTitle = HomeText("Panel Title", credits.transform, MatchText.HomeCredits, 44f, TextAlignmentOptions.Center, homeFont, homeMaterial);
+            Size(creditsTitle, height: 60f);
+            RectTransform creditsContent = CreateScrollList("Credits List", credits.transform, out ScrollRect creditsScroll);
+            Size(creditsScroll, flexibleHeight: 1f);
+            TMP_Text creditsText = CreateText("Credits Text", creditsContent, MatchText.CreditsBody, 22f);
+            creditsText.richText = true;
+            Button creditsBack = CreateTextButton("Back Button", credits.transform, MatchText.HomeBack, Vector2.zero, 26f);
+            Size(creditsBack, height: 56f);
+
+            AddFocusRoot(canvas.gameObject, 0, modal: true, first: hostEntry);
             var menu = canvas.gameObject.AddComponent<MenuScreen>();
             Wire(menu,
                 ("nameField", nameField), ("joinField", joinField), ("hostButton", hostButton), ("joinButton", joinButton),
                 ("viewButton", viewButton), ("viewLabel", viewButton.GetComponentInChildren<TMP_Text>()),
                 ("rules", AssetDatabase.LoadAssetAtPath<MatchRulesConfig>(MatchRulesPath)),
-                ("statusText", status), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty));
+                ("statusText", status), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty),
+                ("homeHostButton", hostEntry), ("homeJoinButton", joinEntry), ("homeCreditsButton", creditsEntry), ("homeQuitButton", quitEntry),
+                ("discordButton", discordButton), ("homeItems", homeItems.gameObject), ("playPanel", play.gameObject), ("playTitle", playTitle),
+                ("hostGroup", hostGroup.gameObject), ("joinGroup", joinGroup.gameObject), ("creditsPanel", credits.gameObject));
+            WireArray(menu, "backButtons", new Object[] { playBack, creditsBack });
 
             CreateCustomizePanel(canvas.transform, preview, customize);
-            CreateSettingsPanel(canvas.transform, settings);
+            CreateSettingsPanel(canvas.transform, optionsEntry);
+            play.gameObject.SetActive(false);
+            credits.gameObject.SetActive(false);
 
-            // The greeting plays again whenever Customize or Settings closes.
+            // The greeting plays again whenever one of the screens above the home screen closes.
             Transform customizeDim = canvas.transform.Find("Customize Panel/Dim");
             Transform settingsDim = canvas.transform.Find("Settings Panel/Dim");
-            WireArray(director, "overlays", new Object[] { customizeDim != null ? customizeDim.gameObject : null, settingsDim != null ? settingsDim.gameObject : null });
+            WireArray(director, "overlays", new Object[]
+            {
+                play.gameObject, credits.gameObject,
+                customizeDim != null ? customizeDim.gameObject : null, settingsDim != null ? settingsDim.gameObject : null
+            });
             EditorSceneManager.SaveScene(scene, MenuScenePath);
+        }
+
+        /// <summary>A rectangle placed by its top-left corner, in reference pixels from the top-left of the screen (as Figma gives them).</summary>
+        private static void TopLeft(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = new Vector2(position.x, -position.y);
+        }
+
+        /// <summary>A panel on the right of the home screen (the characters and the board stay visible on the left).</summary>
+        private static void RightPanel(Image panel, Vector2 size)
+        {
+            Color color = panel.color;
+            panel.color = new Color(color.r, color.g, color.b, 0.93f);
+            RectTransform rect = panel.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = new Vector2(-70f, -20f);
+        }
+
+        /// <summary>Home-screen text: the Madimi One font with a thin dark edge so it reads over the theater, white.</summary>
+        private static TMP_Text HomeText(string name, Transform parent, string content, float fontSize, TextAlignmentOptions alignment,
+            TMP_FontAsset font, Material material)
+        {
+            TMP_Text text = CreateText(name, parent, content, fontSize, FontStyles.Normal, alignment);
+            if (text.TryGetComponent(out Themed themed))
+                Object.DestroyImmediate(themed); // The theme would put its own font back.
+            text.font = font;
+            text.fontSharedMaterial = material;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        /// <summary>One entry of the home list: white text that turns gold when hovered or selected with the gamepad.</summary>
+        private static Button HomeEntry(string name, Transform parent, string label, int index, TMP_FontAsset font, Material material, float fontSize = 55f)
+        {
+            TMP_Text text = HomeText(name, parent, label, fontSize, TextAlignmentOptions.MidlineLeft, font, material);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = true;
+            TopLeft(text.rectTransform, new Vector2(HomeMenuPosition.x, HomeMenuPosition.y + index * HomeMenuPitch), new Vector2(340f, HomeMenuItemHeight));
+
+            var button = text.gameObject.AddComponent<Button>();
+            button.targetGraphic = text;
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.84f, 0.35f);
+            colors.selectedColor = new Color(1f, 0.84f, 0.35f);
+            colors.pressedColor = new Color(0.95f, 0.66f, 0.2f);
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            text.gameObject.AddComponent<ButtonSound>();
+            return button;
+        }
+
+        private const string MadimiFolder = "Assets/_Project/Art/Fonts";
+
+        /// <summary>
+        /// The Madimi One font (SIL OFL) as a TextMeshPro font asset, and a copy of its material with a thin dark outline and a soft shadow for
+        /// text that sits over the 3D background.
+        /// </summary>
+        private static Material MadimiHomeMaterial(out TMP_FontAsset fontAsset)
+        {
+            string assetPath = MadimiFolder + "/MadimiOne SDF.asset";
+            fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+            if (fontAsset == null)
+            {
+                var font = AssetDatabase.LoadAssetAtPath<Font>(MadimiFolder + "/MadimiOne-Regular.ttf");
+                fontAsset = TMP_FontAsset.CreateFontAsset(font, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024,
+                    AtlasPopulationMode.Dynamic, true);
+                fontAsset.name = "MadimiOne SDF";
+                AssetDatabase.CreateAsset(fontAsset, assetPath);
+                AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+                foreach (Texture2D atlas in fontAsset.atlasTextures)
+                    AssetDatabase.AddObjectToAsset(atlas, fontAsset);
+                fontAsset.TryAddCharacters(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", out _);
+                EditorUtility.SetDirty(fontAsset);
+                AssetDatabase.SaveAssets();
+            }
+
+            string materialPath = MadimiFolder + "/MadimiOne Home.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(fontAsset.material) { name = "MadimiOne Home" };
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.EnableKeyword("OUTLINE_ON");
+            material.SetColor("_OutlineColor", new Color(0.03f, 0.03f, 0.07f, 1f));
+            material.SetFloat("_OutlineWidth", 0.24f);
+            material.SetFloat("_OutlineSoftness", 0.05f);
+            material.EnableKeyword("UNDERLAY_ON");
+            material.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.5f));
+            material.SetFloat("_UnderlayOffsetX", 0.5f);
+            material.SetFloat("_UnderlayOffsetY", -0.5f);
+            material.SetFloat("_UnderlaySoftness", 0.3f);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         // The two characters as the owner posed them in the theater (position, turn, colour, accessory 1 = party hat, 2 = propeller cap),

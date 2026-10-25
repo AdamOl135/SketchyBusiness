@@ -31,7 +31,7 @@ namespace Scrubble.World
         [SerializeField] private AvatarAnimator waver;
         [SerializeField] private EmoteKind greeting = EmoteKind.Hello;
         [SerializeField] private string message = "Welcome!";
-        [SerializeField] private Color markerColor = new(0.1f, 0.24f, 0.78f);
+        [SerializeField] private Color markerColor = new(0.04f, 0.04f, 0.06f);
 
         [Header("Timing (seconds after the screen opens)")]
         [SerializeField] private float waveDelay = 0.4f;

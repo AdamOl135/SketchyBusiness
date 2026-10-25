@@ -102,6 +102,15 @@ namespace Scrubble.UI
         public static string JoinPlaceholder => Loc.Get(nameof(JoinPlaceholder));
         public static string Join => Loc.Get(nameof(Join));
         public static string HostAGame => Loc.Get(nameof(HostAGame));
+        public static string HomeHostGame => Loc.Get(nameof(HomeHostGame));
+        public static string HomeJoinGame => Loc.Get(nameof(HomeJoinGame));
+        public static string HomeOptions => Loc.Get(nameof(HomeOptions));
+        public static string HomeCredits => Loc.Get(nameof(HomeCredits));
+        public static string HomeQuit => Loc.Get(nameof(HomeQuit));
+        public static string HomeDiscord => Loc.Get(nameof(HomeDiscord));
+        public static string HomeLogo => Loc.Get(nameof(HomeLogo));
+        public static string HomeBack => Loc.Get(nameof(HomeBack));
+        public static string CreditsBody => Loc.Get(nameof(CreditsBody));
         public static string PublicIpPlaceholder => Loc.Get(nameof(PublicIpPlaceholder));
         public static string CustomWordsPlaceholder => Loc.Get(nameof(CustomWordsPlaceholder));
         public static string AreYouSure => Loc.Get(nameof(AreYouSure));
