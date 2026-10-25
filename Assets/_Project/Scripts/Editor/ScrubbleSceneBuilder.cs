@@ -222,6 +222,23 @@ namespace Scrubble.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private const string MusicTrackPath = Root + "/Audio/Music/scrubble1.mp3";
+
+        /// <summary>The game's one music track (supplied by the project owner), played through every scene.</summary>
+        private static void AssignMusicTrack(MusicPlayer player)
+        {
+            var track = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicTrackPath);
+            if (track == null)
+            {
+                Debug.LogWarning($"[Scrubble] No music at {MusicTrackPath}; the game will be silent.");
+                return;
+            }
+
+            var serialized = new SerializedObject(player);
+            serialized.FindProperty("track").objectReferenceValue = track;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---------- Scenes ----------
 
         private static void BuildBootstrapScene()
@@ -234,6 +251,7 @@ namespace Scrubble.EditorTools
             var audio = new GameObject("Audio & Settings");
             var sfx = audio.AddComponent<SfxPlayer>();
             AssignSfxClips(sfx);
+            AssignMusicTrack(audio.AddComponent<MusicPlayer>());
             audio.AddComponent<PlayerSettingsApplier>();
             audio.AddComponent<Scrubble.UI.FpsCounter>();
             audio.AddComponent<Scrubble.UI.PerfLog>();

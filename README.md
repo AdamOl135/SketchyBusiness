@@ -18,7 +18,7 @@ Assets/_Project/
                                            sabotage controller (throws, host hit test, pickups)
   Scripts/World       Scrubble.World       3D theater: mecha-chameleon avatars (look, eyes, preview, animation, name tags), spawning,
                                            host bounds guard, drawer podium, cameras, score popups, game-over stage ceremony,
-                                           sabotage aim/projectiles/pickups/shake, sound effects (SfxPlayer)
+                                           sabotage aim/projectiles/pickups/shake, sound effects (SfxPlayer), music (MusicPlayer)
   Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays, splat overlay, settings, customize,
                                            UI theme, gamepad navigation, localized labels
   Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes, Tools > Scrubble > Set Up Localization

@@ -17,8 +17,8 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - Rules are host-configurable in the lobby (rounds, draw time, word choices, hints, etc.); defaults 3 rounds / 80 s / pick 1 of 3 words / 2 letter hints.
   First or third person view is a HOST lobby rule; the drawer is always first person. Sabotage Normal / Low / Off is a host lobby setting.
 - Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship** (see section 6).
-- English only at launch; all player-facing text goes through Unity Localization (table "UI"). **No music yet**: the user will send music files later
-  (adding music after the Steam phase is fine; it is just audio files plus a small player).
+- English only at launch; all player-facing text goes through Unity Localization (table "UI"). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
+  loudness = its inspector `baseVolume` (0.6) x the Music slider in Settings, 2 s fade-in at start. To change the track, replace the file (or assign another clip on `MusicPlayer` in the Bootstrap scene / `AssignMusicTrack` in the builder); files dropped into `Audio/Music` import as streamed Vorbis (`MusicImportSettings`).
 
 ## 2. How the user wants the work run (standing rules)
 
@@ -56,7 +56,7 @@ Open items / ideas offered but not decided:
 - Real rigged chameleon model (Phase 6.5c part 2): the user supplies it later into `Assets/_Project/Art/Incoming/`; spec in `docs/ChameleonRigSpec.md`
   (ragdoll with it). Today's avatar is a procedural egg with arms and feet (no neck: the "broken neck" effect leans the body and flops the accessory).
 - No deliberate jump-off point on the ship (offered a "walk the plank"). The ship zip is large (about 138 MB); texture compression could shrink it.
-- Music (waiting for files). More maps later. The user may want `main` brought up to date.
+- More music (one placeholder track plays for now). More maps later. The user may want `main` brought up to date.
 - Nothing has been tested with real second clients in the latest batches (editor play with stand-in fake players only). Say so when reporting.
 
 ## 4. Gameplay rules as built (details are in README.md)
@@ -112,7 +112,7 @@ Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one 
 - `Tools > Cartoonify Map` (`Editor/Art/Cartoonify*.cs`, `CartoonMaterials.cs`, `TextureAverage.cs`, `WarmAmbient.cs`; tests in `CartoonifyTests`): restyles the OPEN prefab (Prefab Mode) or scene.
   Clones URP Lit / Simple Lit materials into `Assets/_Project/Stylized_Materials` (never edits the pack's), solid base colour = texture average x tint, saturation x1.25 and brightness +15 % towards white,
   grit maps removed, metallic and smoothness 0.15, renderers repointed with Undo. Cutout/transparent keep their base map. It edits the hand-made map prefabs when run in Prefab Mode (it asks first and
-  nothing is saved until the user saves), so never run it on them yourself. Its ambient button also writes `MapRoot`'s ambient colours; a map with a skybox ignores them in play.
+  nothing is saved until the user saves), so never run it on them yourself. **The user has run it on the Hangar and Ship and wants them to stay that way** (their materials are the flat clones in `Stylized_Materials`, committed): `Regenerate Hangar Map` / the ship equivalents would discard it, so do not run those without asking. Its ambient button also writes `MapRoot`'s ambient colours; a map with a skybox ignores them in play.
 - The user imports other Asset Store packs into `Assets/` (Character_Cactus, Free Burrow Cute Series, GhostCharacter_Free, RPG Monster DUO, RPGPP_LT, Stylized3DMonster, Stylized_Astronaut,
   StylizedFlasks, Syringe_With_Water...). They are untracked on purpose: **never `git add` them** (an accidental `git add -A` once committed 410 pack files and had to be undone).
   Track project folders explicitly. Pack credits go in `Art/ASSET-LICENSES.md`.
