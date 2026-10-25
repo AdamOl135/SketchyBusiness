@@ -93,6 +93,8 @@ Patterns to follow:
   + meshes in `.Items.cs`), localization strings, tests. The neck bomb and potion commits (`9353a6f`, `342f018`) are the template for this.
 - Scene/prefab files are **generated** by `Tools > Scrubble > Build Scenes` (`ScrubbleSceneBuilder*.cs`). Hand edits to scenes are lost; edit the builder. Map prefabs are the exception (section 6).
 - Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)`; read with `Loc.Get(key)` / `Loc.Format`.
+- `World/Avatar/AvatarShowcase` (menu `Tools > Scrubble > Add Avatar Showcase to Selected Character`) poses a character placed in a scene/prefab in the editor: colour, accessory number,
+  name tag on/off, live in the Scene view (edit mode only; never on the game's own avatar prefab). Used for menu/trailer pictures.
 - Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.
 
 ## 6. Maps
