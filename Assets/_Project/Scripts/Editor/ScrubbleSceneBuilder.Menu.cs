@@ -35,20 +35,26 @@ namespace Scrubble.EditorTools
 
             // No solid background: the theater shows behind the home screen.
             Canvas canvas = CreateCanvas("Menu Canvas");
+
+            // The Figma layout (title, logo, entries, Discord) has its own canvas that ignores Settings > UI scale: that setting would scale
+            // the positions away from the corners (towards the middle). The panels below still follow it.
+            Canvas homeCanvas = CreateCanvas("Home Canvas", -1);
+            Object.DestroyImmediate(homeCanvas.GetComponent<UiScaler>());
+            homeCanvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f; // Sized by the screen height: the same 1080-high frame on every aspect ratio.
             Material homeMaterial = MadimiHomeMaterial(out TMP_FontAsset homeFont);
 
             // The title, the logo placeholder, the five menu entries and the Discord text, placed as in the Figma frame.
-            TMP_Text title = HomeText("Title", canvas.transform, MatchText.GameTitle, 55f, TextAlignmentOptions.Top, homeFont, homeMaterial);
+            TMP_Text title = HomeText("Title", homeCanvas.transform, MatchText.GameTitle, 55f, TextAlignmentOptions.Top, homeFont, homeMaterial);
             TopLeft(title.rectTransform, HomeTitlePosition, HomeTitleSize);
 
-            Image logo = CreatePanel("Logo Placeholder", canvas.transform, new Color32(0x1B, 0x5B, 0xD1, 255));
+            Image logo = CreatePanel("Logo Placeholder", homeCanvas.transform, new Color32(0x1B, 0x5B, 0xD1, 255));
             logo.raycastTarget = false;
             TopLeft(logo.rectTransform, HomeLogoPosition, new Vector2(HomeLogoSize, HomeLogoSize));
             TMP_Text logoText = HomeText("Logo Text", logo.transform, MatchText.HomeLogo, 48f, TextAlignmentOptions.Center, homeFont, homeMaterial);
             logoText.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(logoText.rectTransform);
 
-            RectTransform homeItems = CreateRect("Home Items", canvas.transform);
+            RectTransform homeItems = CreateRect("Home Items", homeCanvas.transform);
             Stretch(homeItems);
             Button hostEntry = HomeEntry("Host Game Button", homeItems, MatchText.HomeHostGame, 0, homeFont, homeMaterial);
             Button joinEntry = HomeEntry("Join Game Button", homeItems, MatchText.HomeJoinGame, 1, homeFont, homeMaterial);
@@ -56,12 +62,13 @@ namespace Scrubble.EditorTools
             Button creditsEntry = HomeEntry("Credits Button", homeItems, MatchText.HomeCredits, 3, homeFont, homeMaterial);
             Button quitEntry = HomeEntry("Quit Button", homeItems, MatchText.HomeQuit, 4, homeFont, homeMaterial);
 
-            Button discordButton = HomeEntry("Discord Button", canvas.transform, MatchText.HomeDiscord, 0, homeFont, homeMaterial, fontSize: 48f);
+            Button discordButton = HomeEntry("Discord Button", homeCanvas.transform, MatchText.HomeDiscord, 0, homeFont, homeMaterial, fontSize: 48f);
             var discordRect = (RectTransform)discordButton.transform;
-            discordRect.anchorMin = discordRect.anchorMax = new Vector2(0f, 1f);
-            discordRect.pivot = new Vector2(0.5f, 1f);
+            // Pinned to the bottom-right corner, at the distances the Figma frame has (centre 204.5 from the right edge, 58 above the bottom).
+            discordRect.anchorMin = discordRect.anchorMax = new Vector2(1f, 0f);
+            discordRect.pivot = new Vector2(0.5f, 0f);
             discordRect.sizeDelta = new Vector2(220f, 63f);
-            discordRect.anchoredPosition = new Vector2(HomeDiscordCenterTop.x, -HomeDiscordCenterTop.y);
+            discordRect.anchoredPosition = new Vector2(-(1920f - HomeDiscordCenterTop.x), 1080f - HomeDiscordCenterTop.y - 63f);
             discordButton.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Center;
 
             // Host Game and Join Game open this panel (name, Customize and either the host options or the join code and the LAN games).
@@ -126,7 +133,8 @@ namespace Scrubble.EditorTools
             Button creditsBack = CreateTextButton("Back Button", credits.transform, MatchText.HomeBack, Vector2.zero, 26f);
             Size(creditsBack, height: 56f);
 
-            AddFocusRoot(canvas.gameObject, 0, modal: true, first: hostEntry);
+            AddFocusRoot(homeCanvas.gameObject, 0, modal: true, first: hostEntry);
+            AddFocusRoot(canvas.gameObject, 1, modal: true, first: hostButton); // The panels win over the home screen while one is open.
             var menu = canvas.gameObject.AddComponent<MenuScreen>();
             Wire(menu,
                 ("nameField", nameField), ("joinField", joinField), ("hostButton", hostButton), ("joinButton", joinButton),
