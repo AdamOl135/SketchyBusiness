@@ -61,7 +61,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
 - The fourth map is the **Village Green** (`Maps/Village.prefab`, first generated from `Scripts/Editor/Art/VillageBuilder*.cs`, then hand-editable like the others;
   `Tools > Scrubble > Regenerate Village Map` rebuilds it and discards hand edits): an open 40 x 52 m meadow from the Asset Store pack "RPG Poly Pack - Lite"
-  (`Assets/RPGPP_LT`), closed in by the pack's wooden rail fence (plus invisible 5 m walls on the fence line, so nobody gets out, jumping or flung). The 4:3 canvas hangs
+  (`Assets/RPGPP_LT`), closed in by a 4 m picket fence (the pack's `fence_wood_02a/c` stretched to height, so nobody on foot sees the land beyond; the pack's 02b has a plank missing and is not used), plus invisible 5 m walls on the fence line so nobody gets out, jumping or flung. `Tools > Scrubble > Rebuild Village Fence (keeps hand edits)` swaps just the fence group and the sizes of the distant hills in the existing prefab (`Art/VillageFence.cs`). The 4:3 canvas hangs
   on a round-timber frame (generated meshes, shields and banners from the pack) between two of the pack's houses at the north end. The pack has no colliders, so the
   builder adds boxes and trunk capsules to every solid piece. The field has a dirt road (vertex-painted ground, no pack tiles), the drawing podium, trees, a well, a wagon,
   two market stalls with pickup tables, rocks, crates, benches and sheds as cover, flowers and grass tufts (seeded random, not solid), and beyond the fence the pack's hills,

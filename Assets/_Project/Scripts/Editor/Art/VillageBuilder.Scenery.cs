@@ -8,6 +8,19 @@ namespace Scrubble.EditorTools
     {
         private enum Solidity { None, Box, Trunk }
 
+        /// <summary>Hills, mountains and clouds on rings round the field. The hills are big enough to show above the 4 m fence.</summary>
+        internal static readonly (string prefab, float x, float y, float z, float yaw, float scale)[] DistantScenery =
+        {
+            ("rpgpp_lt_hill_small_01", -140f, 0f, 130f, 20f, 1.4f), ("rpgpp_lt_hill_small_02", 150f, 0f, 150f, 120f, 1.4f),
+            ("rpgpp_lt_hill_small_01", 175f, 0f, -60f, 200f, 1.26f), ("rpgpp_lt_hill_small_02", -170f, 0f, -50f, 60f, 1.4f),
+            ("rpgpp_lt_hill_small_01", 10f, 0f, -190f, 310f, 1.54f), ("rpgpp_lt_hill_small_02", -20f, 0f, 235f, 0f, 1.8f),
+            ("rpgpp_lt_mountain_01", 40f, -2f, 380f, 0f, 1.5f), ("rpgpp_lt_mountain_01", -340f, 0f, -110f, 90f, 1.15f),
+            ("rpgpp_lt_mountain_01", 330f, 0f, -160f, 200f, 1.27f), ("rpgpp_lt_mountain_01", -300f, 0f, 260f, 40f, 1.04f),
+            ("rpgpp_lt_cloud_01", -90f, 95f, 160f, 30f, 1.5f), ("rpgpp_lt_cloud_02", 110f, 110f, 200f, 100f, 1.5f),
+            ("rpgpp_lt_cloud_01", 210f, 90f, -100f, 220f, 1.4f), ("rpgpp_lt_cloud_02", -190f, 100f, -150f, 10f, 1.5f),
+            ("rpgpp_lt_cloud_01", 0f, 120f, -260f, 90f, 1.6f), ("rpgpp_lt_cloud_02", -20f, 85f, 90f, 150f, 1.2f)
+        };
+
         // ---------- The two houses beside the screen ----------
 
         private void BuildHouses()
@@ -221,18 +234,7 @@ namespace Scrubble.EditorTools
 
             // Distant hills, mountains and clouds, on rings round the field. They are far too distant to cast shadows.
             Transform scenery = Group("Distant Scenery", backdrop);
-            (string prefab, float x, float y, float z, float yaw, float scale)[] far =
-            {
-                ("rpgpp_lt_hill_small_01", -140f, 0f, 130f, 20f, 1f), ("rpgpp_lt_hill_small_02", 150f, 0f, 150f, 120f, 1f),
-                ("rpgpp_lt_hill_small_01", 175f, 0f, -60f, 200f, 0.9f), ("rpgpp_lt_hill_small_02", -170f, 0f, -50f, 60f, 1f),
-                ("rpgpp_lt_hill_small_01", 10f, 0f, -190f, 310f, 1.1f), ("rpgpp_lt_hill_small_02", -20f, 0f, 235f, 0f, 1.3f),
-                ("rpgpp_lt_mountain_01", 40f, -2f, 380f, 0f, 1.3f), ("rpgpp_lt_mountain_01", -340f, 0f, -110f, 90f, 1f),
-                ("rpgpp_lt_mountain_01", 330f, 0f, -160f, 200f, 1.1f), ("rpgpp_lt_mountain_01", -300f, 0f, 260f, 40f, 0.9f),
-                ("rpgpp_lt_cloud_01", -90f, 95f, 160f, 30f, 1.5f), ("rpgpp_lt_cloud_02", 110f, 110f, 200f, 100f, 1.5f),
-                ("rpgpp_lt_cloud_01", 210f, 90f, -100f, 220f, 1.4f), ("rpgpp_lt_cloud_02", -190f, 100f, -150f, 10f, 1.5f),
-                ("rpgpp_lt_cloud_01", 0f, 120f, -260f, 90f, 1.6f), ("rpgpp_lt_cloud_02", -20f, 85f, 90f, 150f, 1.2f)
-            };
-            foreach ((string prefab, float x, float y, float z, float yaw, float scale) in far)
+            foreach ((string prefab, float x, float y, float z, float yaw, float scale) in DistantScenery)
             {
                 GameObject piece = Place(prefab, scenery, new Vector3(x, y, z), yaw, scale);
                 foreach (Renderer renderer in piece.GetComponentsInChildren<Renderer>())

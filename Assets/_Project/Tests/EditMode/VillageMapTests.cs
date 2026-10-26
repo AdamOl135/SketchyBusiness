@@ -106,5 +106,40 @@ namespace Scrubble.Tests
             Assert.AreEqual(52f, walls.Find("North").position.z - walls.Find("South").position.z, 0.01f);
             Assert.AreEqual(40f, walls.Find("East").position.x - walls.Find("West").position.x, 0.01f);
         }
+
+        [Test]
+        public void TheVisibleFenceIsTallAndHasNoGapsAroundTheField()
+        {
+            var bounds = new System.Collections.Generic.List<Bounds>();
+            foreach (Renderer renderer in instance.transform.Find("Fence").GetComponentsInChildren<Renderer>())
+            {
+                bounds.Add(renderer.bounds);
+                Assert.GreaterOrEqual(renderer.bounds.max.y, 3.8f, $"{renderer.name} is not a high fence piece.");
+                Assert.LessOrEqual(renderer.bounds.min.y, 0.1f, $"{renderer.name} floats above the ground.");
+            }
+
+            // Walk the fence line: a piece must cover every half metre of it, so no corner or seam lets the outside show.
+            for (float t = -19.8f; t <= 19.8f; t += 0.5f)
+            {
+                AssertCovered(bounds, new Vector3(t, 2f, -26f));
+                AssertCovered(bounds, new Vector3(t, 2f, 26f));
+            }
+            for (float t = -25.8f; t <= 25.8f; t += 0.5f)
+            {
+                AssertCovered(bounds, new Vector3(-20f, 2f, t));
+                AssertCovered(bounds, new Vector3(20f, 2f, t));
+            }
+        }
+
+        private static void AssertCovered(System.Collections.Generic.List<Bounds> bounds, Vector3 point)
+        {
+            foreach (Bounds b in bounds)
+            {
+                b.Expand(0.1f);
+                if (b.Contains(point))
+                    return;
+            }
+            Assert.Fail($"The fence has a gap at {point}.");
+        }
     }
 }

@@ -186,7 +186,7 @@ namespace Scrubble.EditorTools
         }
 
         /// <summary>The bounds of an instance's meshes in its own local space (its scale is not included).</summary>
-        private static Bounds LocalBounds(GameObject go)
+        internal static Bounds LocalBounds(GameObject go)
         {
             Matrix4x4 toLocal = go.transform.worldToLocalMatrix;
             Bounds result = default;
@@ -332,23 +332,7 @@ namespace Scrubble.EditorTools
         private void BuildFence()
         {
             Transform fence = Group("Fence");
-
-            // Corner pieces first (their two arms point along -X and -Z at yaw 0), then straight rails between them, stretched a few
-            // percent so the pieces meet exactly.
-            const float arm = 2.75f;
-            (Vector3 position, float yaw)[] corners =
-            {
-                (new Vector3(HalfX, 0f, HalfZ), 0f), (new Vector3(HalfX, 0f, -HalfZ), 90f),
-                (new Vector3(-HalfX, 0f, -HalfZ), 180f), (new Vector3(-HalfX, 0f, HalfZ), 270f)
-            };
-            foreach ((Vector3 position, float yaw) in corners)
-                Place("rpgpp_lt_fence_wood_01_corner_a", fence, position, yaw);
-
-            const float piece = 3.02f;
-            RailRun(fence, new Vector3(-HalfX + arm, 0f, -HalfZ), Vector3.right, (HalfX - arm) * 2f, piece, 0f);
-            RailRun(fence, new Vector3(-HalfX + arm, 0f, HalfZ), Vector3.right, (HalfX - arm) * 2f, piece, 0f);
-            RailRun(fence, new Vector3(-HalfX, 0f, -HalfZ + arm), Vector3.forward, (HalfZ - arm) * 2f, piece, 90f);
-            RailRun(fence, new Vector3(HalfX, 0f, -HalfZ + arm), Vector3.forward, (HalfZ - arm) * 2f, piece, 90f);
+            VillageFence.BuildPickets(fence, layer);
 
             // Invisible walls on the fence line, taller than the fence: nobody gets over it, jumping or flung.
             Transform walls = Group("Fence Colliders", fence);
@@ -358,17 +342,6 @@ namespace Scrubble.EditorTools
             Collider(walls, "North", new Vector3(0f, height * 0.5f, HalfZ), new Vector3(HalfX * 2f + thickness, height, thickness));
             Collider(walls, "West", new Vector3(-HalfX, height * 0.5f, 0f), new Vector3(thickness, height, HalfZ * 2f));
             Collider(walls, "East", new Vector3(HalfX, height * 0.5f, 0f), new Vector3(thickness, height, HalfZ * 2f));
-        }
-
-        private void RailRun(Transform parent, Vector3 start, Vector3 direction, float length, float pieceLength, float yaw)
-        {
-            int count = Mathf.RoundToInt(length / pieceLength);
-            float step = length / count;
-            for (int i = 0; i < count; i++)
-            {
-                GameObject rail = Place(i % 2 == 0 ? "rpgpp_lt_fence_wood_01a" : "rpgpp_lt_fence_wood_01b", parent, start + direction * (step * (i + 0.5f)), yaw);
-                rail.transform.localScale = new Vector3(step / pieceLength, 1f, 1f);
-            }
         }
 
         // ---------- The screen: a timber frame between two houses ----------
