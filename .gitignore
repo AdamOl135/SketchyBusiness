@@ -118,3 +118,7 @@ InitTestScene*.unity*
 /Assets/SciFi Warehouse Kit.meta
 /Assets/Nokobot/
 /Assets/Nokobot.meta
+
+# Asset Store pack "RPG Poly Pack - Lite" (village map); re-import it, see README
+/Assets/RPGPP_LT/
+/Assets/RPGPP_LT.meta

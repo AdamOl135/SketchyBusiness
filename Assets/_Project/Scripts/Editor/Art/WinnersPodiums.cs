@@ -49,14 +49,16 @@ namespace Scrubble.EditorTools
         public static readonly Site Theater = new("Assets/_Project/Maps/Theater.prefab", 21.5f, 1.2f, 180f, new Vector3(0f, 5f, 12f), new Vector3(0f, 2.4f, 21.5f));
         public static readonly Site Hangar = new("Assets/_Project/Maps/Hangar.prefab", 22.8f, 1.2f, 180f, new Vector3(0f, 5f, 13f), new Vector3(0f, 2.4f, 22.8f));
         public static readonly Site Ship = new("Assets/_Project/Maps/Ship.prefab", -23f, 1.8f, 0f, new Vector3(0f, 3.6f, -12.5f), new Vector3(0f, 3.8f, -23f));
+        // Village: on the grass in front of the screen's timber frame, audience on the field behind the camera.
+        public static readonly Site Village = new("Assets/_Project/Maps/Village.prefab", 20.5f, 0f, 180f, new Vector3(0f, 4.5f, 8f), new Vector3(0f, 2.4f, 20.5f));
 
         [MenuItem("Tools/Scrubble/Resize Winners Podiums (keeps hand edits)")]
         public static void ResizeAll()
         {
-            foreach (Site site in new[] { Theater, Hangar, Ship })
+            foreach (Site site in new[] { Theater, Hangar, Ship, Village })
                 ResizeInPrefab(site);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Scrubble] Winners podiums resized in the Theater, Hangar and Ship prefabs.");
+            Debug.Log("[Scrubble] Winners podiums resized in the Theater, Hangar, Ship and Village prefabs.");
         }
 
         private static void ResizeInPrefab(Site site)

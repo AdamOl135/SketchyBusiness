@@ -16,7 +16,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - Max 8 players (hard cap 12). The host's machine is the server; **no developer-run servers, ever**. Host leaving ends the session (no host migration in v1).
 - Rules are host-configurable in the lobby (rounds, draw time, word choices, hints, etc.); defaults 3 rounds / 80 s / pick 1 of 3 words / 2 letter hints.
   First or third person view is a HOST lobby rule; the drawer is always first person. Sabotage Normal / Low / Off is a host lobby setting.
-- Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship** (see section 6).
+- Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship**, **Village Green** (see section 6).
 - English only at launch; all player-facing text goes through Unity Localization (table "UI"). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
   loudness = its inspector `baseVolume` (0.6) x the Music slider in Settings, 2 s fade-in at start. To change the track, replace the file (or assign another clip on `MusicPlayer` in the Bootstrap scene / `AssignMusicTrack` in the builder); files dropped into `Audio/Music` import as streamed Vorbis (`MusicImportSettings`).
 
@@ -101,7 +101,7 @@ Patterns to follow:
 
 ## 6. Maps
 
-`MapRoot` + `MapDefinition` per map in `Config/MapCatalog`; `MapLoader` instantiates the prefab at runtime. **The prefabs `Theater`, `Hangar` and `Ship` are the source of truth:
+`MapRoot` + `MapDefinition` per map in `Config/MapCatalog`; `MapLoader` instantiates the prefab at runtime. **The prefabs `Theater`, `Hangar`, `Ship` and `Village` are the source of truth:
 Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one regeneration once threw their edits away). Rebuilding from code is a separate menu item per map
 (`Tools > Scrubble > Regenerate ... (discards hand edits)`). Never overwrite these prefabs without asking.
 - Theater: 40 x 52 m playhouse, generated code in `Editor/Art/TheaterBuilder*.cs`.
@@ -109,6 +109,7 @@ Build Scenes does NOT regenerate them** (the user hand-edits them in Unity; one 
 - Ship: from the "Colonial Ship" pack (`Assets/Nokobot`, git-ignored), scaled 1.2x, screen on the aft main sail, `Scrubble/Water` shader sea that follows the camera plus a procedural skybox,
   players who fall below the bounds floor sink for about a second then respawn on the deck (host `AvatarBoundsGuard`). `Art/ShipHull.cs` adds the missing colliders (knee-high curb round the deck,
   solid barrels, invisible ramps replacing the unclimbable stairs); `Tools > Scrubble > Fix Ship Colliders (keeps hand edits)` redoes them on the existing prefab.
+- Village Green: from the "RPG Poly Pack - Lite" (`Assets/RPGPP_LT`, git-ignored, local only). 40 x 52 m open meadow, rail fence ring + invisible 5 m walls on the fence line, canvas (13.33 x 10 m, centre y 6.8, z 23.9) on a generated round-timber frame between two pack houses at the north end, drawing podium at z 8.9, spawn area 20 x 10 m at (0, -10), winners' podium at z 20.5 facing the audience. The pack has NO colliders: `VillageBuilder` adds box/trunk colliders (`AddBox`, `AddTrunk`). The ground is one vertex-painted mesh (dirt road included; the pack's terrain/path tiles are blobs that sink below a flat ground). Generator: `Editor/Art/VillageBuilder*.cs`, `RpgKit.cs` (URP material conversion), `ScrubbleSceneBuilder.Village.cs` (menu `Regenerate Village Map (discards hand edits)`, only builds when `Village.prefab` is missing). Tests: `VillageMapTests` (fence encloses, spawn free, screen faces podium).
 - Winners' podium (all maps): `Winners Podium` group (3 blocks + colliders, inactive in the prefab) referenced by `MapRoot.winnersPodium`; `StageCeremony` switches it on at game over and off in the lobby
   and moves anyone standing there back to the audience. 3 m wide, 1.4/1.0/0.7 m. Ship: on the raised forecastle at the bow (z -23, y 1.8; the bow points to -Z), camera on the main deck.
   `Tools > Scrubble > Resize Winners Podiums (keeps hand edits)` (`Editor/Art/WinnersPodiums.cs`, Site table per map) rebuilds only the podium parts and the ceremony camera; the map builders call it too.

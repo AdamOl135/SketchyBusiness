@@ -9,7 +9,7 @@ namespace Scrubble.Tests
     /// <summary>The winners' podium: it only stands from the game-over ceremony on, and every map's blocks are big and carry the standing spots.</summary>
     public class WinnersPodiumTests
     {
-        private static readonly string[] Maps = { "Theater", "Hangar", "Ship" };
+        private static readonly string[] Maps = { "Theater", "Hangar", "Ship", "Village" };
 
         private static MapRoot Load(string map) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Maps/{map}.prefab").GetComponent<MapRoot>();
 

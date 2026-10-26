@@ -59,6 +59,14 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   invisible ramps replace the stairs' own colliders (their steps are too tall to walk). `Tools > Scrubble > Fix Ship Colliders` redoes these
   on the existing prefab without discarding hand edits (`Art/ShipHull.cs`). Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
   import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
+- The fourth map is the **Village Green** (`Maps/Village.prefab`, first generated from `Scripts/Editor/Art/VillageBuilder*.cs`, then hand-editable like the others;
+  `Tools > Scrubble > Regenerate Village Map` rebuilds it and discards hand edits): an open 40 x 52 m meadow from the Asset Store pack "RPG Poly Pack - Lite"
+  (`Assets/RPGPP_LT`), closed in by the pack's wooden rail fence (plus invisible 5 m walls on the fence line, so nobody gets out, jumping or flung). The 4:3 canvas hangs
+  on a round-timber frame (generated meshes, shields and banners from the pack) between two of the pack's houses at the north end. The pack has no colliders, so the
+  builder adds boxes and trunk capsules to every solid piece. The field has a dirt road (vertex-painted ground, no pack tiles), the drawing podium, trees, a well, a wagon,
+  two market stalls with pickup tables, rocks, crates, benches and sheds as cover, flowers and grass tufts (seeded random, not solid), and beyond the fence the pack's hills,
+  mountains and clouds under a procedural sunny skybox. Like the other kits, **the pack (`Assets/RPGPP_LT`) is not in Git**: import it, then run `Build Scenes`
+  (or `Tools > Scrubble > Prepare RPG Poly Pack`). Without it the village is skipped.
 - `Tools > Cartoonify Map` (`Scripts/Editor/Art/Cartoonify*.cs`) pushes the gritty pack maps towards the theater's flat, matte look. Open a map prefab (Prefab Mode) or a
   scene and press *Cartoonify materials*: every URP Lit material under it is cloned into `Assets/_Project/Stylized_Materials` (the pack's own files are not touched), the
   clone's main texture is averaged into a solid base colour (a bit more saturated and brighter), normal / occlusion / metallic maps are dropped and metallic and smoothness

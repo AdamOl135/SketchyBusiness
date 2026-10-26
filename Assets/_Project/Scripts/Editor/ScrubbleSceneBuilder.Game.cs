@@ -55,6 +55,7 @@ namespace Scrubble.EditorTools
             TheaterRefs theater = BuildTheaterMap();
             BuildHangarMap();
             BuildShipMap();
+            BuildVillageMap();
             var mapLoader = new GameObject("Map Loader").AddComponent<MapLoader>();
             CameraModeController cameraController = CreateGameCamera(cameraConfig, theater, mapLoader);
             AvatarPreview avatarPreview = BuildAvatarPreview(addLight: false);
