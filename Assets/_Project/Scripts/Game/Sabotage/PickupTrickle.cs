@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Scrubble.Game
 {
     /// <summary>
-    /// When items appear on the map and when they go: nothing until <see cref="Start"/> (the first correct guess of a turn), then one new item
+    /// When items appear on the map and when they go: nothing until <see cref="Start"/> (the first correct guess of a turn), then a burst of items back to back (one per step), then one new item
     /// every interval, picked at random among the free slots by weight. Items nobody takes vanish after the lifetime, and at the cap the
     /// oldest makes room. Pure maths on slot numbers with explicit times; the network layer decides where an item goes and shows it.
     /// </summary>
@@ -19,9 +19,11 @@ namespace Scrubble.Game
         private readonly double lifetime;
         private readonly int cap;
         private readonly Random random;
+        private readonly int startBurst;
+        private int burstRemaining;
         private double nextSpawn;
 
-        public PickupTrickle(IReadOnlyList<float> slotWeights, double intervalSeconds, double lifetimeSeconds, int cap, Random random)
+        public PickupTrickle(IReadOnlyList<float> slotWeights, double intervalSeconds, double lifetimeSeconds, int cap, Random random, int startBurst = 1)
         {
             int count = slotWeights.Count;
             weights = new float[count];
@@ -35,6 +37,7 @@ namespace Scrubble.Game
             lifetime = lifetimeSeconds;
             this.cap = cap;
             this.random = random;
+            this.startBurst = Math.Max(1, startBurst);
         }
 
         /// <summary>The trickle is running (someone has guessed this turn).</summary>
@@ -56,12 +59,13 @@ namespace Scrubble.Game
         /// <summary>Time at which the item in the slot disappears (0 = it stays: nothing there, or put down by a player).</summary>
         public double ExpiresAt(int slot) => onMap[slot] && !lasting[slot] ? spawnedAt[slot] + lifetime : 0d;
 
-        /// <summary>Starts the flow: the first item comes at once.</summary>
+        /// <summary>Starts the flow: the burst of first items comes at once (one per step), then one every interval.</summary>
         public void Start(double now)
         {
             if (Active)
                 return;
             Active = true;
+            burstRemaining = startBurst;
             nextSpawn = now;
         }
 
@@ -110,7 +114,11 @@ namespace Scrubble.Game
 
             if (now < nextSpawn)
                 return -1;
-            nextSpawn = now + interval;
+
+            // During the start burst the next item follows on the very next step; after it, one per interval.
+            if (burstRemaining > 0)
+                burstRemaining--;
+            nextSpawn = burstRemaining > 0 ? now : now + interval;
 
             if (OnMapCount >= cap)
             {

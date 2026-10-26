@@ -7,12 +7,12 @@ namespace Scrubble.Tests
     /// <summary>Items trickle in after the first guess: one per interval, a cap, and they vanish when nobody takes them.</summary>
     public class PickupTrickleTests
     {
-        private static PickupTrickle Make(int slots = 6, double interval = 2d, double lifetime = 25d, int cap = 12)
+        private static PickupTrickle Make(int slots = 6, double interval = 2d, double lifetime = 25d, int cap = 12, int burst = 1)
         {
             var weights = new List<float>();
             for (int i = 0; i < slots; i++)
                 weights.Add(1f);
-            return new PickupTrickle(weights, interval, lifetime, cap, new System.Random(3));
+            return new PickupTrickle(weights, interval, lifetime, cap, new System.Random(3), burst);
         }
 
         [Test]
@@ -35,6 +35,62 @@ namespace Scrubble.Tests
             Assert.AreEqual(-1, trickle.Step(11d, vanished), "Not yet.");
             Assert.GreaterOrEqual(trickle.Step(12d, vanished), 0);
             Assert.AreEqual(2, trickle.OnMapCount);
+        }
+
+        [Test]
+        public void TheFirstGuessDropsTheWholeBurstOnConsecutiveSteps()
+        {
+            PickupTrickle trickle = Make(slots: 25, burst: 6);
+            var vanished = new List<int>();
+            trickle.Start(10d);
+
+            // One item per step, all at the same moment: no waiting for the interval inside the burst.
+            for (int i = 0; i < 6; i++)
+                Assert.GreaterOrEqual(trickle.Step(10d, vanished), 0, $"Burst item {i + 1}.");
+            Assert.AreEqual(6, trickle.OnMapCount);
+        }
+
+        [Test]
+        public void AfterTheBurstItemsComeOnePerInterval()
+        {
+            PickupTrickle trickle = Make(slots: 25, burst: 6);
+            var vanished = new List<int>();
+            trickle.Start(10d);
+            for (int i = 0; i < 6; i++)
+                trickle.Step(10d, vanished);
+
+            Assert.AreEqual(-1, trickle.Step(10.5d, vanished), "The interval starts after the burst.");
+            Assert.AreEqual(-1, trickle.Step(11.9d, vanished));
+            Assert.GreaterOrEqual(trickle.Step(12d, vanished), 0);
+            Assert.AreEqual(7, trickle.OnMapCount);
+        }
+
+        [Test]
+        public void TheBurstRunsAgainInTheNextTurn()
+        {
+            PickupTrickle trickle = Make(slots: 25, burst: 4);
+            var vanished = new List<int>();
+            trickle.Start(0d);
+            for (int i = 0; i < 4; i++)
+                trickle.Step(0d, vanished);
+            trickle.Stop();
+            Assert.AreEqual(0, trickle.OnMapCount);
+
+            trickle.Start(100d);
+            for (int i = 0; i < 4; i++)
+                Assert.GreaterOrEqual(trickle.Step(100d, vanished), 0);
+            Assert.AreEqual(4, trickle.OnMapCount);
+        }
+
+        [Test]
+        public void TheBurstNeverPutsMoreOnTheMapThanTheCap()
+        {
+            PickupTrickle trickle = Make(slots: 25, cap: 3, burst: 6);
+            var vanished = new List<int>();
+            trickle.Start(0d);
+            for (int i = 0; i < 6; i++)
+                trickle.Step(0d, vanished);
+            Assert.LessOrEqual(trickle.OnMapCount, 3);
         }
 
         [Test]

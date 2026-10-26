@@ -666,7 +666,7 @@ namespace Scrubble.Gameplay
                 pickups.Add(new PickupState { Available = false, Variant = VariantForSlot(i) });
             }
             trickle = new PickupTrickle(weights, config.PickupSpawnIntervalSeconds, config.PickupLifetimeSeconds, config.MaxPickupsOnMap,
-                new System.Random(seed ^ 0x7121));
+                new System.Random(seed ^ 0x7121), config.PickupStartBurst);
             RefreshPickupAvailability();
             MarkAllDirty();
         }

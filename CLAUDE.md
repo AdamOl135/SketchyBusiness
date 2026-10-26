@@ -45,7 +45,7 @@ controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps
 
 Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
 FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
-(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 298 EditMode tests pass.
+(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 343 EditMode tests pass.
 
 The last batch the user asked for, all delivered and pushed: half-height chat; coins pay 5 points each; a finished mission is followed by a new one; ship edges/barrels/barrier
 fixed; deeper water respawn; the user's bat swing sound; **neck bomb**; **confusion potion**; **items spawn only after the first correct guess**.
@@ -70,7 +70,7 @@ Open items / ideas offered but not decided:
   bat (3 hits then breaks, knocks the victim sideways, 4 s out of control), sleep needle (one eye goes dark until the turn ends), purple serum (big arms; lift a player with E, throw them 12 m),
   **neck bomb** (thrown, explodes on impact, 3.5 m blast; everyone still guessing in range gets a broken neck for 8 s: view rolls ~32 degrees, avatar leans, then 6 s immunity),
   **confusion potion** (thrown; reverses movement and look for 8 s, mirrors a drawer's drawing pointer, the ONE effect that also works on the drawer, 5 s immunity).
-- **Item trickle**: the map is empty at the start/end of every turn. After the first correct guess one item or coin appears every 2 s (random by weight), max 12 on the map (oldest makes room),
+- **Item trickle**: the map is empty at the start/end of every turn. After the first correct guess a burst of 6 items/coins appears at once (one per frame, `pickupStartBurst`), then one every 2 s (random by weight), max 12 on the map (oldest makes room),
   an item nobody takes blinks and disappears after 25 s (a put-down bat stays). Taken items are not respawned by a timer. All in `Game/Sabotage/PickupTrickle` + `SabotageConfig` > Pickups.
 - **Missions**: every player who guesses gets one random personal mission for the rest of the turn (collect 5 coins, hit 2 with poop, 3 with tomatoes, 2 with the bat, knock a player into the
   water on maps with water; 50-80 bonus points, a new different mission follows at once). Every coin also pays 5 points. `Game/Missions/MissionConfig` asset lists missions/rewards.
@@ -98,6 +98,7 @@ Patterns to follow:
 - The Menu scene is a live title screen (theater + two characters + `TitleScreenDirector` writing "Welcome!" on the board); built by `BuildTitleBackground` in `ScrubbleSceneBuilder.Menu.cs`. `Build()` builds the Game scene before the Menu scene because the menu uses the theater prefab and the game's post-processing profile.
 - The home screen text layout comes from the owner's Figma file `SPiel` (https://www.figma.com/design/ubZPwg5gfPQ2MSqYVoIsrK/SPiel, frame 1:4, 1920x1080): title + placeholder logo top left, five entries (Host Game, Join Game, Options, Credits, Quit) down the left in Madimi One, Discord text bottom right; the 3D title animation behind it is the owner's approved video and must stay. The Figma connector cannot browse folders: it needs a file link with a node id. Panels per entry live in `MenuScreen` (`ShowPlay/ShowCredits`); the Discord invite URL is the `discordUrl` field (empty = does nothing).
 - Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.
+- **Drawing input**: the Input System merges consecutive mouse moves into ONE position per frame by default (`InputSettings.disableRedundantEventsMerging`), so a fast stroke had one point per frame. `DrawingInputController` switches merging off while the local player is the drawer (restored afterwards), collects every position from the Draw point action's `performed` callback while the left button is down and feeds them in order (`FastStrokeTests`). An attempt that hooked `InputSystem.onEvent` for this coincided with injected mouse events no longer reaching the actions in the editor (cause not isolated), so the action callback is used instead.
 
 ## 6. Maps
 

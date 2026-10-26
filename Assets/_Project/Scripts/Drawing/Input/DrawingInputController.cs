@@ -9,6 +9,9 @@ namespace Scrubble.Drawing
     /// Reads pointer input (Input System) while drawing is allowed, paints the local echo immediately,
     /// and emits <see cref="StrokeBatch"/>es for the network layer. Knows nothing about networking.
     /// With a gamepad, the <see cref="GamepadCursor"/> replaces the pointer position and RT is bound to Draw.
+    /// A mouse moves many times between two frames, so every position the system reports while the button is down is kept and
+    /// fed to the stroke in order (not only the one at the frame's end): a fast circle stays a circle at any frame rate. The Input
+    /// System merges consecutive mouse moves into one per frame by default; that is switched off for as long as the local player draws.
     /// </summary>
     public sealed class DrawingInputController : MonoBehaviour
     {
@@ -28,8 +31,14 @@ namespace Scrubble.Drawing
         [Tooltip("Optional stick-driven cursor for gamepad drawing.")]
         [SerializeField] private GamepadCursor gamepadCursor;
 
+        // More positions than a frame can hold are dropped (a 1000 Hz mouse at 15 FPS reports about 70).
+        private const int MaxSubFrameSamples = 256;
+
+        private readonly System.Collections.Generic.List<Vector2> subFrameSamples = new(64);
         private StrokeRecorder recorder;
         private bool inputEnabled;
+        private bool mergingSwitchedOff;
+        private bool mergingBefore;
 
         /// <summary>A batch is ready to send to the host.</summary>
         public event Action<StrokeBatch> BatchReady;
@@ -52,8 +61,12 @@ namespace Scrubble.Drawing
                     return;
 
                 if (!value)
+                {
                     EndStroke();
+                    subFrameSamples.Clear();
+                }
                 inputEnabled = value;
+                SetEventMerging(value);
                 if (gamepadCursor != null)
                     gamepadCursor.Visible = value;
                 InputEnabledChanged?.Invoke(value);
@@ -75,6 +88,7 @@ namespace Scrubble.Drawing
             brushSizeUpAction.action.Enable();
             brushSizeDownAction.action.Enable();
 
+            pointAction.action.performed += HandlePointerMoved;
             toggleEraserAction.action.performed += HandleToggleEraser;
             toggleFillAction.action.performed += HandleToggleFill;
             brushSizeUpAction.action.performed += HandleSizeUp;
@@ -83,7 +97,10 @@ namespace Scrubble.Drawing
 
         private void OnDisable()
         {
+            SetEventMerging(false);
+            subFrameSamples.Clear();
             EndStroke();
+            pointAction.action.performed -= HandlePointerMoved;
             toggleEraserAction.action.performed -= HandleToggleEraser;
             toggleFillAction.action.performed -= HandleToggleFill;
             brushSizeUpAction.action.performed -= HandleSizeUp;
@@ -96,29 +113,93 @@ namespace Scrubble.Drawing
                 return;
 
             float now = Time.unscaledTime;
-            Vector2 screenPosition = InputScramble.Pointer(gamepadCursor != null && gamepadCursor.InUse ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>());
+            bool gamepad = gamepadCursor != null && gamepadCursor.InUse;
+            Vector2 screenPosition = InputScramble.Pointer(gamepad ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>());
 
             if (!recorder.IsRecording)
             {
-                if (drawAction.action.WasPressedThisFrame() && view.TryGetNormalizedPoint(screenPosition, false, out Vector2 start))
+                if (drawAction.action.WasPressedThisFrame())
                 {
-                    if (tools.Tool == DrawTool.Fill)
-                        PourFill(start);
-                    else
-                        BeginStroke(start, now);
+                    // The stroke starts where the button went down (the first position reported with it), not where the mouse is by now.
+                    int firstFollowing = 0;
+                    Vector2 pressedAt = screenPosition;
+                    if (!gamepad && subFrameSamples.Count > 0)
+                    {
+                        pressedAt = InputScramble.Pointer(subFrameSamples[0]);
+                        firstFollowing = 1;
+                    }
+
+                    if (view.TryGetNormalizedPoint(pressedAt, false, out Vector2 start))
+                    {
+                        if (tools.Tool == DrawTool.Fill)
+                        {
+                            PourFill(start);
+                        }
+                        else
+                        {
+                            BeginStroke(start, now);
+                            if (!gamepad)
+                                AddSamples(firstFollowing, now);
+                            AddPoint(screenPosition, now);
+                        }
+                    }
                 }
             }
             else if (drawAction.action.IsPressed())
             {
-                if (view.TryGetNormalizedPoint(screenPosition, true, out Vector2 point) && recorder.TryAddPoint(point, now, out CanvasPoint accepted))
-                    painter.AddPoint(recorder.CurrentStrokeId, accepted);
+                if (!gamepad)
+                    AddSamples(0, now);
+                AddPoint(screenPosition, now);
             }
             else
             {
+                // Released during this frame: the positions up to the release still belong to the stroke.
+                if (!gamepad)
+                    AddSamples(0, now);
                 EndStroke();
             }
 
+            subFrameSamples.Clear();
             recorder.Tick(now);
+        }
+
+        // The pointer action fires for every position the system reports, also several times within one frame; the mouse's button state
+        // is the one after that same event, so these are exactly the positions passed while the button was held.
+        private void HandlePointerMoved(InputAction.CallbackContext context)
+        {
+            if (!inputEnabled || subFrameSamples.Count >= MaxSubFrameSamples)
+                return;
+            if (context.control.device is Mouse mouse && mouse.leftButton.isPressed)
+                subFrameSamples.Add(context.ReadValue<Vector2>());
+        }
+
+        // Consecutive mouse moves are merged into one per frame by default: the drawer gets every position the mouse reports instead.
+        private void SetEventMerging(bool distinctEvents)
+        {
+            InputSettings settings = InputSystem.settings;
+            if (distinctEvents && !mergingSwitchedOff)
+            {
+                mergingBefore = settings.disableRedundantEventsMerging;
+                settings.disableRedundantEventsMerging = true;
+                mergingSwitchedOff = true;
+            }
+            else if (!distinctEvents && mergingSwitchedOff)
+            {
+                settings.disableRedundantEventsMerging = mergingBefore;
+                mergingSwitchedOff = false;
+            }
+        }
+
+        private void AddSamples(int from, float now)
+        {
+            for (int i = from; i < subFrameSamples.Count; i++)
+                AddPoint(InputScramble.Pointer(subFrameSamples[i]), now);
+        }
+
+        private void AddPoint(Vector2 screenPosition, float now)
+        {
+            if (view.TryGetNormalizedPoint(screenPosition, true, out Vector2 point) && recorder.TryAddPoint(point, now, out CanvasPoint accepted))
+                painter.AddPoint(recorder.CurrentStrokeId, accepted);
         }
 
         /// <summary>Clears the canvas (drawer only). Wired to the toolbar.</summary>

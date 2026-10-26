@@ -86,7 +86,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   Tunables: `MatchRulesConfig` > Scoring.
 - Sabotage (saboteurs only, i.e. players who have already guessed the word): a crosshair is always shown. **Everyone starts with
   empty hands and there is ONE item slot.** The map is empty at the start of every turn; **after the first correct guess of the turn one
-  item appears every 2 s** (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one bat and the
+  item appears every 2 s** (the first correct guess drops a burst of 6 at once, `SabotageConfig` > Pickups > Pickup Start Burst) (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one bat and the
   coins, picked at random by weight), at most 12 at a time (the oldest makes room), and an item nobody takes blinks and disappears after
   25 s (a bat put down stays until taken). Pick items up with **E** after you guessed (not the drawer). The slot holds one kind at a time
   and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions); **G** (D-pad left) puts the item away.

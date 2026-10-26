@@ -144,6 +144,8 @@ namespace Scrubble.Game
         [SerializeField] private int coinPickups = 8;
         [Tooltip("Nothing lies on the map until someone has guessed the word; then a new item appears every this many seconds.")]
         [SerializeField] private float pickupSpawnIntervalSeconds = 2f;
+        [Tooltip("The first correct guess of a turn drops this many items at once (one per frame); after that, one every interval.")]
+        [SerializeField] private int pickupStartBurst = 6;
         [Tooltip("An item nobody takes disappears after this long.")]
         [SerializeField] private float pickupLifetimeSeconds = 25f;
         [Tooltip("At most this many items (coins included) lie on the map at once; at the cap the oldest makes room.")]
@@ -269,6 +271,7 @@ namespace Scrubble.Game
         public int CoinPickups => coinPickups;
         public int BatSlot => FirstCoinSlot + coinPickups;
         public float PickupSpawnIntervalSeconds => pickupSpawnIntervalSeconds;
+        public int PickupStartBurst => pickupStartBurst;
         public float PickupLifetimeSeconds => pickupLifetimeSeconds;
         public int MaxPickupsOnMap => maxPickupsOnMap;
         public float PickupWarnSeconds => pickupWarnSeconds;
