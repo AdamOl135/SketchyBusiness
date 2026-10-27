@@ -1130,6 +1130,86 @@ MonoBehaviour:
     m_Localized: How wide you see in first person.
     m_Metadata:
       m_Items: []
+  - m_Id: 2104193618796544
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905408
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905409
+    m_Localized: Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905410
+    m_Localized: Quality preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905411
+    m_Localized: Shadow quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905412
+    m_Localized: Anti-aliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905413
+    m_Localized: Render scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905414
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905415
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905416
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905417
+    m_Localized: Custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905418
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905419
+    m_Localized: FXAA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905420
+    m_Localized: MSAA 2x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905421
+    m_Localized: MSAA 4x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905422
+    m_Localized: Lightens or darkens the 3D picture; the menus are not affected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905423
+    m_Localized: Sets shadows, anti-aliasing and render scale together. Changing one of them switches this to Custom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905424
+    m_Localized: Sharper and farther shadows look better but cost speed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905425
+    m_Localized: Smooths jagged edges. MSAA looks best and costs the most; FXAA is cheap and a little soft.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905426
+    m_Localized: Draws the 3D world smaller or larger than the window to trade sharpness for speed. The menus stay sharp.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

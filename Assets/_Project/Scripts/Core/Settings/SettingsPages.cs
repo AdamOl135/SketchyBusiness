@@ -46,6 +46,10 @@ namespace Scrubble.Core
                     result.UiScale = defaults.UiScale;
                     result.ShowFps = defaults.ShowFps;
                     result.QualityLevel = defaults.QualityLevel;
+                    result.Brightness = defaults.Brightness;
+                    result.ShadowQuality = defaults.ShadowQuality;
+                    result.AntiAliasing = defaults.AntiAliasing;
+                    result.RenderScale = defaults.RenderScale;
                     break;
                 case SettingsPage.Audio:
                     result.MasterVolume = defaults.MasterVolume;

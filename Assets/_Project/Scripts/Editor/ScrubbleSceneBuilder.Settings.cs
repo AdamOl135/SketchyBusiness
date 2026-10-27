@@ -71,15 +71,22 @@ namespace Scrubble.EditorTools
             RectTransform graphics = KitScrollPage(kit, "Graphics Page", pages, 6f, out ScrollRect graphicsScroll);
             pageRoots[0] = graphicsScroll.gameObject;
             int row = 0;
+            KitSection(kit, graphics, MatchText.SettingsSectionDisplay);
             StepperControl windowMode = AddStepper(kit, graphics, ref row, MatchText.WindowMode, "SettingsHelpWindowMode");
             StepperControl resolution = AddStepper(kit, graphics, ref row, MatchText.Resolution, "SettingsHelpResolution");
             SwitchControl vsync = AddSwitch(kit, graphics, ref row, MatchText.VSync, "SettingsHelpVSync");
             RectTransform maxFpsRowRect = KitRow(kit, graphics, MatchText.MaxFps, row++, out RectTransform maxFpsHost);
             var maxFpsGroup = maxFpsRowRect.gameObject.AddComponent<CanvasGroup>();
             BarSlider maxFps = KitBarSlider(kit, maxFpsRowRect, maxFpsHost, "SettingsHelpMaxFps", Core.SettingsPages.MinFps, Core.SettingsPages.UnlimitedPosition, wholeNumbers: true);
+            BarSlider brightness = AddSlider(kit, graphics, ref row, MatchText.Brightness, "SettingsHelpBrightness", Core.GraphicsPresets.MinBrightness, Core.GraphicsPresets.MaxBrightness);
             BarSlider uiScale = AddSlider(kit, graphics, ref row, MatchText.UiScale, "SettingsHelpUiScale", 0.8f, 1.2f);
             SwitchControl showFps = AddSwitch(kit, graphics, ref row, MatchText.ShowFps, "SettingsHelpShowFps");
-            StepperControl quality = AddStepper(kit, graphics, ref row, MatchText.Quality, "SettingsHelpQuality");
+            row = 0;
+            KitSection(kit, graphics, MatchText.SettingsSectionQuality);
+            StepperControl qualityPreset = AddStepper(kit, graphics, ref row, MatchText.QualityPreset, "SettingsHelpPreset");
+            StepperControl shadowQuality = AddStepper(kit, graphics, ref row, MatchText.ShadowQuality, "SettingsHelpShadows");
+            StepperControl antiAliasing = AddStepper(kit, graphics, ref row, MatchText.AntiAliasing, "SettingsHelpAntiAliasing");
+            BarSlider renderScale = AddSlider(kit, graphics, ref row, MatchText.RenderScale, "SettingsHelpRenderScale", Core.GraphicsPresets.MinRenderScale, Core.GraphicsPresets.MaxRenderScale);
             firstControls[0] = windowMode;
 
             // Audio
@@ -129,7 +136,8 @@ namespace Scrubble.EditorTools
                 ("pageTitle", pageTitle), ("helpText", help),
                 ("confirmRoot", confirmDim.gameObject), ("confirmText", confirmText), ("confirmYes", yes), ("confirmNo", no),
                 ("windowMode", windowMode), ("resolution", resolution), ("vsync", vsync), ("maxFps", maxFps), ("maxFpsRow", maxFpsGroup),
-                ("uiScale", uiScale), ("showFps", showFps), ("quality", quality),
+                ("uiScale", uiScale), ("showFps", showFps), ("brightness", brightness), ("qualityPreset", qualityPreset),
+                ("shadowQuality", shadowQuality), ("antiAliasing", antiAliasing), ("renderScale", renderScale),
                 ("masterVolume", master), ("musicVolume", music), ("effectsVolume", effects), ("uiVolume", ui),
                 ("mouseSensitivity", mouse), ("stickSensitivity", stick), ("invertY", invertY),
                 ("screenShake", shake), ("firstPersonFov", fov));

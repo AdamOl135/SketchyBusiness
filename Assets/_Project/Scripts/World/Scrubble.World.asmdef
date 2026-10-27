@@ -12,7 +12,8 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.Localization",
-        "Unity.RenderPipelines.Core.Runtime"
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

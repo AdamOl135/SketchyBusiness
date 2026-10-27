@@ -72,6 +72,13 @@ namespace Scrubble.UI
         public static string SettingsHelpDefault => Loc.Get(nameof(SettingsHelpDefault));
         public static string SettingsHints => Loc.Get(nameof(SettingsHints));
         public static string MaxFps => Loc.Get(nameof(MaxFps));
+        public static string SettingsSectionDisplay => Loc.Get(nameof(SettingsSectionDisplay));
+        public static string SettingsSectionQuality => Loc.Get(nameof(SettingsSectionQuality));
+        public static string Brightness => Loc.Get(nameof(Brightness));
+        public static string QualityPreset => Loc.Get(nameof(QualityPreset));
+        public static string ShadowQuality => Loc.Get(nameof(ShadowQuality));
+        public static string AntiAliasing => Loc.Get(nameof(AntiAliasing));
+        public static string RenderScale => Loc.Get(nameof(RenderScale));
         public static string Accessibility => Loc.Get(nameof(Accessibility));
         public static string ShowFps => Loc.Get(nameof(ShowFps));
         public static string ScreenShakeOption => Loc.Get(nameof(ScreenShakeOption));

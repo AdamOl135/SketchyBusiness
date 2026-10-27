@@ -1099,6 +1099,86 @@ MonoBehaviour:
     m_Key: SettingsHelpFieldOfView
     m_Metadata:
       m_Items: []
+  - m_Id: 2104193618796544
+    m_Key: SettingsSectionDisplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905408
+    m_Key: SettingsSectionQuality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905409
+    m_Key: Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905410
+    m_Key: QualityPreset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905411
+    m_Key: ShadowQuality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905412
+    m_Key: AntiAliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905413
+    m_Key: RenderScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905414
+    m_Key: GraphicsPresetLow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905415
+    m_Key: GraphicsPresetMedium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905416
+    m_Key: GraphicsPresetHigh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905417
+    m_Key: GraphicsPresetCustom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905418
+    m_Key: AntiAliasingOff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905419
+    m_Key: AntiAliasingFxaa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905420
+    m_Key: AntiAliasingMsaa2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905421
+    m_Key: AntiAliasingMsaa4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905422
+    m_Key: SettingsHelpBrightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905423
+    m_Key: SettingsHelpPreset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905424
+    m_Key: SettingsHelpShadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905425
+    m_Key: SettingsHelpAntiAliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905426
+    m_Key: SettingsHelpRenderScale
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

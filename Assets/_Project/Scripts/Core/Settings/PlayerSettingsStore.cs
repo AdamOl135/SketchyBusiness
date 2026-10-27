@@ -43,6 +43,14 @@ namespace Scrubble.Core
             PlayerSettings settings = new();
             if (!string.IsNullOrWhiteSpace(json))
                 JsonUtility.FromJsonOverwrite(json, settings);
+            // The old Graphics quality stepper offered the project's two quality levels; Mobile (0) was the light one. It is gone: that choice
+            // becomes the Low preset, and the PC level (-1 or 1) stays what it was.
+            if (settings.QualityLevel == 0)
+            {
+                GraphicsPresets.Apply(settings, GraphicsPreset.Low);
+                settings.QualityLevel = -1;
+            }
+
             settings.Clamp();
             return settings;
         }

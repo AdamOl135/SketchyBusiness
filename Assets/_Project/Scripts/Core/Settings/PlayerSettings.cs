@@ -42,6 +42,15 @@ namespace Scrubble.Core
         /// <summary>UI size multiplier (0.8 to 1.2).</summary>
         public float UiScale = 1f;
 
+        /// <summary>Picture brightness (0.5 to 1.5, 1 = as made); works through the colour grading on the 3D picture.</summary>
+        public float Brightness = 1f;
+        /// <summary>0 Low, 1 Medium, 2 High (the shadows the game shipped with).</summary>
+        public int ShadowQuality = GraphicsPresets.ShadowHigh;
+        /// <summary>0 Off, 1 FXAA, 2 MSAA 2x (what the game shipped with), 3 MSAA 4x.</summary>
+        public int AntiAliasing = GraphicsPresets.AntiAliasingMsaa2;
+        /// <summary>Resolution of the 3D picture relative to the window (0.5 to 1.25); the menus stay sharp.</summary>
+        public float RenderScale = 1f;
+
         /// <summary>Accessibility: camera shake from sabotage (off replaces it with a still screen-edge pulse).</summary>
         public bool ScreenShake = true;
 
@@ -63,6 +72,10 @@ namespace Scrubble.Core
             MouseSensitivity = Mathf.Clamp(MouseSensitivity, 0.25f, 3f);
             StickSensitivity = Mathf.Clamp(StickSensitivity, 0.25f, 3f);
             UiScale = Mathf.Clamp(UiScale, 0.8f, 1.2f);
+            Brightness = Mathf.Clamp(Brightness, GraphicsPresets.MinBrightness, GraphicsPresets.MaxBrightness);
+            ShadowQuality = Mathf.Clamp(ShadowQuality, GraphicsPresets.ShadowLow, GraphicsPresets.ShadowHigh);
+            AntiAliasing = Mathf.Clamp(AntiAliasing, GraphicsPresets.AntiAliasingOff, GraphicsPresets.AntiAliasingMsaa4);
+            RenderScale = Mathf.Clamp(RenderScale, GraphicsPresets.MinRenderScale, GraphicsPresets.MaxRenderScale);
             FrameRateLimit = Mathf.Clamp(FrameRateLimit, 30, 240);
             FirstPersonFov = Mathf.Clamp(FirstPersonFov, 60f, 100f);
             if (!Enum.IsDefined(typeof(FullScreenMode), WindowMode))

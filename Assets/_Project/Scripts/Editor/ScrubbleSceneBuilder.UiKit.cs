@@ -102,6 +102,15 @@ namespace Scrubble.EditorTools
             return row;
         }
 
+        /// <summary>A small accent heading between groups of rows on a page.</summary>
+        private static void KitSection(Kit kit, Transform list, string title)
+        {
+            TMP_Text header = KitText(kit, title, list, title, kit.Style.rowFontSize - 2f, kit.Style.accent, TextAlignmentOptions.BottomLeft);
+            header.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(header, height: 46f);
+            header.margin = new Vector4(26f, 0f, 0f, 4f);
+        }
+
         private static void KitFocus(RectTransform host, RectTransform row, string helpKey) =>
             host.gameObject.AddComponent<SettingFocus>().Configure(helpKey, row);
 

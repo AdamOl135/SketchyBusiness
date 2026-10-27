@@ -61,7 +61,11 @@ namespace Scrubble.UI
         [SerializeField] private CanvasGroup maxFpsRow;
         [SerializeField] private BarSlider uiScale;
         [SerializeField] private SwitchControl showFps;
-        [SerializeField] private StepperControl quality;
+        [SerializeField] private BarSlider brightness;
+        [SerializeField] private StepperControl qualityPreset;
+        [SerializeField] private StepperControl shadowQuality;
+        [SerializeField] private StepperControl antiAliasing;
+        [SerializeField] private BarSlider renderScale;
 
         [Header("Audio")]
         [SerializeField] private BarSlider masterVolume;
@@ -117,6 +121,12 @@ namespace Scrubble.UI
             BindSlider(mouseSensitivity, Multiplier, (s, v) => s.MouseSensitivity = v);
             BindSlider(stickSensitivity, Multiplier, (s, v) => s.StickSensitivity = v);
             BindSlider(uiScale, Percent, (s, v) => s.UiScale = v);
+            BindSlider(brightness, Percent, (s, v) => s.Brightness = v);
+            BindSlider(renderScale, Percent, (s, v) =>
+            {
+                s.RenderScale = v;
+                RefreshPreset(s);
+            });
             BindSlider(firstPersonFov, v => Loc.Format("DegreesValue", Mathf.RoundToInt(v)), (s, v) => s.FirstPersonFov = v);
             BindSlider(maxFps, MaxFpsText, (s, v) => SettingsPages.SetMaxFpsPosition(s, Mathf.RoundToInt(v)));
             BindSwitch(invertY, (s, v) => s.InvertY = v);
@@ -134,7 +144,17 @@ namespace Scrubble.UI
                 s.ResolutionWidth = size.x;
                 s.ResolutionHeight = size.y;
             });
-            quality.Changed += i => Change(s => s.QualityLevel = i - 1);
+            shadowQuality.Changed += i => Change(s =>
+            {
+                s.ShadowQuality = i;
+                RefreshPreset(s);
+            });
+            antiAliasing.Changed += i => Change(s =>
+            {
+                s.AntiAliasing = i;
+                RefreshPreset(s);
+            });
+            qualityPreset.Changed += HandlePresetChosen;
 
             // The volume sliders let you hear the level when you let go of them.
             masterVolume.Released += () => PlaySample(Sfx.PickUp);
@@ -280,7 +300,38 @@ namespace Scrubble.UI
             RefreshMaxFps(settings);
             windowMode.SetValueWithoutNotify(Mathf.Max(0, Array.IndexOf(WindowModes, settings.WindowMode)));
             resolution.SetValueWithoutNotify(Mathf.Max(0, resolutions.IndexOf(new Vector2Int(settings.ResolutionWidth, settings.ResolutionHeight)) + 1));
-            quality.SetValueWithoutNotify(Mathf.Clamp(settings.QualityLevel + 1, 0, Mathf.Max(0, quality.OptionCount - 1)));
+            SetSlider(brightness, settings.Brightness);
+            SetSlider(renderScale, settings.RenderScale);
+            shadowQuality.SetValueWithoutNotify(settings.ShadowQuality);
+            antiAliasing.SetValueWithoutNotify(settings.AntiAliasing);
+            RefreshPreset(settings);
+        }
+
+        // ---------- Quality preset ----------
+
+        /// <summary>
+        /// Shows which preset the shadow, anti-aliasing and render scale options amount to. "Custom" is only in the list while they match no
+        /// preset, so stepping through the presets never lands on it.
+        /// </summary>
+        private void RefreshPreset(PlayerSettings settings)
+        {
+            GraphicsPreset detected = GraphicsPresets.Detect(settings);
+            var labels = new List<string> { Loc.Get("GraphicsPresetLow"), Loc.Get("GraphicsPresetMedium"), Loc.Get("GraphicsPresetHigh") };
+            if (detected == GraphicsPreset.Custom)
+                labels.Add(Loc.Get("GraphicsPresetCustom"));
+            qualityPreset.SetOptions(labels, (int)detected);
+        }
+
+        private void HandlePresetChosen(int index)
+        {
+            if (index > (int)GraphicsPreset.High)
+                return;
+
+            Change(s => GraphicsPresets.Apply(s, (GraphicsPreset)index));
+            shadowQuality.SetValueWithoutNotify(working.ShadowQuality);
+            antiAliasing.SetValueWithoutNotify(working.AntiAliasing);
+            SetSlider(renderScale, working.RenderScale);
+            RefreshPreset(working);
         }
 
         private void FillOptions()
@@ -300,9 +351,9 @@ namespace Scrubble.UI
                 resolutionLabels.Add($"{size.x} × {size.y}");
             resolution.SetOptions(resolutionLabels, 0);
 
-            var qualityLabels = new List<string> { MatchText.DefaultQuality };
-            qualityLabels.AddRange(QualitySettings.names);
-            quality.SetOptions(qualityLabels, 0);
+            shadowQuality.SetOptions(new[] { Loc.Get("GraphicsPresetLow"), Loc.Get("GraphicsPresetMedium"), Loc.Get("GraphicsPresetHigh") }, GraphicsPresets.ShadowHigh);
+            antiAliasing.SetOptions(new[] { Loc.Get("AntiAliasingOff"), Loc.Get("AntiAliasingFxaa"), Loc.Get("AntiAliasingMsaa2"), Loc.Get("AntiAliasingMsaa4") },
+                GraphicsPresets.AntiAliasingMsaa2);
         }
 
         private void BindSlider(BarSlider slider, Func<float, string> format, Action<PlayerSettings, float> set)
