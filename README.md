@@ -112,8 +112,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   Only players still guessing are affected; the drawer and the canvas never are (the drawer does see stink clouds). The host picks
   Sabotage Normal / Low / Off in the lobby. Tunables: `SabotageConfig`. The host keeps a log of who threw at whom
   (`SabotageController.ServerLog`).
-- **Customize** (menu, and the lobby): any RGB colour (R/G/B sliders, hex code, presets) and an accessory, with a
-  3D preview. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be
+- **Customize** (menu, and the lobby): any RGB colour (R/G/B sliders, hex code, presets) and one of 8 accessories (or none): party hat, propeller cap, robot antenna, tiny top hat, glasses, surgical (N95) mask, watch (left wrist) and bow tie; each catalog entry has a socket (head, face, left wrist, chest) on the avatar. The preview turns by itself; drag it with the mouse (or use the right stick) to turn it a full 360 degrees by hand, which stops the spin until the Spin button is pressed. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be
   changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
 - **Settings** (menu and in-game top bar): Audio (master, music, effects, interface), Controls (mouse/stick
   sensitivity, first-person field of view, invert Y), Display (window mode, resolution, vsync, frame rate limit
@@ -162,7 +161,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - **Multiplayer Play Mode:** Window > Multiplayer > Multiplayer Play Mode, enable a virtual player.
 
 Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`, `-ready`, and for testing
-`-color RRGGBB` / `-accessory N` (override the saved look; 0 = none, 1-4 = catalog order).
+`-color RRGGBB` / `-accessory N` (override the saved look; 0 = none, 1-8 = catalog order).
 
 Host lobby settings and custom words are saved to `host-preferences.json` in the persistent data folder.
 Player builds also build the Addressables content the string tables live in (set by Tools > Scrubble > Set Up Localization).

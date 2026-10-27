@@ -4,13 +4,14 @@ using Scrubble.Networking;
 using Scrubble.World;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Scrubble.UI
 {
     /// <summary>
     /// Avatar customisation (main menu and lobby): any RGB colour through R/G/B sliders or a hex code, quick presets,
-    /// and an accessory, with a turning 3D preview. Done saves to <see cref="PlayerSettingsStore"/>; in a match the
+    /// and an accessory, with a 3D preview that turns by itself and can be turned by hand (drag or right stick; the Spin button restarts it). Done saves to <see cref="PlayerSettingsStore"/>; in a match the
     /// match controller forwards the new look to the host.
     /// </summary>
     public sealed class CustomizePanel : MonoBehaviour
@@ -20,6 +21,8 @@ namespace Scrubble.UI
         [SerializeField] private AvatarPreview preview;
         [SerializeField] private RawImage previewImage;
         [SerializeField] private AccessoryCatalog catalog;
+        [Tooltip("Makes the preview turn by itself again after it was turned by hand.")]
+        [SerializeField] private Button spinButton;
 
         [Header("Colour")]
         [SerializeField] private Slider redSlider;
@@ -56,6 +59,7 @@ namespace Scrubble.UI
                 if (button != null)
                     button.onClick.AddListener(Open);
             }
+            spinButton.onClick.AddListener(preview.Spin);
             doneButton.onClick.AddListener(Save);
             cancelButton.onClick.AddListener(Close);
             redSlider.onValueChanged.AddListener(_ => SetFromSliders());
@@ -72,7 +76,19 @@ namespace Scrubble.UI
             color = saved.HasColor ? PlayerAppearance.Unpack(saved.ColorRgb) : (Color32)PlayerColors.For(LocalPlayerId());
             accessory = catalog.IsValid(saved.Accessory) ? saved.Accessory : (byte)0;
             root.SetActive(true);
+            preview.ResetView();
             Refresh();
+        }
+
+        // The right stick turns the preview (the mouse drags it: see PreviewDrag).
+        private void Update()
+        {
+            if (!root.activeSelf || Gamepad.current == null)
+                return;
+
+            float stick = Gamepad.current.rightStick.ReadValue().x;
+            if (Mathf.Abs(stick) > 0.2f)
+                preview.TurnWithStick(stick, Time.unscaledDeltaTime);
         }
 
         public void Close()

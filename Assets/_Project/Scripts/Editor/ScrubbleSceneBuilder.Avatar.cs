@@ -237,12 +237,18 @@ namespace Scrubble.EditorTools
             Transform footLeft = Foot("Foot L", root.transform, -1f, feetMaterial, clawMaterial);
             Transform footRight = Foot("Foot R", root.transform, 1f, feetMaterial, clawMaterial);
             Transform socket = Pivot("Accessory Socket", body, new Vector3(0f, 1.17f, 0.03f));
+            // Sockets for the accessories that are not hats: the face (glasses, a mask), the left wrist (a watch; a child of the arm so it
+            // swings with it) and the chest (a bow tie).
+            Transform faceSocket = Pivot("Face Socket", body, FaceSocketPosition);
+            Transform chestSocket = Pivot("Chest Socket", body, ChestSocketPosition);
+            Transform wristSocket = Pivot("Wrist Socket", armLeft, WristSocketPosition);
+            wristSocket.localRotation = Quaternion.Euler(0f, 0f, WristSocketTilt);
 
             var rig = root.AddComponent<AvatarRig>();
             var animator = root.AddComponent<AvatarAnimator>();
             var eyes = root.AddComponent<ChameleonEyes>();
             Wire(rig, ("body", body), ("leftArm", armLeft), ("rightArm", armRight), ("leftFoot", footLeft), ("rightFoot", footRight),
-                ("accessorySocket", socket));
+                ("accessorySocket", socket), ("faceSocket", faceSocket), ("leftWristSocket", wristSocket), ("chestSocket", chestSocket));
             WireArray(rig, "tintedRenderers", tinted.ToArray());
             WireArray(rig, "accentRenderers", accents.ToArray());
             Wire(animator, ("config", config), ("rig", rig));

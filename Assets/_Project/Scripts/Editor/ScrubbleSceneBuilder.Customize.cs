@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Scrubble.Core;
 using Scrubble.UI;
 using Scrubble.World;
@@ -18,7 +19,7 @@ namespace Scrubble.EditorTools
         private const string PreviewTexturePath = ArtFolder + "/AvatarPreview.renderTexture";
         private const string PreviewLayerName = "Preview";
 
-        /// <summary>Builds the four starter accessories (always in this order: never reorder, only append).</summary>
+        /// <summary>Builds the accessories (always in this order: never reorder, only append): four hats, then glasses, a mask, a watch and a bow tie.</summary>
         private static AccessoryCatalog BuildAccessories()
         {
             if (!AssetDatabase.IsValidFolder(AccessoryFolder))
@@ -33,7 +34,7 @@ namespace Scrubble.EditorTools
             Material black = ToonMaterial("Toon_TopHat", new Color(0.12f, 0.12f, 0.14f), outline: 0.012f);
             Mesh cone = SaveMesh(ConeMesh.Create(0.11f, 0.3f), ArtFolder + "/Cone.asset");
 
-            var entries = new[]
+            var entries = new List<AccessoryCatalog.Entry>
             {
                 SaveAccessory("party_hat", "Party hat", hat =>
                 {
@@ -65,21 +66,22 @@ namespace Scrubble.EditorTools
                     Piece(PrimitiveType.Cylinder, hat, new Vector3(0f, 0.035f, 0f), Vector3.zero, new Vector3(0.185f, 0.02f, 0.185f), capRed);
                 })
             };
+            entries.AddRange(BuildPlaceAccessories());
 
             var catalog = LoadOrCreate<AccessoryCatalog>(AccessoryCatalogPath);
-            catalog.SetEntries(entries);
+            catalog.SetEntries(entries.ToArray());
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
 
-        private static AccessoryCatalog.Entry SaveAccessory(string id, string displayName, Action<Transform> build)
+        private static AccessoryCatalog.Entry SaveAccessory(string id, string displayName, Action<Transform> build, AccessorySocket socket = AccessorySocket.Head)
         {
             var root = new GameObject(displayName);
             build(root.transform);
             string path = $"{AccessoryFolder}/{id}.prefab";
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
-            return new AccessoryCatalog.Entry { Id = id, DisplayName = displayName, Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path) };
+            return new AccessoryCatalog.Entry { Id = id, DisplayName = displayName, Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path), Socket = socket };
         }
 
         /// <summary>A primitive without a collider, positioned, rotated and scaled under <paramref name="parent"/>.</summary>
@@ -158,7 +160,7 @@ namespace Scrubble.EditorTools
             Stretch(dim.rectTransform);
             Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
             box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            box.rectTransform.sizeDelta = new Vector2(980f, 600f);
+            box.rectTransform.sizeDelta = new Vector2(980f, 700f);
             AddVerticalLayout(box.gameObject, 24, 12f);
             Size(CreateText("Title", box.transform, MatchText.Customize, 34f, FontStyles.Bold), height: 44f);
 
@@ -167,8 +169,16 @@ namespace Scrubble.EditorTools
             columnLayout.childForceExpandHeight = true;
             Size(columns, flexibleHeight: 1f);
 
-            RawImage previewImage = CreateRawImage("Preview", columns, false);
+            // The preview picture (drag it to turn the character) with the Spin button under it.
+            RectTransform previewColumn = CreateRect("Preview Column", columns);
+            AddVerticalLayout(previewColumn.gameObject, 0, 8f);
+            Size(previewColumn, 400f);
+            RawImage previewImage = CreateRawImage("Preview", previewColumn, true);
             Size(previewImage, 400f, 400f);
+            var drag = previewImage.gameObject.AddComponent<PreviewDrag>();
+            Wire(drag, ("preview", preview));
+            Button spin = CreateTextButton("Spin", previewColumn, MatchText.Spin, Vector2.zero, 20f);
+            Size(spin, height: 44f);
 
             RectTransform controls = CreateRect("Controls", columns);
             AddVerticalLayout(controls.gameObject, 0, 10f);
@@ -202,7 +212,7 @@ namespace Scrubble.EditorTools
             grid.spacing = new Vector2(8f, 8f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
-            Size(accessories, height: 2 * 52f);
+            Size(accessories, height: 3 * 52f);
             Button accessoryTemplate = CreateTextButton("Accessory Template", accessories, "-", Vector2.zero, 18f);
 
             RectTransform buttons = CreateRect("Buttons", box.transform);
@@ -217,7 +227,7 @@ namespace Scrubble.EditorTools
                 ("redSlider", red), ("greenSlider", green), ("blueSlider", blue),
                 ("redValue", redValue), ("greenValue", greenValue), ("blueValue", blueValue),
                 ("hexField", hex), ("swatch", swatch), ("presetTemplate", presetTemplate),
-                ("accessoryTemplate", accessoryTemplate), ("doneButton", done), ("cancelButton", cancel));
+                ("accessoryTemplate", accessoryTemplate), ("spinButton", spin), ("doneButton", done), ("cancelButton", cancel));
             WireArray(panel, "openButtons", openButtons);
             AddFocusRoot(dim.gameObject, 30, modal: true, first: red, cancel: cancel);
         }

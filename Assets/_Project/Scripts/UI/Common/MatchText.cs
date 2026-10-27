@@ -88,6 +88,7 @@ namespace Scrubble.UI
         public static string Colour => Loc.Get(nameof(Colour));
         public static string Accessory => Loc.Get(nameof(Accessory));
         public static string NoAccessory => Loc.Get(nameof(NoAccessory));
+        public static string Spin => Loc.Get(nameof(Spin));
         public static string Done => Loc.Get(nameof(Done));
 
         // Static labels in the generated scenes.

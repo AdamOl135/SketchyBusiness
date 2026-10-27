@@ -62,8 +62,7 @@ namespace Scrubble.World
 
         private void ShowAccessory(AvatarRig rig)
         {
-            Transform socket = rig.AccessorySocket;
-            if (socket == null)
+            if (rig.AccessorySocket == null)
                 return;
 
             AccessoryCatalog.Entry entry = default;
@@ -72,7 +71,16 @@ namespace Scrubble.World
             bool wanted = accessory > 0 && catalog.TryGet((byte)accessory, out entry) && entry.Prefab != null;
             accessoryName = wanted ? (string.IsNullOrEmpty(entry.DisplayName) ? entry.Id : entry.DisplayName) : "None";
 
-            Transform existing = socket.Find(AccessoryObjectName);
+            // The previous accessory may sit on any of the sockets.
+            Transform existing = null;
+            foreach (Transform child in rig.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == AccessoryObjectName)
+                {
+                    existing = child;
+                    break;
+                }
+            }
             if (existing != null && shownAccessory == accessory)
                 return;
 
@@ -82,6 +90,7 @@ namespace Scrubble.World
             if (!wanted)
                 return;
 
+            Transform socket = rig.SocketFor(entry.Socket);
             var instance = (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(entry.Prefab, socket);
             instance.name = AccessoryObjectName;
             instance.transform.localPosition = Vector3.zero;

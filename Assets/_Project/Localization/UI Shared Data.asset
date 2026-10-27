@@ -975,6 +975,10 @@ MonoBehaviour:
     m_Key: CreditsBody
     m_Metadata:
       m_Items: []
+  - m_Id: 2079889980121088
+    m_Key: Spin
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

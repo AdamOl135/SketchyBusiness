@@ -16,12 +16,32 @@ MonoBehaviour:
   - Id: party_hat
     DisplayName: Party hat
     Prefab: {fileID: 8019390015562430253, guid: 15393f3a1db2d254b84246e97ab13c67, type: 3}
+    Socket: 0
   - Id: propeller_cap
     DisplayName: Propeller cap
     Prefab: {fileID: 5239013968433558896, guid: 399854b869279bf4fab8eab8e35c3d32, type: 3}
+    Socket: 0
   - Id: robot_antenna
     DisplayName: Robot antenna
     Prefab: {fileID: 2359887570835804150, guid: 45121b7f49305bd4da1cdf1481fa310b, type: 3}
+    Socket: 0
   - Id: top_hat
     DisplayName: Tiny top hat
     Prefab: {fileID: 8211789593310323067, guid: 051e317d97adb614084117c86043cbae, type: 3}
+    Socket: 0
+  - Id: glasses
+    DisplayName: Glasses
+    Prefab: {fileID: 2753469431345836109, guid: 2aad2c640b0244e45a8623ad070d4fd3, type: 3}
+    Socket: 1
+  - Id: n95_mask
+    DisplayName: Surgical mask
+    Prefab: {fileID: 5500452605325636711, guid: 3bfef06627119b344868d2a8415c0643, type: 3}
+    Socket: 1
+  - Id: watch
+    DisplayName: Watch
+    Prefab: {fileID: 4908289640422819783, guid: 1ced4bbdb2d41a344bee02fe6ba5d7ef, type: 3}
+    Socket: 2
+  - Id: bow_tie
+    DisplayName: Bow tie
+    Prefab: {fileID: 980123128762265046, guid: 8877ae642aa45064e8286b0814c86d26, type: 3}
+    Socket: 3

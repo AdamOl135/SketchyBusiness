@@ -57,10 +57,14 @@ namespace Scrubble.World
                 Object.Destroy(accessoryInstance);
             accessoryInstance = null;
 
-            if (catalog == null || rig.AccessorySocket == null || !catalog.TryGet(accessory, out AccessoryCatalog.Entry entry) || entry.Prefab == null)
+            if (catalog == null || !catalog.TryGet(accessory, out AccessoryCatalog.Entry entry) || entry.Prefab == null)
                 return;
 
-            accessoryInstance = Object.Instantiate(entry.Prefab, rig.AccessorySocket, false);
+            Transform socket = rig.SocketFor(entry.Socket);
+            if (socket == null)
+                return;
+
+            accessoryInstance = Object.Instantiate(entry.Prefab, socket, false);
             SetLayer(accessoryInstance.transform, rig.gameObject.layer);
         }
 
