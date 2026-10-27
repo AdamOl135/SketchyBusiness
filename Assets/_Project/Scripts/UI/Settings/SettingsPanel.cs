@@ -47,6 +47,9 @@ namespace Scrubble.UI
         [Tooltip("The control the controller lands on when a page is opened.")]
         [SerializeField] private Selectable[] firstControls;
 
+        [Tooltip("The list the Resolution and Language rows open.")]
+        [SerializeField] private ListPickerPopup picker;
+
         [Header("Reset confirmation")]
         [SerializeField] private GameObject confirmRoot;
         [SerializeField] private TMP_Text confirmText;
@@ -55,7 +58,7 @@ namespace Scrubble.UI
 
         [Header("Graphics")]
         [SerializeField] private StepperControl windowMode;
-        [SerializeField] private StepperControl resolution;
+        [SerializeField] private ListPickerControl resolution;
         [SerializeField] private SwitchControl vsync;
         [SerializeField] private BarSlider maxFps;
         [SerializeField] private CanvasGroup maxFpsRow;
@@ -79,6 +82,7 @@ namespace Scrubble.UI
         [SerializeField] private SwitchControl invertY;
 
         [Header("Gameplay")]
+        [SerializeField] private ListPickerControl language;
         [SerializeField] private SwitchControl screenShake;
         [SerializeField] private BarSlider firstPersonFov;
 
@@ -86,11 +90,16 @@ namespace Scrubble.UI
         private PlayerSettings working;
         private SettingsPage page;
 
-        private void OnEnable() => SettingFocus.Focused += ShowHelp;
+        private void OnEnable()
+        {
+            SettingFocus.Focused += ShowHelp;
+            Loc.LanguageChanged += RefreshLanguage;
+        }
 
         private void OnDisable()
         {
             SettingFocus.Focused -= ShowHelp;
+            Loc.LanguageChanged -= RefreshLanguage;
             if (root != null && root.activeSelf)
             {
                 IsOpen = false;
@@ -144,6 +153,7 @@ namespace Scrubble.UI
                 s.ResolutionWidth = size.x;
                 s.ResolutionHeight = size.y;
             });
+            language.Changed += i => Change(s => s.Language = LanguageChoice.Codes[Mathf.Clamp(i, 0, LanguageChoice.Codes.Length - 1)]);
             shadowQuality.Changed += i => Change(s =>
             {
                 s.ShadowQuality = i;
@@ -176,6 +186,7 @@ namespace Scrubble.UI
 
         public void Close()
         {
+            picker.Close();
             confirmRoot.SetActive(false);
             root.SetActive(false);
             IsOpen = false;
@@ -208,13 +219,15 @@ namespace Scrubble.UI
 
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (confirmRoot.activeSelf)
+                if (picker.IsOpen)
+                    picker.Close();
+                else if (confirmRoot.activeSelf)
                     HideConfirm();
                 else
                     Close();
                 return;
             }
-            if (confirmRoot.activeSelf)
+            if (confirmRoot.activeSelf || picker.IsOpen)
                 return;
 
             int step = 0;
@@ -234,6 +247,7 @@ namespace Scrubble.UI
 
         private void ShowPage(SettingsPage target)
         {
+            picker.Close();
             page = target;
             for (int i = 0; i < pageRoots.Length; i++)
             {
@@ -300,6 +314,7 @@ namespace Scrubble.UI
             RefreshMaxFps(settings);
             windowMode.SetValueWithoutNotify(Mathf.Max(0, Array.IndexOf(WindowModes, settings.WindowMode)));
             resolution.SetValueWithoutNotify(Mathf.Max(0, resolutions.IndexOf(new Vector2Int(settings.ResolutionWidth, settings.ResolutionHeight)) + 1));
+            language.SetValueWithoutNotify(Mathf.Max(0, LanguageChoice.IndexOf(LanguageChoice.Resolve(settings.Language, Application.systemLanguage))));
             SetSlider(brightness, settings.Brightness);
             SetSlider(renderScale, settings.RenderScale);
             shadowQuality.SetValueWithoutNotify(settings.ShadowQuality);
@@ -334,6 +349,22 @@ namespace Scrubble.UI
             RefreshPreset(working);
         }
 
+        /// <summary>
+        /// The language was switched (by the Language row or at start-up): texts that code fills in are written again in the new language;
+        /// the fixed labels follow on their own (<see cref="LocalizedText"/>).
+        /// </summary>
+        private void RefreshLanguage()
+        {
+            FillOptions();
+            if (working != null)
+                Show(working);
+            if (root != null && root.activeSelf)
+            {
+                pageTitle.text = Loc.Get(PageKeys[(int)page]);
+                helpText.text = Loc.Get("SettingsHelpDefault");
+            }
+        }
+
         private void FillOptions()
         {
             windowMode.SetOptions(new[] { MatchText.WindowBorderless, MatchText.WindowFullscreen, MatchText.WindowWindowed }, 0);
@@ -351,6 +382,7 @@ namespace Scrubble.UI
                 resolutionLabels.Add($"{size.x} × {size.y}");
             resolution.SetOptions(resolutionLabels, 0);
 
+            language.SetOptions(LanguageChoice.NativeNames, 0);
             shadowQuality.SetOptions(new[] { Loc.Get("GraphicsPresetLow"), Loc.Get("GraphicsPresetMedium"), Loc.Get("GraphicsPresetHigh") }, GraphicsPresets.ShadowHigh);
             antiAliasing.SetOptions(new[] { Loc.Get("AntiAliasingOff"), Loc.Get("AntiAliasingFxaa"), Loc.Get("AntiAliasingMsaa2"), Loc.Get("AntiAliasingMsaa4") },
                 GraphicsPresets.AntiAliasingMsaa2);

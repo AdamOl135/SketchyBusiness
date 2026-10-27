@@ -137,6 +137,73 @@ namespace Scrubble.EditorTools
             return stepper;
         }
 
+        /// <summary>
+        /// A "pick from a list" choice in the row: the current option and a down arrow; the popup it opens is wired by the caller
+        /// (<see cref="KitPickerPopup"/>, one per screen).
+        /// </summary>
+        private static ListPickerControl KitListPicker(Kit kit, RectTransform row, RectTransform host, string helpKey)
+        {
+            SettingsStyle style = kit.Style;
+            GameObject frame = KitFrame(kit, host);
+            Image back = KitPanel("Back", host, style.controlBack, raycastTarget: true);
+            Stretch(back.rectTransform);
+
+            TMP_Text value = KitText(kit, "Value", host, string.Empty, style.rowFontSize - 2f, style.text, TextAlignmentOptions.Center);
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+            value.overflowMode = TextOverflowModes.Ellipsis;
+            Place(value.rectTransform, Vector2.zero, Vector2.one, 24f, 0f, 70f, 0f);
+
+            // The stepper's ">" turned to point down.
+            RectTransform arrowHost = CreateRect("Arrow", host);
+            arrowHost.anchorMin = arrowHost.anchorMax = new Vector2(1f, 0.5f);
+            arrowHost.pivot = new Vector2(0.5f, 0.5f);
+            arrowHost.sizeDelta = new Vector2(48f, 48f);
+            arrowHost.anchoredPosition = new Vector2(-36f, 0f);
+            arrowHost.localRotation = Quaternion.Euler(0f, 0f, -90f);
+            TMP_Text arrow = KitText(kit, "Symbol", arrowHost, ">", 36f, style.accent, TextAlignmentOptions.Center);
+            Stretch(arrow.rectTransform);
+
+            var picker = host.gameObject.AddComponent<ListPickerControl>();
+            picker.targetGraphic = back;
+            picker.transition = UnityEngine.UI.Selectable.Transition.None;
+            Wire(picker, ("valueText", value), ("focusFrame", frame));
+            KitFocus(host, row, helpKey);
+            return picker;
+        }
+
+        /// <summary>
+        /// The list a <see cref="ListPickerControl"/> opens (inactive until then): a full-screen click catcher with the list panel on it, drawn
+        /// over the page, with its own <see cref="FocusRoot"/> so the controller moves in the list while it is open.
+        /// </summary>
+        private static ListPickerPopup KitPickerPopup(Kit kit, Transform parent)
+        {
+            SettingsStyle style = kit.Style;
+            Image catcher = CreateImage("Picker Popup", parent, Color.clear);
+            Stretch(catcher.rectTransform);
+            var blocker = catcher.gameObject.AddComponent<Button>();
+            blocker.targetGraphic = catcher;
+            blocker.transition = UnityEngine.UI.Selectable.Transition.None;
+            blocker.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            Image frame = KitPanel("Panel", catcher.transform, style.panelBorder, raycastTarget: true);
+            Image body = KitPanel("Body", frame.transform, style.controlBack);
+            Stretch(body.rectTransform, 4f);
+            RectTransform content = KitScrollPage(kit, "List", body.transform, ListPickerPopup.ItemSpacing, out ScrollRect scroll);
+            Stretch((RectTransform)scroll.transform, 6f);
+
+            GlowButton template = KitButton(kit, "Option", content, string.Empty, highlight: false, fontSize: style.rowFontSize - 2f);
+            Size(template.targetGraphic.rectTransform, height: ListPickerPopup.ItemHeight);
+            template.gameObject.AddComponent<ScrollOnSelect>();
+            template.gameObject.SetActive(false);
+
+            var popup = catcher.gameObject.AddComponent<ListPickerPopup>();
+            AddFocusRoot(catcher.gameObject, 32, modal: true, cancel: blocker);
+            Wire(popup, ("style", style), ("blocker", blocker), ("panel", frame.rectTransform), ("scroll", scroll), ("itemTemplate", template),
+                ("focusRoot", catcher.GetComponent<FocusRoot>()));
+            catcher.gameObject.SetActive(false);
+            return popup;
+        }
+
         private static Button StepperArrow(Kit kit, RectTransform host, string name, string symbol, bool left)
         {
             Image hit = CreateImage(name, host, Color.clear);

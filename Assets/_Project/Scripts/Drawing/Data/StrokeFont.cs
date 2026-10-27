@@ -5,8 +5,8 @@ namespace Scrubble.Drawing
 {
     /// <summary>
     /// A tiny handwriting font made of pen strokes, so text can be written onto the canvas stroke by stroke like a drawer would
-    /// (the title screen writes "Welcome!"). Each glyph is a list of polylines in a box that is 1 high (baseline 0, capitals and tall letters
-    /// up to 1, lower case up to 0.5), written in the order they would be drawn. Only the letters the game needs are defined; anything
+    /// (the title screen writes "Welcome!" or "Willkommen!"). Each glyph is a list of polylines in a box that is 1 high (baseline 0, capitals and tall letters
+    /// up to 1, lower case up to 0.5), written in the order they would be drawn. Only the letters the game needs are defined (the greeting in each interface language); anything
     /// else is skipped.
     /// </summary>
     public static class StrokeFont
@@ -64,6 +64,9 @@ namespace Scrubble.Drawing
             return strokes;
         }
 
+        /// <summary>Whether <paramref name="letter"/> can be written (spaces are handled by the layout; other characters are skipped).</summary>
+        public static bool HasGlyph(char letter) => TryGlyph(letter, out _);
+
         private static bool TryGlyph(char letter, out Glyph glyph)
         {
             switch (letter)
@@ -114,6 +117,22 @@ namespace Scrubble.Drawing
                     glyph = new Glyph(0.68f, stem);
                     return true;
                 }
+                case 'i':
+                    glyph = new Glyph(0.1f, new List<List<Vector2>> { new() { P(0.05f, 0.5f), P(0.05f, 0f) }, new() { P(0.05f, 0.74f), P(0.05f, 0.75f) } });
+                    return true;
+                case 'n':
+                {
+                    var stem = One(P(0f, 0.5f), P(0f, 0f));
+                    var arch = new List<Vector2>();
+                    Arc(arch, P(0.17f, 0.31f), 0.17f, 0.19f, 180f, 0f);
+                    arch.Add(P(0.34f, 0f));
+                    stem.Add(arch);
+                    glyph = new Glyph(0.34f, stem);
+                    return true;
+                }
+                case 'k':
+                    glyph = new Glyph(0.34f, new List<List<Vector2>> { new() { P(0.02f, 1f), P(0.02f, 0f) }, new() { P(0.32f, 0.5f), P(0.02f, 0.2f), P(0.34f, 0f) } });
+                    return true;
                 case '!':
                     glyph = new Glyph(0.1f, new List<List<Vector2>> { new() { P(0.05f, 1f), P(0.05f, 0.3f) }, new() { P(0.05f, 0.04f), P(0.05f, 0.05f) } });
                     return true;

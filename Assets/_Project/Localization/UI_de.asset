@@ -1,0 +1,1251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: 3ac38f2044f1efc4d8d7293b0f8f4465, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2097836032
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139200
+    m_Localized: Warte darauf, dass der Host startet...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139201
+    m_Localized: Bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2169139202
+    m_Localized: Nicht bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333504
+    m_Localized: Ich bin bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333505
+    m_Localized: Nicht bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333506
+    m_Localized: Spiel starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333507
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333508
+    m_Localized: Zeichnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333509
+    m_Localized: Erraten!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333510
+    m_Localized: "W\xE4hle ein Wort zum Zeichnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333511
+    m_Localized: "Zur\xFCck zur Lobby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333512
+    m_Localized: Spiel vorbei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333513
+    m_Localized: Saboteur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333514
+    m_Localized: Niemand hat in diesem Zug Punkte bekommen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333515
+    m_Localized: ' (Zeichner)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333516
+    m_Localized: Verlassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333517
+    m_Localized: "Lobby schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333518
+    m_Localized: "Die Lobby f\xFCr alle schlie\xDFen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333519
+    m_Localized: "Das Spiel f\xFCr alle beenden?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333520
+    m_Localized: Das Spiel verlassen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333521
+    m_Localized: Ja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333522
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333523
+    m_Localized: Kopieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333524
+    m_Localized: Kopiert!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333525
+    m_Localized: Beitrittscode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333526
+    m_Localized: "Freunde au\xDFerhalb deines Netzwerks brauchen eine Portweiterleitung f\xFCr Port {0} auf diesen PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333527
+    m_Localized: "Nur eigene W\xF6rter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333528
+    m_Localized: Chatfilter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333529
+    m_Localized: "Eigene W\xF6rter (durch Komma getrennt)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333530
+    m_Localized: "{0} eigene W\xF6rter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333531
+    m_Localized: Tipp oder Nachricht...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333532
+    m_Localized: Senden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333533
+    m_Localized: "Linker Stick: laufen  \xB7  L3: sprinten  \xB7  A: springen  \xB7  Rechter Stick: umsehen  \xB7  D-Pad hoch halten: Emotes  \xB7  D-Pad runter: Panels  \xB7  Start: Men\xFC  \xB7  View: Hilfe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333534
+    m_Localized: "WASD: laufen  \xB7  Shift: sprinten  \xB7  Leertaste: springen  \xB7  Maus: umsehen  \xB7  Mausrad: Zoom  \xB7  T halten: Emotes  \xB7  Tab: Mauszeiger  \xB7  Enter: Chat  \xB7  Esc: Men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333535
+    m_Localized: (!)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333536
+    m_Localized: '{0} ms'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333537
+    m_Localized: Rechte Maustaste halten zum Zielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333538
+    m_Localized: LT halten zum Zielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333539
+    m_Localized: "Linksklick: werfen  \xB7  G: wegstecken  \xB7  Rechte Maustaste halten: zielen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333540
+    m_Localized: "RT: werfen  \xB7  D-Pad links: wegstecken  \xB7  LT halten: zielen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333541
+    m_Localized: Wurfbereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333542
+    m_Localized: "Dr\xFCck R zum Abwischen!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333543
+    m_Localized: "Dr\xFCck Y zum Abwischen!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333544
+    m_Localized: '[E] Aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333545
+    m_Localized: '[X] Aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333546
+    m_Localized: "H\xE4nde voll (G zum Wegstecken)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333547
+    m_Localized: Nutze sie, sobald du das Wort erraten hast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333548
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333549
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333550
+    m_Localized: Barrierefreiheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333551
+    m_Localized: Bildschirmwackeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333552
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2173333553
+    m_Localized: Steuerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527808
+    m_Localized: Anzeige
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527809
+    m_Localized: "Gesamtlautst\xE4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527810
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527811
+    m_Localized: Effekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527812
+    m_Localized: "Oberfl\xE4che"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527813
+    m_Localized: Mausempfindlichkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527814
+    m_Localized: Vertikale Blickrichtung umkehren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527815
+    m_Localized: Stick-Empfindlichkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527816
+    m_Localized: Fenstermodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527817
+    m_Localized: Vollbild (rahmenlos)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527818
+    m_Localized: Vollbild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527819
+    m_Localized: Fenster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527820
+    m_Localized: "Aufl\xF6sung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527821
+    m_Localized: Nativ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527822
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527823
+    m_Localized: "Grafikqualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527824
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527825
+    m_Localized: "UI-Gr\xF6\xDFe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527826
+    m_Localized: Anpassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527827
+    m_Localized: Farbe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527828
+    m_Localized: "Zubeh\xF6r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527829
+    m_Localized: Keins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527830
+    m_Localized: Fertig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527831
+    m_Localized: Host wird gestartet...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527832
+    m_Localized: Verbinde mit {0}...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527833
+    m_Localized: Verbinde...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527834
+    m_Localized: "Gib einen g\xFCltigen Beitrittscode oder eine IP-Adresse ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527835
+    m_Localized: Noch keine Spiele in deinem Netzwerk gefunden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527836
+    m_Localized: Spiele in deinem Netzwerk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527837
+    m_Localized: 'Sabotage: Normal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527838
+    m_Localized: 'Sabotage: Wenig'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527839
+    m_Localized: 'Sabotage: Aus'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527840
+    m_Localized: Runden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527841
+    m_Localized: Zeichenzeit (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527842
+    m_Localized: Wahlzeit (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527843
+    m_Localized: Wortauswahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527844
+    m_Localized: Hinweise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527845
+    m_Localized: Max. Spieler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527846
+    m_Localized: Rundenintro (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527847
+    m_Localized: Ergebnisse (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527848
+    m_Localized: Spielende (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527849
+    m_Localized: "Mindestens 2 Spieler n\xF6tig."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527850
+    m_Localized: Warte, bis alle bereit sind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527851
+    m_Localized: "F\xFCge mindestens {0} eigene W\xF6rter hinzu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527852
+    m_Localized: "Zu wenige Spieler zum Weiterspielen. Zur\xFCck in der Lobby."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527853
+    m_Localized: Der Host hat das Spiel beendet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527854
+    m_Localized: Runde {0} von {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527855
+    m_Localized: "{0} w\xE4hlt ein Wort..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527856
+    m_Localized: 'Dein Wort: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527857
+    m_Localized: Kein Wort in diesem Zug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527858
+    m_Localized: 'Das Wort war: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527859
+    m_Localized: Alle haben es erraten!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527860
+    m_Localized: Die Zeit ist um!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527861
+    m_Localized: '{0} hat das Spiel verlassen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527862
+    m_Localized: '{0} Pkt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527863
+    m_Localized: "{0}. {1}  \u2014  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527864
+    m_Localized: "Tomaten {0}  \xB7  Sch\xFCttelbomben {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527865
+    m_Localized: "Tomaten {0} (+{1})  \xB7  Sch\xFCttelbomben {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527866
+    m_Localized: "Du tr\xE4gst 1 Tomate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527867
+    m_Localized: "Du tr\xE4gst {0} Tomaten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527868
+    m_Localized: "N\xE4chster Wurf in {0:0.0} s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527869
+    m_Localized: Noch nicht!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527870
+    m_Localized: "Keine Sch\xFCttelbomben mehr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527871
+    m_Localized: Keine Tomaten mehr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527872
+    m_Localized: Sabotage ist aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527873
+    m_Localized: "[gel\xF6st]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527874
+    m_Localized: '{0} ist beigetreten.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527875
+    m_Localized: '{0} ist gegangen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527876
+    m_Localized: '{0} hat das Wort erraten!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527877
+    m_Localized: '{0} hat das Wort erraten! (+{1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527878
+    m_Localized: Du bist nah dran!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527879
+    m_Localized: Langsamer! Du schickst Nachrichten zu schnell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527880
+    m_Localized: Du darfst das Wort nicht verraten!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527881
+    m_Localized: Das Wort war <b>{0}</b>.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527882
+    m_Localized: Jemand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527883
+    m_Localized: Spieler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527884
+    m_Localized: Chat & Tipps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527885
+    m_Localized: Radierer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527886
+    m_Localized: Leeren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527887
+    m_Localized: Scrubble With Friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527888
+    m_Localized: Dein Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527889
+    m_Localized: Beitrittscode oder IP-Adresse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527890
+    m_Localized: K7Q2M-9XA3B oder 192.168.1.20:7777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527891
+    m_Localized: Beitreten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527892
+    m_Localized: Spiel hosten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527893
+    m_Localized: "oder gib deine \xF6ffentliche IP ein"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527894
+    m_Localized: Pizza, Rakete, Spukhaus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527895
+    m_Localized: Bist du sicher?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527896
+    m_Localized: zeichnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527897
+    m_Localized: erraten!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527898
+    m_Localized: (im Spiel)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527899
+    m_Localized: Du hast die Sitzung verlassen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527900
+    m_Localized: Der Host ist gegangen. Die Sitzung wurde beendet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527901
+    m_Localized: Der Host nutzt eine andere Spielversion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527902
+    m_Localized: Die Lobby ist voll.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527903
+    m_Localized: Der Host hat die Verbindung abgelehnt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527904
+    m_Localized: Der Host hat dich aus der Lobby entfernt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527905
+    m_Localized: Der Host hat dich aus dieser Lobby ausgeschlossen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527906
+    m_Localized: Du bist bereits in dieser Lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527907
+    m_Localized: Der Host hat die Lobby geschlossen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527908
+    m_Localized: Die Sitzung konnte nicht gestartet werden. Wird der Port schon verwendet?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527909
+    m_Localized: "Verbindung fehlgeschlagen. Pr\xFCfe den Code und ob der Host l\xE4uft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2177527910
+    m_Localized: Verbindung zum Host getrennt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387168497664
+    m_Localized: Raus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745647411200
+    m_Localized: 'Ansicht: Dritte Person'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325760
+    m_Localized: 'Ansicht: Ego-Perspektive'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325761
+    m_Localized: Pausiert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325762
+    m_Localized: Fortsetzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325763
+    m_Localized: Bildratenlimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745710325764
+    m_Localized: Sichtfeld (Ego-Perspektive)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520064
+    m_Localized: '{0} FPS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165745714520065
+    m_Localized: "{0}\xB0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175352956575744
+    m_Localized: Tomate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490304
+    m_Localized: Kackhaufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490305
+    m_Localized: "Sch\xFCttelbombe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490306
+    m_Localized: "Schl\xE4ger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490307
+    m_Localized: '[E] Kackhaufen aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490308
+    m_Localized: "[E] Schl\xE4ger aufheben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490309
+    m_Localized: '[X] Kackhaufen aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490310
+    m_Localized: "[X] Schl\xE4ger aufheben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490311
+    m_Localized: "Linksklick: Schl\xE4ger schwingen  \xB7  G: fallen lassen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490312
+    m_Localized: "RT: Schl\xE4ger schwingen  \xB7  D-Pad links: fallen lassen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490313
+    m_Localized: Keine Kackhaufen mehr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175353019490314
+    m_Localized: "Du h\xE4ltst den Schl\xE4ger nicht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 242150968123392
+    m_Localized: 'Karte: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 242151026843648
+    m_Localized: "Zuf\xE4llig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270601582272512
+    m_Localized: "F\xFCllen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904651411456
+    m_Localized: Nadel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326016
+    m_Localized: Serum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326017
+    m_Localized: "[E] Sch\xFCttelbombe aufheben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326018
+    m_Localized: "[X] Sch\xFCttelbombe aufheben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326019
+    m_Localized: '[E] Schlafnadel aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326020
+    m_Localized: '[X] Schlafnadel aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326021
+    m_Localized: '[E] Das lila Serum aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326022
+    m_Localized: '[X] Das lila Serum aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326023
+    m_Localized: Keine Nadeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326024
+    m_Localized: Kein Serum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326025
+    m_Localized: Das Serum wirkt bereits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326026
+    m_Localized: "Linksklick: Nadel stechen (nah rangehen)  \xB7  G: wegstecken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326027
+    m_Localized: "RT: Nadel stechen (nah rangehen)  \xB7  D-Pad links: wegstecken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326028
+    m_Localized: "Linksklick: das lila Serum trinken  \xB7  G: wegstecken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326029
+    m_Localized: "RT: das lila Serum trinken  \xB7  D-Pad links: wegstecken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326030
+    m_Localized: "So stark! Dr\xFCck E neben einem Spieler, um ihn zu packen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904714326031
+    m_Localized: "So stark! Dr\xFCck X neben einem Spieler, um ihn zu packen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520320
+    m_Localized: "Linksklick: weit werfen  \xB7  E: absetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285904718520321
+    m_Localized: "RT: weit werfen  \xB7  X: absetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336373063081984
+    m_Localized: FPS-Anzeige
+    m_Metadata:
+      m_Items: []
+  - m_Id: 570408595087360
+    m_Localized: Unbegrenzte Bildrate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521304604672
+    m_Localized: Hallo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130624
+    m_Localized: Lachen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130625
+    m_Localized: Liebe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130626
+    m_Localized: Jubel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130627
+    m_Localized: Traurig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130628
+    m_Localized: "W\xFCtend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130629
+    m_Localized: "H\xE4?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 974521359130630
+    m_Localized: Tanzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 989099426045952
+    m_Localized: Errate das Wort, um Dinge aufzuheben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 989099501543424
+    m_Localized: "Leere H\xE4nde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020874231808
+    m_Localized: MISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340672
+    m_Localized: "Sammle {0} M\xFCnzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340673
+    m_Localized: Triff {0} Spieler mit Kackhaufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340674
+    m_Localized: Triff {0} Spieler mit Tomaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340675
+    m_Localized: "Triff {0} Spieler mit dem Schl\xE4ger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340676
+    m_Localized: "Sto\xDF einen Spieler ins Wasser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340677
+    m_Localized: "Sto\xDF {0} Spieler ins Wasser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340678
+    m_Localized: +{0} Pkt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340679
+    m_Localized: Geschafft!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 998020941340680
+    m_Localized: "Mission erf\xFCllt!  +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267847397376
+    m_Localized: Genickbombe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311936
+    m_Localized: '[E] Genickbombe aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311937
+    m_Localized: '[X] Genickbombe aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1055267910311938
+    m_Localized: Keine Genickbomben mehr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606141853696
+    m_Localized: Verwirrungstrank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573952
+    m_Localized: '[E] Verwirrungstrank aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573953
+    m_Localized: '[X] Verwirrungstrank aufheben'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573954
+    m_Localized: "Keine Tr\xE4nke mehr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1059606200573955
+    m_Localized: Verwirrt! Deine Steuerung ist umgekehrt ({0}s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802544611328
+    m_Localized: Spiel hosten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720192
+    m_Localized: Spiel beitreten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720193
+    m_Localized: Optionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720194
+    m_Localized: Mitwirkende
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720195
+    m_Localized: Beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720196
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720197
+    m_Localized: Logo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720198
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1311802611720199
+    m_Localized: "<b>Soundeffekte</b>\nKenney Interface Sounds und Impact Sounds (CC0, kenney.nl)\nSchl\xE4ger-Wusch von floraphonic\nWeitere Sounds vom Ersteller des Spiels\n\n<b>Schriftart</b>\nMadimi One (SIL Open Font License 1.1)\n\n<b>Requisiten</b>\nKenney Furniture Kit (CC0)\n\n<b>Karten</b>\nHangar: Sci-Fi Construction Kit Modular von Sickhead Games\nSchiff: Colonial Ship von Nokobot\n(Unity Asset Store)\n\nErstellt mit Unity."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2079889980121088
+    m_Localized: Drehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602842251264
+    m_Localized: Grafik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971520
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971521
+    m_Localized: Steuerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971522
+    m_Localized: Gameplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971523
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971524
+    m_Localized: "Seite auf Standard zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971525
+    m_Localized: "Zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971526
+    m_Localized: "Seite {0} auf Standard zur\xFCcksetzen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971527
+    m_Localized: Zeig auf eine Einstellung, um zu sehen, was sie macht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971528
+    m_Localized: "LB / RB oder Q / E: Seite wechseln   |   Stick / D-Pad: Wert \xE4ndern   |   B / Esc: zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971529
+    m_Localized: AN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971530
+    m_Localized: AUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971531
+    m_Localized: Unbegrenzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971532
+    m_Localized: Max. FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971533
+    m_Localized: "Rahmenlos l\xE4sst sich am schnellsten wechseln; echtes Vollbild kann etwas fl\xFCssiger laufen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971534
+    m_Localized: "Die Gr\xF6\xDFe des Bildes. Nativ ist am sch\xE4rfsten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971535
+    m_Localized: "Passt die Bildrate an den Monitor an und verhindert Bildrei\xDFen. Max. FPS wird ignoriert, solange es an ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971536
+    m_Localized: Begrenzt die Bildrate, solange VSync aus ist. Die letzte Stufe hebt die Begrenzung auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971537
+    m_Localized: "Macht Men\xFCs und Text kleiner oder gr\xF6\xDFer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971538
+    m_Localized: Zeigt die Bilder pro Sekunde oben rechts an.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971539
+    m_Localized: "Die allgemeine Grafikqualit\xE4t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971540
+    m_Localized: "Die Gesamtlautst\xE4rke des Spiels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971541
+    m_Localized: Die Hintergrundmusik.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971542
+    m_Localized: "Schritte, W\xFCrfe, Matsch und andere Ger\xE4usche in der Welt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971543
+    m_Localized: "Tastenklicks und Men\xFCger\xE4usche."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971544
+    m_Localized: Wie schnell sich die Kamera mit der Maus dreht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971545
+    m_Localized: Wie schnell sich die Kamera mit dem Controller-Stick dreht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971546
+    m_Localized: Maus oder Stick nach oben blickt nach unten statt nach oben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971547
+    m_Localized: Kamerawackeln durch Sabotage. Aus zeigt stattdessen einen ruhigen Impuls am Bildschirmrand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971548
+    m_Localized: Wie weit du in der Ego-Perspektive siehst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193618796544
+    m_Localized: Anzeige
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905408
+    m_Localized: "Qualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905409
+    m_Localized: Helligkeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905410
+    m_Localized: "Qualit\xE4tsstufe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905411
+    m_Localized: "Schattenqualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905412
+    m_Localized: "Kantengl\xE4ttung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905413
+    m_Localized: Render-Skalierung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905414
+    m_Localized: Niedrig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905415
+    m_Localized: Mittel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905416
+    m_Localized: Hoch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905417
+    m_Localized: Eigene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905418
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905419
+    m_Localized: FXAA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905420
+    m_Localized: MSAA 2x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905421
+    m_Localized: MSAA 4x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905422
+    m_Localized: "Macht das 3D-Bild heller oder dunkler; die Men\xFCs bleiben unver\xE4ndert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905423
+    m_Localized: "Stellt Schatten, Kantengl\xE4ttung und Render-Skalierung zusammen ein. \xC4ndert man eins davon, springt die Stufe auf Eigene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905424
+    m_Localized: "Sch\xE4rfere und weitere Schatten sehen besser aus, kosten aber Leistung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905425
+    m_Localized: "Gl\xE4ttet gezackte Kanten. MSAA sieht am besten aus und kostet am meisten; FXAA ist g\xFCnstig und etwas weicher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2104193685905426
+    m_Localized: "Zeichnet die 3D-Welt kleiner oder gr\xF6\xDFer als das Fenster, um Sch\xE4rfe gegen Leistung zu tauschen. Die Men\xFCs bleiben scharf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704930058240
+    m_Localized: Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778496
+    m_Localized: "Die Sprache der Men\xFCs und Texte. Die W\xF6rter zum Zeichnen bleiben vorerst englisch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778497
+    m_Localized: '{0} (du)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778498
+    m_Localized: Willkommen!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778499
+    m_Localized: Partyhut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778500
+    m_Localized: "Propellerm\xFCtze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778501
+    m_Localized: Roboterantenne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778502
+    m_Localized: Mini-Zylinder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778503
+    m_Localized: Brille
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778504
+    m_Localized: OP-Maske
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778505
+    m_Localized: Uhr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778506
+    m_Localized: Fliege
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778507
+    m_Localized: Theater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778508
+    m_Localized: Sci-Fi-Hangar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778509
+    m_Localized: Kolonialschiff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778510
+    m_Localized: Dorfwiese
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

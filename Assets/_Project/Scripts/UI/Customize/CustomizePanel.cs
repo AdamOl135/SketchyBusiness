@@ -72,6 +72,7 @@ namespace Scrubble.UI
         public void Open()
         {
             BuildButtons();
+            RefreshAccessoryNames();
             PlayerAppearance saved = PlayerSettingsStore.Current.Appearance;
             color = saved.HasColor ? PlayerAppearance.Unpack(saved.ColorRgb) : (Color32)PlayerColors.For(LocalPlayerId());
             accessory = catalog.IsValid(saved.Accessory) ? saved.Accessory : (byte)0;
@@ -163,11 +164,20 @@ namespace Scrubble.UI
             }
 
             accessoryTemplate.gameObject.SetActive(false);
-            AddAccessoryButton(0, MatchText.NoAccessory);
+            AddAccessoryButton(0, string.Empty);
             for (byte index = 1; index <= catalog.Count; index++)
+                AddAccessoryButton(index, string.Empty);
+        }
+
+        /// <summary>Writes the accessory names in the current language (it may have been changed in Settings since the buttons were made).</summary>
+        private void RefreshAccessoryNames()
+        {
+            for (int index = 0; index < accessoryButtons.Count; index++)
             {
-                catalog.TryGet(index, out AccessoryCatalog.Entry entry);
-                AddAccessoryButton(index, entry.DisplayName);
+                string name = MatchText.NoAccessory;
+                if (index > 0 && catalog.TryGet((byte)index, out AccessoryCatalog.Entry entry))
+                    name = Loc.GetOr("Accessory_" + entry.Id, entry.DisplayName);
+                accessoryButtons[index].GetComponentInChildren<TMP_Text>().text = name;
             }
         }
 

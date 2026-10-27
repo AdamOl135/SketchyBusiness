@@ -15,6 +15,6 @@ namespace Scrubble.Game
         public MapDefinition Get(int index) => maps.Count == 0 ? null : maps[index >= 0 && index < maps.Count ? index : 0];
 
         /// <summary>Text for the map button: the map's name, or null for Random (the caller localizes it).</summary>
-        public string NameOf(int choice) => choice == MapChoice.Random ? null : Get(choice)?.DisplayName;
+        public string NameOf(int choice) => choice == MapChoice.Random ? null : Get(choice)?.LocalizedName;
     }
 }

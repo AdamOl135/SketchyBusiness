@@ -54,6 +54,7 @@ namespace Scrubble.World
         private float elapsed;
         private bool waved;
         private bool overlayWasOpen;
+        private bool writerPending;
 
         private void Start()
         {
@@ -73,12 +74,20 @@ namespace Scrubble.World
         public void Replay()
         {
             surface.ClearArtwork();
-            Vector2Int size = surface.Size;
-            List<List<Vector2>> strokes = StrokeFont.Layout(message, new Vector2(size.x * 0.5f, size.y * 0.5f), size.x * textWidth);
-            float brush = size.x * markerThickness;
-            writer = new StrokeWriter(strokes, brush * 0.22f, brush * 2f);
+            writer = null;
+            writerPending = true;
             elapsed = 0f;
             waved = false;
+        }
+
+        /// <summary>Lays out the greeting in the player's language; done when the writing starts, so a language picked at start-up is in place.</summary>
+        private void PrepareWriter()
+        {
+            writerPending = false;
+            Vector2Int size = surface.Size;
+            List<List<Vector2>> strokes = StrokeFont.Layout(Loc.GetOr("TitleWelcome", message), new Vector2(size.x * 0.5f, size.y * 0.5f), size.x * textWidth);
+            float brush = size.x * markerThickness;
+            writer = new StrokeWriter(strokes, brush * 0.22f, brush * 2f);
         }
 
         private void Update()
@@ -91,6 +100,9 @@ namespace Scrubble.World
                 if (waver != null)
                     waver.PlayEmote(greeting);
             }
+
+            if (writerPending && elapsed >= writeDelay)
+                PrepareWriter();
 
             if (writer != null && !writer.Finished && elapsed >= writeDelay)
             {

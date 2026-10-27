@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 5324c4c733138954b903e15499a5c861
   m_currentHash:
     serializedVersion: 2
-    Hash: 89812f950ea5f19774fbf8eb998b3918
+    Hash: c07cc630d248baabdb0ea23f5c6eebbe
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -26,11 +26,11 @@ MonoBehaviour:
   m_InternalBundleIdMode: 1
   m_AssetLoadMode: 0
   m_BundledAssetProviderType:
-    m_AssemblyName: 
-    m_ClassName: 
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider
   m_AssetBundleProviderType:
-    m_AssemblyName: 
-    m_ClassName: 
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider
   m_IgnoreUnsupportedFilesInBuild: 0
   m_UniqueBundleIds: 0
   m_EnableJsonCatalog: 0
@@ -64,6 +64,7 @@ MonoBehaviour:
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
   - {fileID: 11400000, guid: 900a6e7e009e7f9418ea4ec42977cdcf, type: 2}
+  - {fileID: 11400000, guid: 8df839c2e4fcabb4a8b27a81624f2c2c, type: 2}
   - {fileID: 11400000, guid: 6724b2d17de4483458eac41bc14e5efc, type: 2}
   - {fileID: 11400000, guid: d641b77be9bf86f4da13d77533fcfaa3, type: 2}
   - {fileID: 11400000, guid: eb1149f89c80d5c41b885f38903553c6, type: 2}
@@ -108,6 +109,7 @@ MonoBehaviour:
     - default
     - Locale
     - Locale-en
+    - Locale-de
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 52ff53382d102184a983578383f9cca0, type: 2}

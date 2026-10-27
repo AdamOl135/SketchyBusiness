@@ -27,7 +27,7 @@ namespace Scrubble.UI
         public void Bind(PlayerId player, string displayName, string status, string score, string ping, bool isLocal, bool emphasize, Action kickAction)
         {
             avatar.SetPlayer(player, displayName);
-            nameText.text = isLocal ? $"{displayName} (you)" : displayName;
+            nameText.text = isLocal ? Loc.Format("PlayerYou", displayName) : displayName;
             statusText.text = status;
             scoreText.text = score;
             pingText.text = ping;

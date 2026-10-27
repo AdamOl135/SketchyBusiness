@@ -1179,6 +1179,70 @@ MonoBehaviour:
     m_Key: SettingsHelpRenderScale
     m_Metadata:
       m_Items: []
+  - m_Id: 2109704930058240
+    m_Key: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778496
+    m_Key: SettingsHelpLanguage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778497
+    m_Key: PlayerYou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778498
+    m_Key: TitleWelcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778499
+    m_Key: Accessory_party_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778500
+    m_Key: Accessory_propeller_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778501
+    m_Key: Accessory_robot_antenna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778502
+    m_Key: Accessory_top_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778503
+    m_Key: Accessory_glasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778504
+    m_Key: Accessory_n95_mask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778505
+    m_Key: Accessory_watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778506
+    m_Key: Accessory_bow_tie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778507
+    m_Key: Map_Theater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778508
+    m_Key: Map_SciFiHangar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778509
+    m_Key: Map_ColonialShip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778510
+    m_Key: Map_VillageGreen
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

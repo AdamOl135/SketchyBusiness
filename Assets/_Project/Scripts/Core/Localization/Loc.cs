@@ -20,36 +20,70 @@ namespace Scrubble.Core
         /// <summary>Raised when the language changes, so on-screen labels can refresh.</summary>
         public static event Action LanguageChanged;
 
-        public static string Get(string key)
+        public static string Get(string key) => TryGet(key, out string text) ? text : key;
+
+        /// <summary>The entry for the key, or <paramref name="fallback"/> when the table has none (names that may not be translated yet).</summary>
+        public static string GetOr(string key, string fallback) => TryGet(key, out string text) ? text : fallback;
+
+        /// <summary>The entry for the key in the current language; false when the table has none.</summary>
+        public static bool TryGet(string key, out string text)
         {
             Subscribe();
-            if (cache.TryGetValue(key, out string text))
-                return text;
+            EnsureEnglishOutsidePlayMode();
+            if (cache.TryGetValue(key, out text))
+                return true;
 
             text = Lookup(key);
-            if (text != key)
-                cache[key] = text; // Misses are retried (e.g. before the tables finished loading).
-            return text;
+            if (text == null)
+                return false;
+            cache[key] = text; // Misses are not cached: they are retried (e.g. before the tables finished loading).
+            return true;
         }
 
         /// <summary>The entry used as a <see cref="string.Format(string, object[])"/> template.</summary>
         public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 
+        /// <summary>
+        /// Outside Play Mode nothing picks a locale: the scene builder and the tests always read the English text (a language left
+        /// selected by an earlier play session must not leak into generated scenes). Changing the locale clears the cache.
+        /// </summary>
+        private static void EnsureEnglishOutsidePlayMode()
+        {
+            if (Application.isPlaying || !LocalizationSettings.HasSettings)
+                return;
+            try
+            {
+                if (LocalizationSettings.SelectedLocale != LocalizationSettings.ProjectLocale)
+                    LocalizationSettings.SelectedLocale = LocalizationSettings.ProjectLocale;
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                Debug.LogWarning($"[Loc] Could not select the project locale: {exception.Message}");
+            }
+        }
+
+        /// <summary>The text, or null when the table has no entry for the key.</summary>
         private static string Lookup(string key)
         {
             try
             {
-                // Outside Play Mode nothing picks a locale (the scene builder and tests read text too).
-                if (!Application.isPlaying && LocalizationSettings.SelectedLocale == null)
-                    LocalizationSettings.SelectedLocale = LocalizationSettings.ProjectLocale;
-                string text = LocalizationSettings.StringDatabase.GetLocalizedString(Table, key);
-                return string.IsNullOrEmpty(text) ? key : text;
+                LocalizedStringDatabase database = LocalizationSettings.StringDatabase;
+                string text = database.GetLocalizedString(Table, key);
+                return string.IsNullOrEmpty(text) || IsMissingMessage(database, text) ? null : text;
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 Debug.LogWarning($"[Loc] Could not look up '{key}': {exception.Message}");
-                return key;
+                return null;
             }
+        }
+
+        /// <summary>The database answers a missing entry with its "No translation found for ..." message; that counts as missing.</summary>
+        private static bool IsMissingMessage(LocalizedStringDatabase database, string text)
+        {
+            string format = database.NoTranslationFoundMessage;
+            int placeholder = string.IsNullOrEmpty(format) ? -1 : format.IndexOf('{');
+            return placeholder > 0 && text.StartsWith(format.Substring(0, placeholder), StringComparison.Ordinal);
         }
 
         private static void Subscribe()

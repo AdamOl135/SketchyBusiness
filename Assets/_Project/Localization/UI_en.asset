@@ -1047,7 +1047,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2098602900971528
-    m_Localized: 'LB / RB or Q / E: change page   |   Left / Right: change value   |   B / Esc: back'
+    m_Localized: 'LB / RB or Q / E: change page   |   Stick / D-pad: change value   |   B / Esc: back'
     m_Metadata:
       m_Items: []
   - m_Id: 2098602900971529
@@ -1208,6 +1208,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2104193685905426
     m_Localized: Draws the 3D world smaller or larger than the window to trade sharpness for speed. The menus stay sharp.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704930058240
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778496
+    m_Localized: The language of menus and texts. The words to draw stay English for now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778497
+    m_Localized: '{0} (you)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778498
+    m_Localized: Welcome!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778499
+    m_Localized: Party hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778500
+    m_Localized: Propeller cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778501
+    m_Localized: Robot antenna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778502
+    m_Localized: Tiny top hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778503
+    m_Localized: Glasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778504
+    m_Localized: Surgical mask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778505
+    m_Localized: Watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778506
+    m_Localized: Bow tie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778507
+    m_Localized: Theater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778508
+    m_Localized: Sci-Fi Hangar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778509
+    m_Localized: Colonial Ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2109704988778510
+    m_Localized: Village Green
     m_Metadata:
       m_Items: []
   references:

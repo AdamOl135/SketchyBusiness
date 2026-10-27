@@ -97,6 +97,7 @@ namespace Scrubble.UI
         public static string WindowFullscreen => Loc.Get(nameof(WindowFullscreen));
         public static string WindowWindowed => Loc.Get(nameof(WindowWindowed));
         public static string Resolution => Loc.Get(nameof(Resolution));
+        public static string Language => Loc.Get(nameof(Language));
         public static string NativeResolution => Loc.Get(nameof(NativeResolution));
         public static string VSync => Loc.Get(nameof(VSync));
         public static string Quality => Loc.Get(nameof(Quality));

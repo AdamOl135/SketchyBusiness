@@ -17,7 +17,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - Rules are host-configurable in the lobby (rounds, draw time, word choices, hints, etc.); defaults 3 rounds / 80 s / pick 1 of 3 words / 2 letter hints.
   First or third person view is a HOST lobby rule; the drawer is always first person. Sabotage Normal / Low / Off is a host lobby setting.
 - Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship**, **Village Green** (see section 6).
-- English only at launch; all player-facing text goes through Unity Localization (table "UI"). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
+- Languages: English and German (menus and texts; German word list / chat filter later); all player-facing text goes through Unity Localization (table "UI"). Language = `PlayerSettings.Language` (Gameplay page; empty = PC language; the Steam phase should use the Steam language as the first-launch guess instead). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
   loudness = its inspector `baseVolume` (0.6) x the Music slider in Settings, 2 s fade-in at start. To change the track, replace the file (or assign another clip on `MusicPlayer` in the Bootstrap scene / `AssignMusicTrack` in the builder); files dropped into `Audio/Music` import as streamed Vorbis (`MusicImportSettings`).
 
 ## 2. How the user wants the work run (standing rules)
@@ -27,7 +27,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
   They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
 - After each iteration/phase: run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<label>.zip`, delete the previous zip,
   commit locally**. Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
-  number counts up (`-73.zip` is the latest); build folders are `Builds/Phase<N>/`.
+  number counts up (`-85.zip` is the latest); build folders are `Builds/Phase<N>/`.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
 - **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.
@@ -45,7 +45,7 @@ controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps
 
 Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
 FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
-(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 372 EditMode tests pass.
+(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 385 EditMode tests pass.
 
 The last batch the user asked for, all delivered and pushed: half-height chat; coins pay 5 points each; a finished mission is followed by a new one; ship edges/barrels/barrier
 fixed; deeper water respawn; the user's bat swing sound; **neck bomb**; **confusion potion**; **items spawn only after the first correct guess**.
@@ -92,7 +92,7 @@ Patterns to follow:
   `VariantForSlot`), `SabotageConfig` (limits, slots, weights), `ItemSelection`/`ItemBar`/`PickupInput`/`MatchText`, `ProjectileVisuals` templates, builder (`ScrubbleSceneBuilder.Sabotage.cs`
   + meshes in `.Items.cs`), localization strings, tests. The neck bomb and potion commits (`9353a6f`, `342f018`) are the template for this.
 - Scene/prefab files are **generated** by `Tools > Scrubble > Build Scenes` (`ScrubbleSceneBuilder*.cs`). Hand edits to scenes are lost; edit the builder. Map prefabs are the exception (section 6).
-- Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)`; read with `Loc.Get(key)` / `Loc.Format`.
+- Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)` AND `AddMissingTranslations("de", dict, overwrite)` (`LanguageTests` fail when German lacks a key, differs in placeholders/tags, or the board font cannot write the greeting); read with `Loc.Get(key)` / `Loc.Format` / `Loc.GetOr(key, fallback)` / `Loc.TryGet`. `Loc.Get` returns the key for a missing entry. Outside Play Mode `Loc` always reads English (builders and tests). Keep German labels short: several rows are fixed-width (lobby setting names, the Kick button, the chat placeholder); an overflow scan of all active `TMP_Text` (preferred size vs rect) found the tight ones. German words for the word list are NOT done: `TextNormalizer` uses FormD so umlauts fold but the sharp s does not, deal with that when German words are added.
 - `World/Avatar/AvatarShowcase` (menu `Tools > Scrubble > Add Avatar Showcase to Selected Character`) poses a character placed in a scene/prefab in the editor: colour, accessory number,
   name tag on/off, live in the Scene view (edit mode only; never on the game's own avatar prefab). Used for menu/trailer pictures.
 - The Menu scene is a live title screen (theater + two characters + `TitleScreenDirector` writing "Welcome!" on the board); built by `BuildTitleBackground` in `ScrubbleSceneBuilder.Menu.cs`. `Build()` builds the Game scene before the Menu scene because the menu uses the theater prefab and the game's post-processing profile.
@@ -103,8 +103,8 @@ Patterns to follow:
   MSAA, render scale, FXAA on cameras, and a `Brightness Volume` with a LiftGammaGain gamma override; restores the pipeline asset in the editor on exit). Defaults = High = what the project had. Soft shadows cannot be toggled at runtime
   (internal setter) so shadow quality is size, distance and cascades only. The old Graphics quality stepper (Mobile/PC levels) is gone: a saved Mobile (0) becomes the Low preset on load. Presets do not touch post-processing or SSAO:
   the user chose that Low keeps the effects. The screen: `UI/Settings/SettingsPanel` (same class name as the old panel, so `PauseMenu` and the menu keep working), pure rules in
-  `Core/Settings/SettingsPages` (page stepping, per-page reset, Max FPS slider = limit + Unlimited; `SettingsScreenTests`), controls `StepperControl`/`SwitchControl`/`BarSlider`/`GlowButton`/`PageListButton`,
-  `SettingFocus` (help line + scroll into view), colours/sizes in `Config/SettingsStyle`, builders `ScrubbleSceneBuilder.Settings.cs` + reusable `.UiKit.cs` (`KitText/KitButton/KitRow/KitStepper/KitSwitch/KitBarSlider/KitScrollPage`).
+  `Core/Settings/SettingsPages` (page stepping, per-page reset, Max FPS slider = limit + Unlimited; `SettingsScreenTests`), controls `StepperControl`/`SwitchControl`/`BarSlider`/`ListPickerControl` (+ one `ListPickerPopup` per screen, own `FocusRoot` priority 32; resolution and language)/`GlowButton`/`PageListButton`,
+  `SettingFocus` (help line + scroll into view), colours/sizes in `Config/SettingsStyle`, builders `ScrubbleSceneBuilder.Settings.cs` + reusable `.UiKit.cs` (`KitText/KitButton/KitRow/KitStepper/KitListPicker/KitPickerPopup/KitSwitch/KitBarSlider/KitScrollPage`).
   The GameObject names `Settings Panel` > `Dim` are relied on by the menu's `TitleScreenDirector`. In the Menu scene the home canvas is hidden while it is open (`hideWhileOpen`); `CursorController`
   leaves Esc to it (`SettingsPanel.IsOpen/ClosedThisFrame`). Closing the screen SAVES `player-settings.json`: tests that drive it change the real saved settings of whoever runs the editor.
 - Input is read through `InputScramble` (move/look/drawing pointer) so the potion can reverse it.

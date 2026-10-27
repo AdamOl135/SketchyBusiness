@@ -1,4 +1,7 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 namespace Scrubble.Core
 {
@@ -13,6 +16,8 @@ namespace Scrubble.Core
         private FullScreenMode appliedMode;
         private int appliedWidth;
         private int appliedHeight;
+        private string appliedLanguage;
+        private Coroutine languageRoutine;
 
         private void OnEnable()
         {
@@ -23,6 +28,7 @@ namespace Scrubble.Core
 
             PlayerSettingsStore.Changed += Apply;
             ApplyAudioAndQuality(settings);
+            ApplyLanguage(settings);
         }
 
         private void OnDisable() => PlayerSettingsStore.Changed -= Apply;
@@ -31,6 +37,7 @@ namespace Scrubble.Core
         {
             PlayerSettings settings = PlayerSettingsStore.Current;
             ApplyAudioAndQuality(settings);
+            ApplyLanguage(settings);
 
             bool displayChanged = settings.WindowMode != appliedMode || settings.ResolutionWidth != appliedWidth ||
                                   settings.ResolutionHeight != appliedHeight;
@@ -47,6 +54,28 @@ namespace Scrubble.Core
             int width = appliedWidth > 0 ? appliedWidth : Screen.currentResolution.width;
             int height = appliedHeight > 0 ? appliedHeight : Screen.currentResolution.height;
             Screen.SetResolution(width, height, appliedMode);
+        }
+
+        // The interface language: the saved one, or the PC's language when none was picked. The locale can only be chosen once
+        // Localization has finished starting up.
+        private void ApplyLanguage(PlayerSettings settings)
+        {
+            string code = LanguageChoice.Resolve(settings.Language, Application.systemLanguage);
+            if (code == appliedLanguage)
+                return;
+
+            appliedLanguage = code;
+            if (languageRoutine != null)
+                StopCoroutine(languageRoutine);
+            languageRoutine = StartCoroutine(SelectLocale(code));
+        }
+
+        private static IEnumerator SelectLocale(string code)
+        {
+            yield return LocalizationSettings.InitializationOperation;
+            Locale locale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(code));
+            if (locale != null && LocalizationSettings.SelectedLocale != locale)
+                LocalizationSettings.SelectedLocale = locale;
         }
 
         private static void ApplyAudioAndQuality(PlayerSettings settings)

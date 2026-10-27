@@ -51,6 +51,9 @@ namespace Scrubble.Core
         /// <summary>Resolution of the 3D picture relative to the window (0.5 to 1.25); the menus stay sharp.</summary>
         public float RenderScale = 1f;
 
+        /// <summary>Interface language code ("en", "de"). Empty = never picked: the PC's language decides (see <see cref="LanguageChoice"/>).</summary>
+        public string Language = string.Empty;
+
         /// <summary>Accessibility: camera shake from sabotage (off replaces it with a still screen-edge pulse).</summary>
         public bool ScreenShake = true;
 
@@ -72,6 +75,8 @@ namespace Scrubble.Core
             MouseSensitivity = Mathf.Clamp(MouseSensitivity, 0.25f, 3f);
             StickSensitivity = Mathf.Clamp(StickSensitivity, 0.25f, 3f);
             UiScale = Mathf.Clamp(UiScale, 0.8f, 1.2f);
+            if (!LanguageChoice.IsSupported(Language))
+                Language = string.Empty;
             Brightness = Mathf.Clamp(Brightness, GraphicsPresets.MinBrightness, GraphicsPresets.MaxBrightness);
             ShadowQuality = Mathf.Clamp(ShadowQuality, GraphicsPresets.ShadowLow, GraphicsPresets.ShadowHigh);
             AntiAliasing = Mathf.Clamp(AntiAliasing, GraphicsPresets.AntiAliasingOff, GraphicsPresets.AntiAliasingMsaa4);

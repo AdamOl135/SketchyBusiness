@@ -2,7 +2,8 @@
     "name": "Scrubble.Core",
     "rootNamespace": "Scrubble.Core",
     "references": [
-        "Unity.Localization"
+        "Unity.Localization",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

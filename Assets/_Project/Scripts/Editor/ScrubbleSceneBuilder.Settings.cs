@@ -73,7 +73,7 @@ namespace Scrubble.EditorTools
             int row = 0;
             KitSection(kit, graphics, MatchText.SettingsSectionDisplay);
             StepperControl windowMode = AddStepper(kit, graphics, ref row, MatchText.WindowMode, "SettingsHelpWindowMode");
-            StepperControl resolution = AddStepper(kit, graphics, ref row, MatchText.Resolution, "SettingsHelpResolution");
+            ListPickerControl resolution = AddListPicker(kit, graphics, ref row, MatchText.Resolution, "SettingsHelpResolution");
             SwitchControl vsync = AddSwitch(kit, graphics, ref row, MatchText.VSync, "SettingsHelpVSync");
             RectTransform maxFpsRowRect = KitRow(kit, graphics, MatchText.MaxFps, row++, out RectTransform maxFpsHost);
             var maxFpsGroup = maxFpsRowRect.gameObject.AddComponent<CanvasGroup>();
@@ -112,9 +112,15 @@ namespace Scrubble.EditorTools
             RectTransform gameplay = KitScrollPage(kit, "Gameplay Page", pages, 6f, out ScrollRect gameplayScroll);
             pageRoots[3] = gameplayScroll.gameObject;
             row = 0;
+            ListPickerControl language = AddListPicker(kit, gameplay, ref row, MatchText.Language, "SettingsHelpLanguage");
             SwitchControl shake = AddSwitch(kit, gameplay, ref row, MatchText.ScreenShakeOption, "SettingsHelpScreenShake");
             BarSlider fov = AddSlider(kit, gameplay, ref row, MatchText.FirstPersonFov, "SettingsHelpFieldOfView", 60f, 100f, wholeNumbers: true);
-            firstControls[3] = shake;
+            firstControls[3] = language;
+
+            // The list that the Resolution and Language rows open, over the pages and under the reset confirmation.
+            ListPickerPopup picker = KitPickerPopup(kit, dim.transform);
+            Wire(resolution, ("popup", picker));
+            Wire(language, ("popup", picker));
 
             // ---------- "Reset this page?" ----------
             Image confirmDim = CreateImage("Reset Confirmation", dim.transform, new Color(0f, 0f, 0f, 0.62f));
@@ -140,7 +146,7 @@ namespace Scrubble.EditorTools
                 ("shadowQuality", shadowQuality), ("antiAliasing", antiAliasing), ("renderScale", renderScale),
                 ("masterVolume", master), ("musicVolume", music), ("effectsVolume", effects), ("uiVolume", ui),
                 ("mouseSensitivity", mouse), ("stickSensitivity", stick), ("invertY", invertY),
-                ("screenShake", shake), ("firstPersonFov", fov));
+                ("language", language), ("picker", picker), ("screenShake", shake), ("firstPersonFov", fov));
             WireArray(panel, "pageButtons", pageButtons);
             WireArray(panel, "pageRoots", pageRoots);
             WireArray(panel, "firstControls", firstControls);
@@ -177,6 +183,12 @@ namespace Scrubble.EditorTools
         {
             RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
             return KitStepper(kit, rowRect, host, helpKey);
+        }
+
+        private static ListPickerControl AddListPicker(Kit kit, Transform page, ref int row, string label, string helpKey)
+        {
+            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
+            return KitListPicker(kit, rowRect, host, helpKey);
         }
 
         private static SwitchControl AddSwitch(Kit kit, Transform page, ref int row, string label, string helpKey)
