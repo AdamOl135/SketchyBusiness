@@ -5,117 +5,182 @@ using UnityEngine.UI;
 
 namespace Scrubble.EditorTools
 {
-    /// <summary>The player's Settings dialog: Audio, Controls, Display and Accessibility in one scrolling list.</summary>
+    /// <summary>
+    /// The player's Settings screen (full screen): the page list on the left (Graphics, Audio, Controls, Gameplay), the opened page on the
+    /// right, a reset button per page, a one-line help and a key hint. Built from the reusable pieces in <c>ScrubbleSceneBuilder.UiKit.cs</c>.
+    /// </summary>
     public static partial class ScrubbleSceneBuilder
     {
-        private const float SettingRowHeight = 40f;
-
-        /// <summary>The player's own settings dialog (menu and in-game), opened by <paramref name="openButton"/>.</summary>
+        /// <summary>The player's own settings screen (menu, pause menu, lobby), opened by <paramref name="openButton"/>.</summary>
         private static SettingsPanel CreateSettingsPanel(Transform parent, Button openButton)
         {
+            Kit kit = LoadKit();
+            SettingsStyle style = kit.Style;
+
             RectTransform holder = CreateRect("Settings Panel", parent);
             Stretch(holder);
             var panel = holder.gameObject.AddComponent<SettingsPanel>();
 
-            Image dim = CreateImage("Dim", holder, ThemeColor.Dim);
+            // The whole screen: dims the game behind it.
+            Image dim = CreateImage("Dim", holder, style.dim);
             Stretch(dim.rectTransform);
-            Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
-            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            box.rectTransform.sizeDelta = new Vector2(720f, 680f);
-            AddVerticalLayout(box.gameObject, 24, 10f);
 
-            Size(CreateText("Title", box.transform, MatchText.Settings, 32f, FontStyles.Bold), height: 42f);
-            RectTransform list = CreateScrollList("Settings List", box.transform, out ScrollRect scroll, 6f);
-            Size(scroll, flexibleHeight: 1f);
+            // ---------- Left: title, page list, back ----------
+            TMP_Text title = KitText(kit, "Title", dim.transform, MatchText.Settings, style.titleFontSize, style.accent, TextAlignmentOptions.TopLeft, outlined: true);
+            Corner(title.rectTransform, new Vector2(0f, 1f), new Vector2(560f, 100f), new Vector2(110f, -64f));
 
-            Section(list, MatchText.AudioSection);
-            Slider master = SliderRow(list, MatchText.MasterVolume, 0f, 1f);
-            Slider music = SliderRow(list, MatchText.MusicVolume, 0f, 1f);
-            Slider effects = SliderRow(list, MatchText.EffectsVolume, 0f, 1f);
-            Slider ui = SliderRow(list, MatchText.UiVolume, 0f, 1f);
+            RectTransform pageList = CreateRect("Page List", dim.transform);
+            Corner(pageList, new Vector2(0f, 1f), new Vector2(440f, 4 * 90f), new Vector2(110f, -200f));
+            AddVerticalLayout(pageList.gameObject, 0, 10f);
+            string[] pageNames = { MatchText.SettingsPageGraphics, MatchText.SettingsPageAudio, MatchText.SettingsPageControls, MatchText.SettingsPageGameplay };
+            var pageButtons = new PageListButton[pageNames.Length];
+            for (int i = 0; i < pageNames.Length; i++)
+                pageButtons[i] = KitPageButton(kit, pageList, pageNames[i]);
 
-            Section(list, MatchText.ControlsSection);
-            Slider mouse = SliderRow(list, MatchText.MouseSensitivity, 0.25f, 3f);
-            Slider fov = SliderRow(list, MatchText.FirstPersonFov, 60f, 100f, wholeNumbers: true);
-            Toggle invert = ToggleRow(list, MatchText.InvertY);
-            Slider stick = SliderRow(list, MatchText.StickSensitivity, 0.25f, 3f);
+            GlowButton back = KitButton(kit, "Back", dim.transform, MatchText.SettingsBack, highlight: false, fontSize: 34f);
+            Corner(back.targetGraphic.rectTransform, new Vector2(0f, 0f), new Vector2(280f, 72f), new Vector2(110f, 80f));
 
-            Section(list, MatchText.DisplaySection);
-            TMP_Dropdown window = DropdownRow(list, MatchText.WindowMode);
-            TMP_Dropdown resolution = DropdownRow(list, MatchText.Resolution);
-            Toggle vsync = ToggleRow(list, MatchText.VSync);
-            Toggle unlimited = ToggleRow(list, MatchText.UnlimitedFps);
-            Slider frameRate = SliderRow(list, MatchText.FrameRateLimit, 30f, 240f, wholeNumbers: true);
-            Toggle fps = ToggleRow(list, MatchText.ShowFps);
-            TMP_Dropdown quality = DropdownRow(list, MatchText.Quality);
-            Slider scale = SliderRow(list, MatchText.UiScale, 0.8f, 1.2f);
+            // ---------- Right: the opened page ----------
+            Image frame = KitPanel("Page Frame", dim.transform, style.panelBorder);
+            Place(frame.rectTransform, Vector2.zero, Vector2.one, 600f, 140f, 90f, 80f);
+            Image body = KitPanel("Page Panel", frame.transform, style.panel);
+            Stretch(body.rectTransform, 5f);
 
-            Section(list, MatchText.Accessibility);
-            Toggle shake = ToggleRow(list, MatchText.ScreenShakeOption);
+            TMP_Text pageTitle = KitText(kit, "Page Title", body.transform, MatchText.SettingsPageGraphics, style.pageTitleFontSize, style.accent, TextAlignmentOptions.MidlineLeft, outlined: true);
+            Corner(pageTitle.rectTransform, new Vector2(0f, 1f), new Vector2(700f, 80f), new Vector2(34f, -22f));
+            GlowButton reset = KitButton(kit, "Reset Page", body.transform, MatchText.SettingsReset, highlight: false, fontSize: 24f);
+            Corner(reset.targetGraphic.rectTransform, new Vector2(1f, 1f), new Vector2(400f, 56f), new Vector2(-34f, -34f));
 
-            RectTransform buttons = CreateRect("Buttons", box.transform);
-            AddHorizontalLayout(buttons.gameObject, 0, 0f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 52f);
-            Button close = CreateTextButton("Close", buttons, MatchText.Close, Vector2.zero);
-            Size(close, 200f, 48f);
+            RectTransform pages = CreateRect("Pages", body.transform);
+            Place(pages, Vector2.zero, Vector2.one, 30f, 100f, 30f, 112f);
 
-            Wire(panel, ("openButton", openButton), ("root", dim.gameObject), ("closeButton", close),
+            Image separator = CreateImage("Help Separator", body.transform, style.panelBorder, raycastTarget: false);
+            Place(separator.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), 30f, 94f, 30f, -97f);
+            separator.rectTransform.sizeDelta = new Vector2(separator.rectTransform.sizeDelta.x, 3f);
+            TMP_Text help = KitText(kit, "Help", body.transform, MatchText.SettingsHelpDefault, style.helpFontSize, style.mutedText, TextAlignmentOptions.MidlineLeft);
+            Place(help.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), 34f, 12f, 34f, -86f);
+
+            TMP_Text hints = KitText(kit, "Key Hints", dim.transform, MatchText.SettingsHints, style.hintFontSize, style.mutedText, TextAlignmentOptions.MidlineRight);
+            Corner(hints.rectTransform, new Vector2(1f, 0f), new Vector2(1300f, 40f), new Vector2(-90f, 60f));
+
+            // ---------- The four pages ----------
+            var firstControls = new UnityEngine.UI.Selectable[4];
+            var pageRoots = new GameObject[4];
+
+            // Graphics
+            RectTransform graphics = KitScrollPage(kit, "Graphics Page", pages, 6f, out ScrollRect graphicsScroll);
+            pageRoots[0] = graphicsScroll.gameObject;
+            int row = 0;
+            StepperControl windowMode = AddStepper(kit, graphics, ref row, MatchText.WindowMode, "SettingsHelpWindowMode");
+            StepperControl resolution = AddStepper(kit, graphics, ref row, MatchText.Resolution, "SettingsHelpResolution");
+            SwitchControl vsync = AddSwitch(kit, graphics, ref row, MatchText.VSync, "SettingsHelpVSync");
+            RectTransform maxFpsRowRect = KitRow(kit, graphics, MatchText.MaxFps, row++, out RectTransform maxFpsHost);
+            var maxFpsGroup = maxFpsRowRect.gameObject.AddComponent<CanvasGroup>();
+            BarSlider maxFps = KitBarSlider(kit, maxFpsRowRect, maxFpsHost, "SettingsHelpMaxFps", Core.SettingsPages.MinFps, Core.SettingsPages.UnlimitedPosition, wholeNumbers: true);
+            BarSlider uiScale = AddSlider(kit, graphics, ref row, MatchText.UiScale, "SettingsHelpUiScale", 0.8f, 1.2f);
+            SwitchControl showFps = AddSwitch(kit, graphics, ref row, MatchText.ShowFps, "SettingsHelpShowFps");
+            StepperControl quality = AddStepper(kit, graphics, ref row, MatchText.Quality, "SettingsHelpQuality");
+            firstControls[0] = windowMode;
+
+            // Audio
+            RectTransform audio = KitScrollPage(kit, "Audio Page", pages, 6f, out ScrollRect audioScroll);
+            pageRoots[1] = audioScroll.gameObject;
+            row = 0;
+            BarSlider master = AddSlider(kit, audio, ref row, MatchText.MasterVolume, "SettingsHelpMasterVolume", 0f, 1f);
+            BarSlider music = AddSlider(kit, audio, ref row, MatchText.MusicVolume, "SettingsHelpMusicVolume", 0f, 1f);
+            BarSlider effects = AddSlider(kit, audio, ref row, MatchText.EffectsVolume, "SettingsHelpEffectsVolume", 0f, 1f);
+            BarSlider ui = AddSlider(kit, audio, ref row, MatchText.UiVolume, "SettingsHelpUiVolume", 0f, 1f);
+            firstControls[1] = master;
+
+            // Controls
+            RectTransform controls = KitScrollPage(kit, "Controls Page", pages, 6f, out ScrollRect controlsScroll);
+            pageRoots[2] = controlsScroll.gameObject;
+            row = 0;
+            BarSlider mouse = AddSlider(kit, controls, ref row, MatchText.MouseSensitivity, "SettingsHelpMouseSensitivity", 0.25f, 3f);
+            BarSlider stick = AddSlider(kit, controls, ref row, MatchText.StickSensitivity, "SettingsHelpStickSensitivity", 0.25f, 3f);
+            SwitchControl invertY = AddSwitch(kit, controls, ref row, MatchText.InvertY, "SettingsHelpInvertY");
+            firstControls[2] = mouse;
+
+            // Gameplay
+            RectTransform gameplay = KitScrollPage(kit, "Gameplay Page", pages, 6f, out ScrollRect gameplayScroll);
+            pageRoots[3] = gameplayScroll.gameObject;
+            row = 0;
+            SwitchControl shake = AddSwitch(kit, gameplay, ref row, MatchText.ScreenShakeOption, "SettingsHelpScreenShake");
+            BarSlider fov = AddSlider(kit, gameplay, ref row, MatchText.FirstPersonFov, "SettingsHelpFieldOfView", 60f, 100f, wholeNumbers: true);
+            firstControls[3] = shake;
+
+            // ---------- "Reset this page?" ----------
+            Image confirmDim = CreateImage("Reset Confirmation", dim.transform, new Color(0f, 0f, 0f, 0.62f));
+            Stretch(confirmDim.rectTransform);
+            Image confirmFrame = KitPanel("Frame", confirmDim.transform, style.panelBorder);
+            confirmFrame.rectTransform.anchorMin = confirmFrame.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            confirmFrame.rectTransform.sizeDelta = new Vector2(840f, 330f);
+            Image confirmBody = KitPanel("Box", confirmFrame.transform, style.panel);
+            Stretch(confirmBody.rectTransform, 5f);
+            TMP_Text confirmText = KitText(kit, "Message", confirmBody.transform, MatchText.SettingsResetConfirm, 34f, style.text, TextAlignmentOptions.Center);
+            Place(confirmText.rectTransform, Vector2.zero, Vector2.one, 40f, 130f, 40f, 30f);
+            GlowButton yes = KitButton(kit, "Reset", confirmBody.transform, MatchText.SettingsResetAction, highlight: true, fontSize: 30f);
+            Corner(yes.targetGraphic.rectTransform, new Vector2(0.5f, 0f), new Vector2(300f, 70f), new Vector2(-170f, 44f));
+            GlowButton no = KitButton(kit, "Cancel", confirmBody.transform, MatchText.Cancel, highlight: false, fontSize: 30f);
+            Corner(no.targetGraphic.rectTransform, new Vector2(0.5f, 0f), new Vector2(300f, 70f), new Vector2(170f, 44f));
+            AddFocusRoot(confirmDim.gameObject, 31, modal: true, first: no, cancel: no);
+
+            Wire(panel, ("openButton", openButton), ("root", dim.gameObject), ("style", style), ("backButton", back), ("resetButton", reset),
+                ("pageTitle", pageTitle), ("helpText", help),
+                ("confirmRoot", confirmDim.gameObject), ("confirmText", confirmText), ("confirmYes", yes), ("confirmNo", no),
+                ("windowMode", windowMode), ("resolution", resolution), ("vsync", vsync), ("maxFps", maxFps), ("maxFpsRow", maxFpsGroup),
+                ("uiScale", uiScale), ("showFps", showFps), ("quality", quality),
                 ("masterVolume", master), ("musicVolume", music), ("effectsVolume", effects), ("uiVolume", ui),
-                ("mouseSensitivity", mouse), ("invertY", invert), ("stickSensitivity", stick),
-                ("windowMode", window), ("resolution", resolution), ("vsync", vsync), ("frameRateLimit", frameRate), ("firstPersonFov", fov), ("quality", quality), ("uiScale", scale),
-                ("screenShake", shake), ("showFps", fps), ("unlimitedFps", unlimited));
-            AddFocusRoot(dim.gameObject, 30, modal: true, first: master, cancel: close);
+                ("mouseSensitivity", mouse), ("stickSensitivity", stick), ("invertY", invertY),
+                ("screenShake", shake), ("firstPersonFov", fov));
+            WireArray(panel, "pageButtons", pageButtons);
+            WireArray(panel, "pageRoots", pageRoots);
+            WireArray(panel, "firstControls", firstControls);
+            AddFocusRoot(dim.gameObject, 30, modal: true, first: pageButtons[0], cancel: back);
             return panel;
         }
 
-        private static void Section(Transform list, string title)
+        /// <summary>Anchors a fixed-size rect to a corner or edge of its parent (the anchor is also the pivot).</summary>
+        private static void Corner(RectTransform rect, Vector2 anchor, Vector2 size, Vector2 position)
         {
-            TMP_Text header = CreateText(title, list, title, 22f, FontStyles.Bold);
-            header.color = Tint(ThemeColor.Accent);
-            Size(header, height: 34f);
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = anchor;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
         }
 
-        /// <summary>Label, slider and a "Value" text the panel keeps up to date.</summary>
-        private static Slider SliderRow(Transform list, string label, float min, float max, bool wholeNumbers = false)
+        /// <summary>A line of the page list: plain text that becomes an accent box while its page is open.</summary>
+        private static PageListButton KitPageButton(Kit kit, Transform list, string label)
         {
-            RectTransform row = SettingRow(list, label);
-            GameObject sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources { standard = UiSprite, background = BackgroundSprite, knob = KnobSprite });
-            sliderObject.name = "Slider";
-            sliderObject.transform.SetParent(row, false);
-            var slider = sliderObject.GetComponent<Slider>();
-            Highlight(slider);
-            slider.minValue = min;
-            slider.maxValue = max;
-            slider.wholeNumbers = wholeNumbers;
-            slider.fillRect.GetComponent<Image>().color = Tint(ThemeColor.Accent);
-            Size(slider, height: 22f, flexibleWidth: 1f);
-            TMP_Text value = CreateText("Value", row, string.Empty, 17f, FontStyles.Normal, TextAlignmentOptions.MidlineRight);
-            Size(value, 64f, SettingRowHeight - 4f);
-            return slider;
+            Image box = KitPanel(label, list, Color.clear, raycastTarget: true);
+            Size(box.rectTransform, height: 80f);
+            var button = box.gameObject.AddComponent<PageListButton>();
+            button.targetGraphic = box;
+            button.transition = UnityEngine.UI.Selectable.Transition.None;
+            TMP_Text text = KitText(kit, "Label", box.transform, label, kit.Style.pageFontSize, kit.Style.text, TextAlignmentOptions.MidlineLeft, outlined: true);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(text.rectTransform, Vector2.zero, Vector2.one, 26f, 0f, 10f, 0f);
+            Wire(button, ("box", box), ("label", text), ("style", kit.Style));
+            box.gameObject.AddComponent<ButtonSound>();
+            return button;
         }
 
-        private static Toggle ToggleRow(Transform list, string label)
+        private static StepperControl AddStepper(Kit kit, Transform page, ref int row, string label, string helpKey)
         {
-            Toggle toggle = CreateToggle(label, list, label);
-            Size(toggle, height: SettingRowHeight);
-            return toggle;
+            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
+            return KitStepper(kit, rowRect, host, helpKey);
         }
 
-        private static TMP_Dropdown DropdownRow(Transform list, string label)
+        private static SwitchControl AddSwitch(Kit kit, Transform page, ref int row, string label, string helpKey)
         {
-            RectTransform row = SettingRow(list, label);
-            TMP_Dropdown dropdown = CreateDropdown("Dropdown", row);
-            Size(dropdown, height: 34f, flexibleWidth: 1f);
-            return dropdown;
+            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
+            return KitSwitch(kit, rowRect, host, helpKey);
         }
 
-        private static RectTransform SettingRow(Transform list, string label)
+        private static BarSlider AddSlider(Kit kit, Transform page, ref int row, string label, string helpKey, float min, float max, bool wholeNumbers = false)
         {
-            RectTransform row = CreateRect(label, list);
-            AddHorizontalLayout(row.gameObject, 0, 14f);
-            Size(row, height: SettingRowHeight);
-            Size(CreateText("Label", row, label, 18f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 230f, SettingRowHeight - 4f);
-            return row;
+            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
+            return KitBarSlider(kit, rowRect, host, helpKey, min, max, wholeNumbers);
         }
     }
 }

@@ -147,7 +147,10 @@ namespace Scrubble.EditorTools
             WireArray(menu, "backButtons", new Object[] { playBack, creditsBack });
 
             CreateCustomizePanel(canvas.transform, preview, customize);
-            CreateSettingsPanel(canvas.transform, optionsEntry);
+            SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, optionsEntry);
+            // The full-screen settings hide the home screen behind them (its entries would show through the dimming).
+            var homeGroup = homeCanvas.gameObject.AddComponent<CanvasGroup>();
+            WireArray(settingsPanel, "hideWhileOpen", new Object[] { homeGroup });
             play.gameObject.SetActive(false);
             credits.gameObject.SetActive(false);
 

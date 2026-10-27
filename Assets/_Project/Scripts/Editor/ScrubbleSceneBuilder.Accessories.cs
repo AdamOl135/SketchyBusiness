@@ -132,7 +132,9 @@ namespace Scrubble.EditorTools
         {
             Material red = ToonMaterial("Toon_BowTie", new Color(0.86f, 0.14f, 0.2f), outline: 0.01f);
             Material gold = ToonMaterial("Toon_BowTieKnot", new Color(0.97f, 0.76f, 0.2f), outline: 0.008f, specular: 0.3f);
-            Mesh wing = SaveMesh(ConeMesh.Create(0.075f, 0.13f, 20), ArtFolder + "/BowTieWing.asset");
+            Mesh wingCone = ConeMesh.Create(0.075f, 0.13f, 20);
+            wingCone.name = "BowTieWing";
+            Mesh wing = SaveMesh(wingCone, ArtFolder + "/BowTieWing.asset");
 
             // Two flattened cones with their tips meeting at the knot.
             foreach (float side in new[] { -1f, 1f })

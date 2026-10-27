@@ -1010,6 +1010,126 @@ MonoBehaviour:
     m_Localized: Spin
     m_Metadata:
       m_Items: []
+  - m_Id: 2098602842251264
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971520
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971521
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971522
+    m_Localized: Gameplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971523
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971524
+    m_Localized: Reset page to defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971525
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971526
+    m_Localized: Reset the {0} page to its defaults?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971527
+    m_Localized: Point at a setting to see what it does.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971528
+    m_Localized: 'LB / RB or Q / E: change page   |   Left / Right: change value   |   B / Esc: back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971529
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971530
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971531
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971532
+    m_Localized: Max FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971533
+    m_Localized: Borderless is quickest to switch away from; exclusive fullscreen can be a little smoother.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971534
+    m_Localized: The size of the picture. Native is the sharpest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971535
+    m_Localized: Matches the monitor's refresh rate and stops screen tearing. Max FPS is ignored while it is on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971536
+    m_Localized: Caps the frame rate while VSync is off. The last position removes the cap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971537
+    m_Localized: Makes menus and text smaller or larger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971538
+    m_Localized: Shows the frames per second in the top right corner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971539
+    m_Localized: The overall graphics quality level.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971540
+    m_Localized: The overall loudness of the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971541
+    m_Localized: The background music.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971542
+    m_Localized: Footsteps, throws, splats and other sounds in the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971543
+    m_Localized: Button clicks and menu sounds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971544
+    m_Localized: How fast the camera turns with the mouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971545
+    m_Localized: How fast the camera turns with a controller stick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971546
+    m_Localized: Pushing the mouse or stick up looks down instead of up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971547
+    m_Localized: Camera shake from sabotage. Off shows a still pulse at the screen edge instead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971548
+    m_Localized: How wide you see in first person.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

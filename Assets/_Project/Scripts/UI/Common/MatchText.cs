@@ -61,6 +61,17 @@ namespace Scrubble.UI
         public static string CarryHint => Loc.Get(nameof(CarryHint));
         public static string Settings => Loc.Get(nameof(Settings));
         public static string Close => Loc.Get(nameof(Close));
+        public static string SettingsPageGraphics => Loc.Get(nameof(SettingsPageGraphics));
+        public static string SettingsPageAudio => Loc.Get(nameof(SettingsPageAudio));
+        public static string SettingsPageControls => Loc.Get(nameof(SettingsPageControls));
+        public static string SettingsPageGameplay => Loc.Get(nameof(SettingsPageGameplay));
+        public static string SettingsBack => Loc.Get(nameof(SettingsBack));
+        public static string SettingsReset => Loc.Get(nameof(SettingsReset));
+        public static string SettingsResetAction => Loc.Get(nameof(SettingsResetAction));
+        public static string SettingsResetConfirm => Loc.Get(nameof(SettingsResetConfirm));
+        public static string SettingsHelpDefault => Loc.Get(nameof(SettingsHelpDefault));
+        public static string SettingsHints => Loc.Get(nameof(SettingsHints));
+        public static string MaxFps => Loc.Get(nameof(MaxFps));
         public static string Accessibility => Loc.Get(nameof(Accessibility));
         public static string ShowFps => Loc.Get(nameof(ShowFps));
         public static string ScreenShakeOption => Loc.Get(nameof(ScreenShakeOption));

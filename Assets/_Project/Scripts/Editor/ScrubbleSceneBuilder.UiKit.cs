@@ -1,0 +1,275 @@
+using Scrubble.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Scrubble.EditorTools
+{
+    /// <summary>
+    /// The reusable pieces of the new cartoon UI style (see <see cref="SettingsStyle"/>): text in Madimi One, glowing buttons, setting rows with a
+    /// stepper, an ON/OFF switch or a bar slider, and scrolling pages. The Settings screen is built from them first; the host, join and lobby
+    /// screens reuse them in their own passes.
+    /// </summary>
+    public static partial class ScrubbleSceneBuilder
+    {
+        private const string SettingsStylePath = ConfigFolder + "/SettingsStyle.asset";
+
+        /// <summary>The style asset and fonts every piece of the kit is made with.</summary>
+        private sealed class Kit
+        {
+            public SettingsStyle Style;
+            public TMP_FontAsset Font;
+            /// <summary>Madimi One with the dark outline and soft shadow of the home screen (titles and page names).</summary>
+            public Material OutlinedMaterial;
+        }
+
+        private static Kit LoadKit()
+        {
+            var kit = new Kit { Style = LoadOrCreate<SettingsStyle>(SettingsStylePath) };
+            kit.OutlinedMaterial = MadimiHomeMaterial(out TMP_FontAsset font);
+            kit.Font = font;
+            return kit;
+        }
+
+        private static TMP_Text KitText(Kit kit, string name, Transform parent, string content, float size, Color color,
+            TextAlignmentOptions alignment = TextAlignmentOptions.Left, bool outlined = false)
+        {
+            RectTransform rect = CreateRect(name, parent);
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = kit.Font;
+            if (outlined)
+                text.fontSharedMaterial = kit.OutlinedMaterial;
+            text.text = content;
+            text.fontSize = size;
+            text.alignment = alignment;
+            text.color = color;
+            text.raycastTarget = false;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            Localize(text);
+            return text;
+        }
+
+        /// <summary>A rounded panel (sliced sprite) in <paramref name="color"/>.</summary>
+        private static Image KitPanel(string name, Transform parent, Color color, bool raycastTarget = false)
+        {
+            Image image = CreatePanel(name, parent, color);
+            image.raycastTarget = raycastTarget;
+            return image;
+        }
+
+        /// <summary>The glow behind a control, shown while it is pointed at or selected (inactive until then); a child behind everything else.</summary>
+        private static GameObject KitFrame(Kit kit, Transform parent, float grow = 5f)
+        {
+            Image frame = KitPanel("Focus Glow", parent, kit.Style.focus);
+            Place(frame.rectTransform, Vector2.zero, Vector2.one, -grow, -grow, -grow, -grow);
+            frame.transform.SetAsFirstSibling();
+            frame.gameObject.SetActive(false);
+            return frame.gameObject;
+        }
+
+        /// <summary>A button with a label and a glow; <paramref name="highlight"/> paints it in the accent colour.</summary>
+        private static GlowButton KitButton(Kit kit, string name, Transform parent, string label, bool highlight, float fontSize = 28f)
+        {
+            Image back = KitPanel(name, parent, highlight ? kit.Style.accent : kit.Style.rowA, raycastTarget: true);
+            var button = back.gameObject.AddComponent<GlowButton>();
+            button.targetGraphic = back;
+            button.transition = UnityEngine.UI.Selectable.Transition.None;
+            Wire(button, ("focusFrame", KitFrame(kit, back.transform)));
+            TMP_Text text = KitText(kit, "Label", back.transform, label, fontSize, highlight ? kit.Style.onAccent : kit.Style.text, TextAlignmentOptions.Center);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(text.rectTransform, 6f);
+            back.gameObject.AddComponent<ButtonSound>();
+            return button;
+        }
+
+        /// <summary>One line of a page: a rounded stripe with the label on the left and room for a control on the right.</summary>
+        private static RectTransform KitRow(Kit kit, Transform list, string label, int index, out RectTransform controlHost)
+        {
+            SettingsStyle style = kit.Style;
+            Image stripe = KitPanel(label, list, index % 2 == 0 ? style.rowA : style.rowB, raycastTarget: true);
+            RectTransform row = stripe.rectTransform;
+            Size(row, height: style.rowHeight);
+
+            TMP_Text text = KitText(kit, "Label", row, label, style.rowFontSize, style.text, TextAlignmentOptions.MidlineLeft);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(text.rectTransform, Vector2.zero, Vector2.one, 26f, 0f, style.controlWidth + 52f, 0f);
+
+            controlHost = CreateRect("Control", row);
+            controlHost.anchorMin = controlHost.anchorMax = new Vector2(1f, 0.5f);
+            controlHost.pivot = new Vector2(1f, 0.5f);
+            controlHost.sizeDelta = new Vector2(style.controlWidth, style.rowHeight - 18f);
+            controlHost.anchoredPosition = new Vector2(-26f, 0f);
+            return row;
+        }
+
+        private static void KitFocus(RectTransform host, RectTransform row, string helpKey) =>
+            host.gameObject.AddComponent<SettingFocus>().Configure(helpKey, row);
+
+        /// <summary>A "&lt; option &gt;" choice in the row.</summary>
+        private static StepperControl KitStepper(Kit kit, RectTransform row, RectTransform host, string helpKey)
+        {
+            SettingsStyle style = kit.Style;
+            GameObject frame = KitFrame(kit, host);
+            Image back = KitPanel("Back", host, style.controlBack, raycastTarget: true);
+            Stretch(back.rectTransform);
+
+            Button previous = StepperArrow(kit, host, "Previous", "<", left: true);
+            Button next = StepperArrow(kit, host, "Next", ">", left: false);
+            TMP_Text value = KitText(kit, "Value", host, string.Empty, style.rowFontSize - 2f, style.text, TextAlignmentOptions.Center);
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+            value.overflowMode = TextOverflowModes.Ellipsis;
+            Place(value.rectTransform, Vector2.zero, Vector2.one, 70f, 0f, 70f, 0f);
+
+            var stepper = host.gameObject.AddComponent<StepperControl>();
+            stepper.targetGraphic = back;
+            stepper.transition = UnityEngine.UI.Selectable.Transition.None;
+            Wire(stepper, ("valueText", value), ("previousButton", previous), ("nextButton", next), ("focusFrame", frame));
+            KitFocus(host, row, helpKey);
+            return stepper;
+        }
+
+        private static Button StepperArrow(Kit kit, RectTransform host, string name, string symbol, bool left)
+        {
+            Image hit = CreateImage(name, host, Color.clear);
+            RectTransform rect = hit.rectTransform;
+            rect.anchorMin = new Vector2(left ? 0f : 1f, 0f);
+            rect.anchorMax = new Vector2(left ? 0f : 1f, 1f);
+            rect.pivot = new Vector2(left ? 0f : 1f, 0.5f);
+            rect.sizeDelta = new Vector2(64f, 0f);
+            rect.anchoredPosition = Vector2.zero;
+
+            var button = hit.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = UnityEngine.UI.Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            hit.gameObject.AddComponent<ButtonSound>();
+            TMP_Text arrow = KitText(kit, "Arrow", rect, symbol, 36f, kit.Style.accent, TextAlignmentOptions.Center);
+            Stretch(arrow.rectTransform);
+            return button;
+        }
+
+        /// <summary>An ON | OFF switch in the row.</summary>
+        private static SwitchControl KitSwitch(Kit kit, RectTransform row, RectTransform host, string helpKey)
+        {
+            SettingsStyle style = kit.Style;
+            host.sizeDelta = new Vector2(240f, host.sizeDelta.y);
+            GameObject frame = KitFrame(kit, host);
+            Image back = KitPanel("Back", host, style.controlBack, raycastTarget: true);
+            Stretch(back.rectTransform);
+
+            Button on = SwitchHalf(kit, host, "On", Scrubble.Core.Loc.Get("SettingsOn"), left: true, out Image onBack, out TMP_Text onLabel);
+            Button off = SwitchHalf(kit, host, "Off", Scrubble.Core.Loc.Get("SettingsOff"), left: false, out Image offBack, out TMP_Text offLabel);
+
+            var control = host.gameObject.AddComponent<SwitchControl>();
+            control.targetGraphic = back;
+            control.transition = UnityEngine.UI.Selectable.Transition.None;
+            Wire(control, ("onButton", on), ("offButton", off), ("onBack", onBack), ("offBack", offBack), ("onLabel", onLabel), ("offLabel", offLabel),
+                ("style", style), ("focusFrame", frame));
+            KitFocus(host, row, helpKey);
+            return control;
+        }
+
+        private static Button SwitchHalf(Kit kit, RectTransform host, string name, string label, bool left, out Image back, out TMP_Text text)
+        {
+            back = KitPanel(name, host, Color.clear, raycastTarget: true);
+            RectTransform rect = back.rectTransform;
+            rect.anchorMin = new Vector2(left ? 0f : 0.5f, 0f);
+            rect.anchorMax = new Vector2(left ? 0.5f : 1f, 1f);
+            rect.offsetMin = new Vector2(left ? 4f : 2f, 4f);
+            rect.offsetMax = new Vector2(left ? -2f : -4f, -4f);
+
+            var button = back.gameObject.AddComponent<Button>();
+            button.targetGraphic = back;
+            button.transition = UnityEngine.UI.Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            back.gameObject.AddComponent<ButtonSound>();
+            text = KitText(kit, "Label", rect, label, kit.Style.rowFontSize - 4f, kit.Style.text, TextAlignmentOptions.Center);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(text.rectTransform);
+            return button;
+        }
+
+        /// <summary>A bar slider (value written on it) in the row.</summary>
+        private static BarSlider KitBarSlider(Kit kit, RectTransform row, RectTransform host, string helpKey, float min, float max, bool wholeNumbers = false)
+        {
+            SettingsStyle style = kit.Style;
+            GameObject frame = KitFrame(kit, host);
+            Image back = KitPanel("Back", host, style.controlBack, raycastTarget: true);
+            Stretch(back.rectTransform);
+
+            RectTransform fillArea = CreateRect("Fill Area", host);
+            Stretch(fillArea, 4f);
+            Image fill = KitPanel("Fill", fillArea, style.accent);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+
+            // Outlined, so the value reads on the bright fill and on the dark bar alike.
+            TMP_Text value = KitText(kit, "Value", host, string.Empty, style.rowFontSize - 2f, Color.white, TextAlignmentOptions.Center, outlined: true);
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(value.rectTransform);
+
+            var slider = host.gameObject.AddComponent<BarSlider>();
+            slider.targetGraphic = back;
+            slider.transition = UnityEngine.UI.Selectable.Transition.None;
+            slider.fillRect = fill.rectTransform;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = min;
+            slider.maxValue = max;
+            slider.wholeNumbers = wholeNumbers;
+            Wire(slider, ("valueText", value), ("focusFrame", frame));
+            KitFocus(host, row, helpKey);
+            return slider;
+        }
+
+        /// <summary>A vertically scrolling page (content stacked top to bottom) with a slim scroll bar that only shows when needed.</summary>
+        private static RectTransform KitScrollPage(Kit kit, string name, Transform parent, float spacing, out ScrollRect scroll)
+        {
+            RectTransform page = CreateRect(name, parent);
+            Stretch(page);
+            scroll = page.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+
+            RectTransform viewport = CreateRect("Viewport", page);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = CreateRect("Content", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            AddVerticalLayout(content.gameObject, 0, spacing);
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject barObject = DefaultControls.CreateScrollbar(new DefaultControls.Resources());
+            barObject.name = "Scrollbar";
+            barObject.transform.SetParent(page, false);
+            var bar = barObject.GetComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.navigation = new Navigation { mode = Navigation.Mode.None };
+            var barRect = (RectTransform)barObject.transform;
+            barRect.anchorMin = new Vector2(1f, 0f);
+            barRect.anchorMax = new Vector2(1f, 1f);
+            barRect.pivot = new Vector2(1f, 0.5f);
+            barRect.sizeDelta = new Vector2(16f, 0f);
+            barRect.anchoredPosition = Vector2.zero;
+            barObject.GetComponent<Image>().color = kit.Style.controlBack;
+            barObject.GetComponent<Image>().sprite = UiSprite;
+            Image handle = bar.handleRect.GetComponent<Image>();
+            handle.sprite = UiSprite;
+            handle.color = kit.Style.accent;
+            bar.targetGraphic = handle;
+            bar.transition = UnityEngine.UI.Selectable.Transition.None;
+
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+            scroll.verticalScrollbarSpacing = 10f;
+            return content;
+        }
+    }
+}

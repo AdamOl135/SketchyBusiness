@@ -979,6 +979,126 @@ MonoBehaviour:
     m_Key: Spin
     m_Metadata:
       m_Items: []
+  - m_Id: 2098602842251264
+    m_Key: SettingsPageGraphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971520
+    m_Key: SettingsPageAudio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971521
+    m_Key: SettingsPageControls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971522
+    m_Key: SettingsPageGameplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971523
+    m_Key: SettingsBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971524
+    m_Key: SettingsReset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971525
+    m_Key: SettingsResetAction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971526
+    m_Key: SettingsResetConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971527
+    m_Key: SettingsHelpDefault
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971528
+    m_Key: SettingsHints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971529
+    m_Key: SettingsOn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971530
+    m_Key: SettingsOff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971531
+    m_Key: SettingsUnlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971532
+    m_Key: MaxFps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971533
+    m_Key: SettingsHelpWindowMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971534
+    m_Key: SettingsHelpResolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971535
+    m_Key: SettingsHelpVSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971536
+    m_Key: SettingsHelpMaxFps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971537
+    m_Key: SettingsHelpUiScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971538
+    m_Key: SettingsHelpShowFps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971539
+    m_Key: SettingsHelpQuality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971540
+    m_Key: SettingsHelpMasterVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971541
+    m_Key: SettingsHelpMusicVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971542
+    m_Key: SettingsHelpEffectsVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971543
+    m_Key: SettingsHelpUiVolume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971544
+    m_Key: SettingsHelpMouseSensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971545
+    m_Key: SettingsHelpStickSensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971546
+    m_Key: SettingsHelpInvertY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971547
+    m_Key: SettingsHelpScreenShake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2098602900971548
+    m_Key: SettingsHelpFieldOfView
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

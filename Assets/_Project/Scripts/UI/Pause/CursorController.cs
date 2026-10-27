@@ -58,8 +58,9 @@ namespace Scrubble.UI
             if (!typing && !wasTyping && toggleCursorAction.action.WasPressedThisFrame())
                 uiMode = !uiMode;
 
-            // Esc closes the pause menu, or opens it when nothing else wants Esc (chat closes itself on Esc).
-            if (pauseAction.action.WasPressedThisFrame() && !wasTyping)
+            // Esc closes the pause menu, or opens it when nothing else wants Esc (chat closes itself on Esc; the Settings screen, opened from
+            // the pause menu, closes itself and leaves the pause menu where it is).
+            if (pauseAction.action.WasPressedThisFrame() && !wasTyping && !SettingsPanel.IsOpen && !SettingsPanel.ClosedThisFrame)
             {
                 if (pauseMenu.IsOpen)
                     pauseMenu.Close();
