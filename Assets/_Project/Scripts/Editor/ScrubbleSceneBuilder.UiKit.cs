@@ -101,7 +101,7 @@ namespace Scrubble.EditorTools
             if (withContent)
             {
                 parts.Content = CreateRect("Content", parts.Body.transform);
-                Place(parts.Content, Vector2.zero, Vector2.one, 30f, pageTitle != null ? 100f : 30f, 30f, 30f);
+                Place(parts.Content, Vector2.zero, Vector2.one, 30f, 30f, 30f, pageTitle != null ? 100f : 30f);
             }
 
             if (withWindow)

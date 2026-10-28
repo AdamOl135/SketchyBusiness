@@ -1259,6 +1259,50 @@ MonoBehaviour:
     m_Key: ColourPresets
     m_Metadata:
       m_Items: []
+  - m_Id: 2341468030099456
+    m_Key: LobbyRules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625408
+    m_Key: HideLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625409
+    m_Key: OpenLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625410
+    m_Key: SabotageRow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625411
+    m_Key: SabotageOptionNormal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625412
+    m_Key: SabotageOptionLow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625413
+    m_Key: SabotageOptionOff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625414
+    m_Key: MapRow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625415
+    m_Key: CustomWordsRow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625416
+    m_Key: LobbyAddress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625417
+    m_Key: PublicIpLabel
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

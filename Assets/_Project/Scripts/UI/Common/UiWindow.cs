@@ -55,11 +55,17 @@ namespace Scrubble.UI
                 return;
             isOpen = true;
             root.SetActive(true);
-            foreach (ScrollRect scroll in root.GetComponentsInChildren<ScrollRect>(true))
-                scroll.verticalNormalizedPosition = 1f;
+            ScrollToTop();
             openWindows.Add(this);
             SetBehindHidden(true);
             Opened?.Invoke();
+        }
+
+        /// <summary>Scrolls every scroll view in the window back to its top.</summary>
+        public void ScrollToTop()
+        {
+            foreach (ScrollRect scroll in root.GetComponentsInChildren<ScrollRect>(true))
+                scroll.verticalNormalizedPosition = 1f;
         }
 
         public void Close()

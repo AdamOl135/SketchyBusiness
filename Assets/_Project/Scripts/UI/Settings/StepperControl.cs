@@ -25,6 +25,9 @@ namespace Scrubble.UI
         /// <summary>The player picked another option (not raised by <see cref="SetValueWithoutNotify"/>).</summary>
         public event Action<int> Changed;
 
+        /// <summary>The player pressed an arrow (or moved left / right): -1 or +1, even when there is only one option to show.</summary>
+        public event Action<int> Stepped;
+
         public int Index => index;
         public int OptionCount => options.Count;
 
@@ -53,11 +56,21 @@ namespace Scrubble.UI
         /// <summary>Moves by <paramref name="delta"/> options (wrapping) and raises <see cref="Changed"/>.</summary>
         public void Step(int delta)
         {
-            if (!IsInteractable() || options.Count == 0)
+            if (!IsInteractable())
+                return;
+            Stepped?.Invoke(delta);
+            if (options.Count == 0)
                 return;
             index = ((index + delta) % options.Count + options.Count) % options.Count;
             valueText.text = options[index];
             Changed?.Invoke(index);
+        }
+
+        /// <summary>Shows or hides the arrows (read-only values show no arrows).</summary>
+        public void SetArrowsVisible(bool visible)
+        {
+            previousButton.gameObject.SetActive(visible);
+            nextButton.gameObject.SetActive(visible);
         }
 
         public override void OnMove(AxisEventData eventData)

@@ -1,36 +1,37 @@
+using System.Collections.Generic;
+using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Match settings in the lobby: editable by the host, read-only for everyone else.
+    /// Match settings in the lobby window: editable by the host, read-only for everyone else.
     /// The host's edits go straight to the <see cref="MatchController"/>, which clamps and replicates them.
     /// </summary>
     public sealed class LobbySettingsView : MonoBehaviour
     {
         [SerializeField] private MatchController controller;
         [SerializeField] private SettingStepper[] steppers;
-        [SerializeField] private Toggle customWordsOnlyToggle;
-        [SerializeField] private Toggle chatFilterToggle;
-        [Tooltip("Cycles Sabotage: Normal → Low → Off.")]
-        [SerializeField] private Button sabotageButton;
-        [SerializeField] private TMP_Text sabotageLabel;
-        [Tooltip("Cycles the camera rule: third / first person.")]
-        [SerializeField] private Button viewButton;
-        [SerializeField] private TMP_Text viewLabel;
-        [Tooltip("Cycles the map (shown only when there is more than one).")]
+        [SerializeField] private SwitchControl customWordsOnlySwitch;
+        [SerializeField] private SwitchControl chatFilterSwitch;
+        [SerializeField] private StepperControl sabotageStepper;
+        [SerializeField] private StepperControl viewStepper;
+        [Tooltip("Picks the map (shown only when there is more than one).")]
         [SerializeField] private MapCatalog maps;
-        [SerializeField] private Button mapButton;
-        [SerializeField] private TMP_Text mapLabel;
+        [SerializeField] private StepperControl mapStepper;
+        [SerializeField] private GameObject mapRow;
         [SerializeField] private GameObject customWordsGroup;
         [SerializeField] private TMP_InputField customWordsField;
         [SerializeField] private TMP_Text customWordCountText;
 
         private bool customWordsLoaded;
+        private bool hasRendered;
+        private MatchSettings lastSettings;
+        private int lastCustomWordCount;
+        private bool lastEditable;
 
         private void Start()
         {
@@ -40,33 +41,55 @@ namespace Scrubble.UI
                 stepper.Bind(direction => controller.StepSetting(field, direction));
             }
 
-            customWordsOnlyToggle.onValueChanged.AddListener(controller.SetCustomWordsOnly);
-            chatFilterToggle.onValueChanged.AddListener(controller.SetChatFilterEnabled);
-            sabotageButton.onClick.AddListener(controller.CycleSabotageMode);
-            viewButton.onClick.AddListener(controller.CycleViewMode);
-            mapButton.onClick.AddListener(controller.CycleMap);
-            mapButton.transform.parent.gameObject.SetActive(maps.Count > 1); // Nothing to choose with a single map.
+            customWordsOnlySwitch.Changed += controller.SetCustomWordsOnly;
+            chatFilterSwitch.Changed += controller.SetChatFilterEnabled;
+            sabotageStepper.Changed += index => controller.SetSabotageMode((SabotageMode)index);
+            viewStepper.Changed += index => controller.SetViewMode((ViewMode)index);
+            mapStepper.Changed += index => controller.SetMap(index < maps.Count ? index : MapChoice.Random);
+            mapRow.SetActive(maps.Count > 1); // Nothing to choose with a single map.
             customWordsField.onEndEdit.AddListener(text => controller.SetCustomWords(text));
+            Loc.LanguageChanged += Rerender;
+        }
+
+        private void OnDestroy() => Loc.LanguageChanged -= Rerender;
+
+        private void Rerender()
+        {
+            if (hasRendered)
+                Render(lastSettings, lastCustomWordCount, lastEditable);
         }
 
         public void Render(MatchSettings settings, int customWordCount, bool editable)
         {
+            hasRendered = true;
+            lastSettings = settings;
+            lastCustomWordCount = customWordCount;
+            lastEditable = editable;
+
             foreach (SettingStepper stepper in steppers)
             {
                 stepper.SetValue(MatchSettingsAccess.Get(settings, stepper.Field));
                 stepper.SetEditable(editable);
             }
 
-            customWordsOnlyToggle.SetIsOnWithoutNotify(settings.CustomWordsOnly);
-            customWordsOnlyToggle.interactable = editable;
-            chatFilterToggle.SetIsOnWithoutNotify(settings.ChatFilterEnabled);
-            chatFilterToggle.interactable = editable;
-            sabotageLabel.text = MatchText.SabotageButton(settings.Sabotage);
-            sabotageButton.interactable = editable;
-            viewLabel.text = MatchText.ViewButton(settings.View);
-            viewButton.interactable = editable;
-            mapLabel.text = MatchText.MapButton(maps.NameOf(MapChoice.Clamp(settings.Map, maps.Count)));
-            mapButton.interactable = editable;
+            customWordsOnlySwitch.SetValueWithoutNotify(settings.CustomWordsOnly);
+            customWordsOnlySwitch.interactable = editable;
+            chatFilterSwitch.SetValueWithoutNotify(settings.ChatFilterEnabled);
+            chatFilterSwitch.interactable = editable;
+
+            SetChoice(sabotageStepper, new[]
+            {
+                MatchText.SabotageOption(SabotageMode.Normal), MatchText.SabotageOption(SabotageMode.Low), MatchText.SabotageOption(SabotageMode.Off)
+            }, (int)settings.Sabotage, editable);
+            SetChoice(viewStepper, new[] { MatchText.ViewOption(ViewMode.ThirdPerson), MatchText.ViewOption(ViewMode.FirstPerson) }, (int)settings.View, editable);
+
+            var mapNames = new List<string>();
+            for (int i = 0; i < maps.Count; i++)
+                mapNames.Add(MatchText.MapOption(maps.NameOf(i)));
+            if (maps.Count > 1)
+                mapNames.Add(MatchText.MapOption(null));
+            int mapChoice = MapChoice.Clamp(settings.Map, maps.Count);
+            SetChoice(mapStepper, mapNames, mapChoice == MapChoice.Random ? maps.Count : mapChoice, editable);
 
             // Custom words stay private to the host; others only see how many there are.
             customWordsGroup.SetActive(editable);
@@ -76,6 +99,13 @@ namespace Scrubble.UI
                 customWordsLoaded = true;
             }
             customWordCountText.text = string.Format(MatchText.CustomWordCount, customWordCount);
+        }
+
+        private static void SetChoice(StepperControl stepper, IReadOnlyList<string> labels, int selected, bool editable)
+        {
+            stepper.SetOptions(labels, selected);
+            stepper.interactable = editable;
+            stepper.SetArrowsVisible(editable);
         }
     }
 }

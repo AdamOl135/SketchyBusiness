@@ -97,12 +97,15 @@ namespace Scrubble.EditorTools
             CreateConfusionHud(canvas.transform, sabotage.Controller);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
             Stretch(overlays);
-            Button customizeButton = CreateLobbyOverlay(overlays, state, roster, controller);
+            Button customizeButton = CreateLobbyOverlay(overlays, state, roster, controller, out LobbyPanel lobbyPanel);
             CreateWordChoiceOverlay(overlays, state, words);
             CreateBannerOverlay(overlays, state, roster, controller);
             DebugOverlay debugOverlay = CreateDebugOverlay(canvas.transform);
             confirm = CreateConfirmDialog(canvas.transform);
             Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm, out MatchHud hud);
+            // The lobby window must cover the top bar (its title and buttons would sit on it): the overlays go above it, the confirm dialog stays above them.
+            Wire(lobbyPanel, ("hud", hud), ("settingsOpener", settingsButton));
+            canvas.transform.Find("Top Bar").SetSiblingIndex(overlays.GetSiblingIndex());
             CreateCustomizePanel(canvas.transform, avatarPreview, customizeButton);
             SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton);
             CreatePauseAndCursor(canvas.transform, state, roster, cameraController, settingsPanel, hud);
@@ -385,196 +388,6 @@ namespace Scrubble.EditorTools
                 ("focusChatAction", PlayerAction("FocusChat")));
             var fade = panel.gameObject.AddComponent<ChatFocusFade>();
             Wire(fade, ("theme", Theme), ("background", panel), ("input", field));
-        }
-
-        /// <summary>The lobby panel; returns its Customize button.</summary>
-        private static Button CreateLobbyOverlay(Transform parent, MatchNetworkState state, MatchRoster roster, MatchController controller)
-        {
-            RectTransform holder = CreateRect("Lobby Overlay", parent);
-            Stretch(holder);
-            // Docked at the bottom so players can still see the room and walk around while waiting.
-            Image root = CreatePanel("Lobby Root", holder, ThemeColor.HudPanel);
-            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            root.rectTransform.pivot = new Vector2(0.5f, 0f);
-            root.rectTransform.sizeDelta = new Vector2(820f, 470f);
-            root.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
-            AddVerticalLayout(root.gameObject, 16, 5f);
-            // Shrinks for guests, who do not get the join-code and address rows.
-            root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            // Join code (host).
-            RectTransform codeRow = CreateRect("Join Code", root.transform);
-            AddHorizontalLayout(codeRow.gameObject, 0, 16f);
-            Size(codeRow, height: 48f);
-            Size(CreateText("Label", codeRow, MatchText.JoinCodeLabel, 20f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 130f, 44f);
-            TMP_Text code = CreateText("Code", codeRow, "-----", 34f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-            code.characterSpacing = 6f;
-            Size(code, height: 44f, flexibleWidth: 1f);
-            Button copy = CreateTextButton("Copy", codeRow, MatchText.Copy, Vector2.zero, 18f);
-            Size(copy, 110f, 40f);
-
-            // Direct-IP address picker (host).
-            RectTransform addressGroup = CreateRect("Address", root.transform);
-            AddVerticalLayout(addressGroup.gameObject, 0, 4f);
-            Size(addressGroup, height: 64f);
-            RectTransform addressRow = CreateRect("Row", addressGroup);
-            AddHorizontalLayout(addressRow.gameObject, 0, 12f);
-            Size(addressRow, height: 40f);
-            TMP_Dropdown dropdown = CreateDropdown("Address Dropdown", addressRow);
-            Size(dropdown, 260f, 38f);
-            TMP_InputField customAddress = CreateInputField("Custom Address", addressRow, MatchText.PublicIpPlaceholder, 18f);
-            Size(customAddress, height: 38f, flexibleWidth: 1f);
-            TMP_Text hint = CreateText("Hint", addressGroup, string.Empty, 14f, FontStyles.Italic);
-            Size(hint, height: 20f);
-
-            // Settings.
-            RectTransform grid = CreateRect("Settings Grid", root.transform);
-            var gridLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gridLayout.cellSize = new Vector2(256f, 42f);
-            gridLayout.spacing = new Vector2(8f, 6f);
-            gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            gridLayout.constraintCount = 3;
-            Size(grid, height: 2 * 48f);
-            MatchSettingField[] fields =
-            {
-                MatchSettingField.Rounds, MatchSettingField.DrawSeconds, MatchSettingField.ChooseSeconds,
-                MatchSettingField.WordChoices, MatchSettingField.Hints, MatchSettingField.MaxPlayers
-            };
-            var steppers = new Object[fields.Length];
-            for (int i = 0; i < fields.Length; i++)
-                steppers[i] = CreateStepper(grid, fields[i]);
-
-            RectTransform toggles = CreateRect("Toggles", root.transform);
-            AddHorizontalLayout(toggles.gameObject, 0, 12f);
-            Size(toggles, height: 34f);
-            Toggle customOnly = CreateToggle("Custom Only", toggles, MatchText.CustomWordsOnly);
-            Size(customOnly, 200f, 36f);
-            Toggle filter = CreateToggle("Chat Filter", toggles, MatchText.ChatFilter);
-            Size(filter, 140f, 36f);
-            Button sabotageMode = CreateTextButton("Sabotage Mode", toggles, MatchText.SabotageButton(SabotageMode.Normal), Vector2.zero, 16f);
-            Size(sabotageMode, 190f, 36f);
-            Button viewMode = CreateTextButton("View Mode", toggles, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 16f);
-            Size(viewMode, 200f, 36f);
-            RectTransform mapRow = CreateRect("Map Row", root.transform);
-            AddHorizontalLayout(mapRow.gameObject, 0, 12f);
-            Size(mapRow, height: 36f);
-            Button mapButton = CreateTextButton("Map Button", mapRow, MatchText.MapButton(null), Vector2.zero, 16f);
-            Size(mapButton, 260f, 36f);
-
-            RectTransform customGroup = CreateRect("Custom Words", root.transform);
-            AddHorizontalLayout(customGroup.gameObject, 0, 10f);
-            Size(customGroup, height: 40f);
-            Size(CreateText("Label", customGroup, MatchText.CustomWordsLabel, 16f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft), 250f, 38f);
-            TMP_InputField customWords = CreateInputField("Words Field", customGroup, MatchText.CustomWordsPlaceholder, 16f);
-            Size(customWords, height: 38f, flexibleWidth: 1f);
-            TMP_Text wordCount = CreateText("Word Count", root.transform, string.Empty, 15f, FontStyles.Italic);
-            Size(wordCount, height: 20f);
-
-            TMP_Text notice = CreateText("Notice", root.transform, string.Empty, 17f, FontStyles.Bold);
-            notice.color = new Color(1f, 0.75f, 0.35f);
-            Size(notice, height: 22f);
-            TMP_Text status = CreateText("Status", root.transform, string.Empty, 17f, FontStyles.Italic);
-            Size(status, height: 22f);
-
-            RectTransform buttons = CreateRect("Buttons", root.transform);
-            AddHorizontalLayout(buttons.gameObject, 0, 24f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 56f);
-            Button start = CreateTextButton("Start", buttons, MatchText.Start, Vector2.zero, 24f);
-            Size(start, 240f, 52f);
-            Button ready = CreateTextButton("Ready", buttons, MatchText.MarkReady, Vector2.zero, 24f);
-            Size(ready, 240f, 52f);
-            Button customize = CreateTextButton("Customize", buttons, MatchText.Customize, Vector2.zero, 22f);
-            Size(customize, 200f, 52f);
-
-            var settingsView = root.gameObject.AddComponent<LobbySettingsView>();
-            Wire(settingsView, ("controller", controller), ("customWordsOnlyToggle", customOnly), ("chatFilterToggle", filter),
-                ("sabotageButton", sabotageMode), ("sabotageLabel", sabotageMode.GetComponentInChildren<TMP_Text>()),
-                ("viewButton", viewMode), ("viewLabel", viewMode.GetComponentInChildren<TMP_Text>()),
-                ("maps", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)),
-                ("mapButton", mapButton), ("mapLabel", mapButton.GetComponentInChildren<TMP_Text>()),
-                ("customWordsGroup", customGroup.gameObject), ("customWordsField", customWords), ("customWordCountText", wordCount));
-            WireArray(settingsView, "steppers", steppers);
-
-            var lobby = holder.gameObject.AddComponent<LobbyPanel>();
-            Wire(lobby,
-                ("state", state), ("root", root.gameObject), ("controller", controller), ("roster", roster), ("settingsView", settingsView),
-                ("joinCodeGroup", codeRow.gameObject), ("joinCodeText", code), ("copyButton", copy),
-                ("copyButtonLabel", copy.GetComponentInChildren<TMP_Text>()),
-                ("addressGroup", addressGroup.gameObject), ("addressDropdown", dropdown), ("customAddressField", customAddress),
-                ("addressHint", hint), ("startButton", start), ("readyButton", ready),
-                ("readyButtonLabel", ready.GetComponentInChildren<TMP_Text>()), ("statusText", status), ("noticeText", notice));
-            // Not modal: players walk around in the lobby; Start (gamepad) enters the panel, B leaves it.
-            AddFocusRoot(root.gameObject, 10, modal: false, first: ready);
-            return customize;
-        }
-
-        private static SettingStepper CreateStepper(Transform parent, MatchSettingField field)
-        {
-            Image row = CreateImage(field + " Stepper", parent, new Color(1f, 1f, 1f, 0.05f));
-            AddHorizontalLayout(row.gameObject, 4, 8f);
-            TMP_Text label = CreateText("Label", row.transform, field.ToString(), 16f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
-            Size(label, height: 40f, flexibleWidth: 1f);
-            Button minus = CreateTextButton("Minus", row.transform, "-", Vector2.zero, 20f);
-            Size(minus, 34f, 34f);
-            TMP_Text value = CreateText("Value", row.transform, "0", 18f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Size(value, 48f, 34f);
-            Button plus = CreateTextButton("Plus", row.transform, "+", Vector2.zero, 20f);
-            Size(plus, 34f, 34f);
-
-            var stepper = row.gameObject.AddComponent<SettingStepper>();
-            SetEnum(stepper, "field", (int)field);
-            Wire(stepper, ("label", label), ("value", value), ("minusButton", minus), ("plusButton", plus));
-            return stepper;
-        }
-
-        private static void CreateWordChoiceOverlay(Transform parent, MatchNetworkState state, WordDelivery words)
-        {
-            RectTransform holder = CreateRect("Word Choice Overlay", parent);
-            Stretch(holder);
-            Image root = CreatePanel("Word Choice Root", holder, ThemeColor.Overlay);
-            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            root.rectTransform.sizeDelta = new Vector2(800f, 320f);
-            AddVerticalLayout(root.gameObject, 28, 12f, TextAnchor.MiddleCenter);
-
-            TMP_Text title = CreateText("Title", root.transform, MatchText.ChooseAWord, 34f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Size(title, height: 50f);
-            TMP_Text timer = CreateText("Timer", root.transform, string.Empty, 28f, FontStyles.Normal, TextAlignmentOptions.Center);
-            Size(timer, height: 40f);
-            RectTransform buttons = CreateRect("Choices", root.transform);
-            AddHorizontalLayout(buttons.gameObject, 0, 16f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 80f);
-            Button template = CreateTextButton("Choice Template", buttons, "word", Vector2.zero, 24f);
-            Size(template, 220f, 70f);
-
-            AddFocusRoot(root.gameObject, 20, modal: true);
-            var panel = holder.gameObject.AddComponent<WordChoicePanel>();
-            Wire(panel, ("state", state), ("root", root.gameObject), ("words", words), ("title", title), ("timerText", timer),
-                ("buttonContainer", buttons), ("choiceTemplate", template));
-        }
-
-        private static void CreateBannerOverlay(Transform parent, MatchNetworkState state, MatchRoster roster, MatchController controller)
-        {
-            RectTransform holder = CreateRect("Banner Overlay", parent);
-            Stretch(holder);
-            Image root = CreatePanel("Banner Root", holder, ThemeColor.Overlay);
-            // Bottom centre, so the stage (game-over ceremony) and the screen stay visible above it.
-            root.rectTransform.anchorMin = root.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            root.rectTransform.pivot = new Vector2(0.5f, 0f);
-            root.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, Margin);
-            root.rectTransform.sizeDelta = Theme.BannerSize;
-            AddVerticalLayout(root.gameObject, 18, 10f, TextAnchor.MiddleCenter);
-
-            TMP_Text title = CreateText("Title", root.transform, string.Empty, 34f, FontStyles.Bold, TextAlignmentOptions.Center);
-            Size(title, height: 52f);
-            TMP_Text body = CreateText("Body", root.transform, string.Empty, 20f, FontStyles.Normal, TextAlignmentOptions.Center);
-            Size(body, height: Theme.BannerSize.y - 150f);
-            Button back = CreateTextButton("Back To Lobby", root.transform, MatchText.BackToLobby, Vector2.zero, 20f);
-            Size(back, 260f, 44f);
-
-            AddFocusRoot(root.gameObject, 10, modal: false, first: back);
-            var panel = holder.gameObject.AddComponent<PhaseBannerPanel>();
-            Wire(panel, ("state", state), ("root", root.gameObject), ("controller", controller), ("roster", roster), ("title", title),
-                ("body", body), ("backToLobbyButton", back));
         }
 
         /// <summary>The drawer's stick-driven cursor and its on-screen ring (drawn above the HUD).</summary>

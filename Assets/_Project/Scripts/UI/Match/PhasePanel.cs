@@ -21,13 +21,25 @@ namespace Scrubble.UI
             state.Changed -= Refresh;
         }
 
+        /// <summary>The panel is about to hide because its phase ended.</summary>
+        protected virtual void OnHiding() { }
+
+        /// <summary>The panel just appeared because its phase began (before the first <see cref="Redraw"/>).</summary>
+        protected virtual void OnShown() { }
+
         protected abstract bool ShowsIn(MatchPhase phase);
 
         protected void Refresh()
         {
             bool visible = state.IsActive && ShowsIn(state.Phase);
             if (root.activeSelf != visible)
+            {
+                if (!visible)
+                    OnHiding();
                 root.SetActive(visible);
+                if (visible)
+                    OnShown();
+            }
             if (visible)
                 Redraw();
         }

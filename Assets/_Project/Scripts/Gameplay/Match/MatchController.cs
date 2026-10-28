@@ -239,6 +239,33 @@ namespace Scrubble.Gameplay
             ApplySettings(settings);
         }
 
+        public void SetViewMode(ViewMode mode)
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.View = mode;
+            ApplySettings(settings);
+        }
+
+        public void SetMap(int choice)
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.Map = MapChoice.Clamp(choice, maps.Count);
+            ApplySettings(settings);
+        }
+
+        public void SetSabotageMode(SabotageMode mode)
+        {
+            if (machine == null)
+                return;
+            MatchSettings settings = machine.Settings;
+            settings.Sabotage = mode;
+            ApplySettings(settings);
+        }
+
         public void CycleViewMode()
         {
             if (machine == null)

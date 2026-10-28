@@ -1262,6 +1262,50 @@ MonoBehaviour:
     m_Localized: Schnellfarben
     m_Metadata:
       m_Items: []
+  - m_Id: 2341468030099456
+    m_Localized: Spielregeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625408
+    m_Localized: Ausblenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625409
+    m_Localized: "Lobby \xF6ffnen (L)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625410
+    m_Localized: Sabotage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625411
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625412
+    m_Localized: Wenig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625413
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625414
+    m_Localized: Karte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625415
+    m_Localized: "Eigene W\xF6rter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625416
+    m_Localized: Adresse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625417
+    m_Localized: "\xD6ffentliche IP"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

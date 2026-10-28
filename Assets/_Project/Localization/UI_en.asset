@@ -1290,6 +1290,50 @@ MonoBehaviour:
     m_Localized: Quick colours
     m_Metadata:
       m_Items: []
+  - m_Id: 2341468030099456
+    m_Localized: Game rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625408
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625409
+    m_Localized: Open lobby (L)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625410
+    m_Localized: Sabotage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625411
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625412
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625413
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625414
+    m_Localized: Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625415
+    m_Localized: Custom words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625416
+    m_Localized: Address
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2341468084625417
+    m_Localized: Public IP
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

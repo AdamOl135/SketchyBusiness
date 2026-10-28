@@ -64,6 +64,16 @@ namespace Scrubble.Tests
         }
 
         [Test]
+        public void TheLobbyWindowIsFullyWired()
+        {
+            Assert.IsEmpty(MissingReferences<LobbyPanel>(GameScene));
+            Assert.IsEmpty(MissingReferences<LobbySettingsView>(GameScene));
+            Assert.IsEmpty(MissingReferences<SettingStepper>(GameScene));
+            Assert.IsEmpty(MissingReferences<WordChoicePanel>(GameScene));
+            Assert.IsEmpty(MissingReferences<PhaseBannerPanel>(GameScene));
+        }
+
+        [Test]
         public void TheMenuHasHostJoinCreditsAndCustomizeWindows()
         {
             Scene scene = EditorSceneManager.OpenScene(MenuScene, OpenSceneMode.Additive);
@@ -89,7 +99,7 @@ namespace Scrubble.Tests
             foreach (string code in new[] { "en", "de" })
             {
                 Dictionary<string, string> table = ScrubbleLocalizationSetup.ReadTable(code);
-                foreach (string key in new[] { "CameraView", "ViewOptionThird", "ViewOptionFirst", "ColourPresets" })
+                foreach (string key in new[] { "CameraView", "ViewOptionThird", "ViewOptionFirst", "ColourPresets", "LobbyRules", "HideLobby", "OpenLobby", "SabotageRow", "SabotageOptionNormal", "SabotageOptionLow", "SabotageOptionOff", "MapRow", "CustomWordsRow", "LobbyAddress", "PublicIpLabel" })
                     Assert.IsTrue(table.ContainsKey(key) && table[key].Length > 0, $"{code}: {key}");
             }
         }

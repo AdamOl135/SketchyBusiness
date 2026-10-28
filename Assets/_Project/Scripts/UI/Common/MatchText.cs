@@ -143,6 +143,16 @@ namespace Scrubble.UI
         public static string FirstPersonFov => Loc.Get(nameof(FirstPersonFov));
 
         public static string CameraView => Loc.Get(nameof(CameraView));
+        public static string LobbyRules => Loc.Get(nameof(LobbyRules));
+        public static string LobbyAddress => Loc.Get(nameof(LobbyAddress));
+        public static string PublicIpLabel => Loc.Get(nameof(PublicIpLabel));
+        public static string HideLobby => Loc.Get(nameof(HideLobby));
+        public static string OpenLobby => Loc.Get(nameof(OpenLobby));
+        public static string SabotageRow => Loc.Get(nameof(SabotageRow));
+        public static string MapRow => Loc.Get(nameof(MapRow));
+        public static string CustomWordsRow => Loc.Get(nameof(CustomWordsRow));
+        public static string SabotageOption(SabotageMode mode) => Loc.Get("SabotageOption" + mode);
+        public static string MapOption(string mapName) => mapName ?? Loc.Get("MapRandom");
         public static string ColourPresets => Loc.Get(nameof(ColourPresets));
         public static string ViewOption(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewOptionFirst" : "ViewOptionThird");
         public static string ViewButton(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewFirstPerson" : "ViewThirdPerson");
