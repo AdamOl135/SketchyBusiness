@@ -60,7 +60,8 @@ namespace Scrubble.UI
 
             // Esc closes the pause menu, or opens it when nothing else wants Esc (chat closes itself on Esc; the Settings screen, opened from
             // the pause menu, closes itself and leaves the pause menu where it is).
-            if (pauseAction.action.WasPressedThisFrame() && !wasTyping && !SettingsPanel.IsOpen && !SettingsPanel.ClosedThisFrame)
+            if (pauseAction.action.WasPressedThisFrame() && !wasTyping && !SettingsPanel.IsOpen && !SettingsPanel.ClosedThisFrame
+                && !UiWindow.ClosedThisFrame)
             {
                 if (pauseMenu.IsOpen)
                     pauseMenu.Close();

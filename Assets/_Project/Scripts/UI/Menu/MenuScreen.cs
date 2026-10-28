@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Networking;
+using Scrubble.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,20 +10,31 @@ using UnityEngine.UI;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Offline main menu: name, host, join by code (or ip:port), and games found on the LAN.
+    /// Offline main menu: the home screen and its big windows. Host game (name, character, camera rule), Join game (name, join code or
+    /// ip:port, games found on the LAN) and Credits each open as a window of their own over the home screen.
     /// Only uses the abstract session and session browser, so Steam slots in without changing it.
     /// </summary>
     public sealed class MenuScreen : MonoBehaviour
     {
-        [SerializeField] private TMP_InputField nameField;
-        [SerializeField] private TMP_InputField joinField;
+        [Header("Host window")]
+        [SerializeField] private UiWindow hostWindow;
+        [SerializeField] private TMP_InputField hostNameField;
         [SerializeField] private Button hostButton;
-        [Tooltip("Cycles the camera rule for the lobby you are about to host (third / first person).")]
-        [SerializeField] private Button viewButton;
-        [SerializeField] private TMP_Text viewLabel;
+        [Tooltip("Picks the camera rule for the lobby you are about to host (third / first person).")]
+        [SerializeField] private StepperControl viewStepper;
         [SerializeField] private MatchRulesConfig rules;
+        [SerializeField] private TMP_Text hostStatusText;
+        [Tooltip("The live picture of your character in the host window.")]
+        [SerializeField] private AvatarPreview preview;
+        [SerializeField] private RawImage hostPreviewImage;
+        [SerializeField] private CustomizePanel customizePanel;
+
+        [Header("Join window")]
+        [SerializeField] private UiWindow joinWindow;
+        [SerializeField] private TMP_InputField joinNameField;
+        [SerializeField] private TMP_InputField joinField;
         [SerializeField] private Button joinButton;
-        [SerializeField] private TMP_Text statusText;
+        [SerializeField] private TMP_Text joinStatusText;
 
         [Header("LAN games")]
         [SerializeField] private Transform listingContainer;
@@ -38,14 +50,7 @@ namespace Scrubble.UI
         [SerializeField] private Button discordButton;
         [Tooltip("Opened by the Discord text on the home screen; nothing happens while it is empty.")]
         [SerializeField] private string discordUrl = string.Empty;
-        [Tooltip("The five entries; hidden while a panel is open.")]
-        [SerializeField] private GameObject homeItems;
-        [SerializeField] private GameObject playPanel;
-        [SerializeField] private TMP_Text playTitle;
-        [SerializeField] private GameObject hostGroup;
-        [SerializeField] private GameObject joinGroup;
-        [SerializeField] private GameObject creditsPanel;
-        [SerializeField] private Button[] backButtons;
+        [SerializeField] private UiWindow creditsWindow;
 
         private readonly List<Button> listingButtons = new();
         private MatchSettings hostSettings;
@@ -66,9 +71,14 @@ namespace Scrubble.UI
             if (services.Session.State == SessionState.Connecting || services.Session.LastEnd.HasValue)
                 ShowPlay(host: false);
 
-            nameField.text = services.Identity.DisplayName;
-            nameField.interactable = services.Identity.AllowsCustomName;
-            nameField.characterLimit = services.Config.MaxDisplayNameLength;
+            foreach (TMP_InputField field in new[] { hostNameField, joinNameField })
+            {
+                field.text = services.Identity.DisplayName;
+                field.interactable = services.Identity.AllowsCustomName;
+                field.characterLimit = services.Config.MaxDisplayNameLength;
+            }
+            hostNameField.onValueChanged.AddListener(text => joinNameField.SetTextWithoutNotify(text));
+            joinNameField.onValueChanged.AddListener(text => hostNameField.SetTextWithoutNotify(text));
             listingTemplate.gameObject.SetActive(false);
 
             // The host's saved rules (the view rule is chosen here, before the lobby exists).
@@ -81,8 +91,9 @@ namespace Scrubble.UI
             {
                 hostSettings = rules.CreateDefaults();
             }
-            viewButton.onClick.AddListener(HandleCycleView);
-            RefreshView();
+            viewStepper.SetOptions(new[] { MatchText.ViewOption(ViewMode.ThirdPerson), MatchText.ViewOption(ViewMode.FirstPerson) }, (int)hostSettings.View);
+            viewStepper.Changed += HandleViewChanged;
+            Loc.LanguageChanged += HandleLanguageChanged;
 
             hostButton.onClick.AddListener(HandleHost);
             joinButton.onClick.AddListener(HandleJoin);
@@ -93,9 +104,9 @@ namespace Scrubble.UI
             services.Browser.ListingsChanged += RebuildListings;
             services.Browser.StartBrowsing();
 
-            statusText.text = services.Session.State == SessionState.Connecting
+            SetStatus(services.Session.State == SessionState.Connecting
                 ? SessionMessages.ConnectingGeneric
-                : services.Session.LastEnd.HasValue ? SessionMessages.Describe(services.Session.LastEnd.Value) : string.Empty;
+                : services.Session.LastEnd.HasValue ? SessionMessages.Describe(services.Session.LastEnd.Value) : string.Empty);
             RebuildListings();
             Refresh();
         }
@@ -104,40 +115,35 @@ namespace Scrubble.UI
         {
             homeHostButton.onClick.AddListener(() => ShowPlay(host: true));
             homeJoinButton.onClick.AddListener(() => ShowPlay(host: false));
-            homeCreditsButton.onClick.AddListener(ShowCredits);
+            homeCreditsButton.onClick.AddListener(creditsWindow.Open);
             homeQuitButton.onClick.AddListener(Quit);
             discordButton.onClick.AddListener(() =>
             {
                 if (!string.IsNullOrWhiteSpace(discordUrl))
                     Application.OpenURL(discordUrl);
             });
-            foreach (Button back in backButtons)
-                back.onClick.AddListener(ShowHome);
-            ShowHome();
-        }
 
-        private void ShowHome()
-        {
-            homeItems.SetActive(true);
-            playPanel.SetActive(false);
-            creditsPanel.SetActive(false);
+            hostPreviewImage.texture = preview.Texture;
+
+            // The character picture only renders while the host window shows it (and again after Customize closed over it).
+            hostWindow.Opened += ShowHostPreview;
+            hostWindow.Closed += preview.Hide;
+            customizePanel.Closed += ShowHostPreview;
         }
 
         private void ShowPlay(bool host)
         {
-            homeItems.SetActive(false);
-            creditsPanel.SetActive(false);
-            playPanel.SetActive(true);
-            hostGroup.SetActive(host);
-            joinGroup.SetActive(!host);
-            playTitle.text = host ? MatchText.HomeHostGame : MatchText.HomeJoinGame;
+            if (host)
+                hostWindow.Open();
+            else
+                joinWindow.Open();
         }
 
-        private void ShowCredits()
+        private void ShowHostPreview()
         {
-            homeItems.SetActive(false);
-            playPanel.SetActive(false);
-            creditsPanel.SetActive(true);
+            if (!hostWindow.IsOpen)
+                return;
+            customizePanel.ShowSavedLook();
         }
 
         private static void Quit()
@@ -149,16 +155,9 @@ namespace Scrubble.UI
 #endif
         }
 
-        private void Update()
-        {
-            // Escape goes back from a panel to the home screen (unless a text field is being edited).
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !TextInputFocus.IsTyping && !homeItems.activeSelf)
-                ShowHome();
-        }
-
         private void OnDestroy()
         {
+            Loc.LanguageChanged -= HandleLanguageChanged;
             if (services == null)
                 return;
 
@@ -168,20 +167,26 @@ namespace Scrubble.UI
             services.Browser.StopBrowsing();
         }
 
-        private void HandleCycleView()
+        private void HandleViewChanged(int index)
         {
-            hostSettings.View = ViewModes.Next(hostSettings.View);
+            hostSettings.View = (ViewMode)index;
             HostPreferencesStore.Save(hostSettings, hostWords);
-            RefreshView();
         }
 
-        private void RefreshView() => viewLabel.text = MatchText.ViewButton(hostSettings.View);
+        private void HandleLanguageChanged() =>
+            viewStepper.SetOptions(new[] { MatchText.ViewOption(ViewMode.ThirdPerson), MatchText.ViewOption(ViewMode.FirstPerson) }, (int)hostSettings.View);
+
+        private void SetStatus(string text)
+        {
+            hostStatusText.text = text;
+            joinStatusText.text = text;
+        }
 
         private void HandleHost()
         {
-            services.Identity.SetDisplayName(nameField.text);
+            services.Identity.SetDisplayName(hostNameField.text);
             if (services.Session.Host())
-                statusText.text = SessionMessages.StartingHost;
+                SetStatus(SessionMessages.StartingHost);
         }
 
         private void HandleJoin()
@@ -190,16 +195,16 @@ namespace Scrubble.UI
             if (target.Length == 0 || services.Session.State != SessionState.Offline)
                 return;
 
-            services.Identity.SetDisplayName(nameField.text);
+            services.Identity.SetDisplayName(joinNameField.text);
             if (services.Session.Join(target))
-                statusText.text = string.Format(SessionMessages.Connecting, target);
+                SetStatus(string.Format(SessionMessages.Connecting, target));
         }
 
         private void HandleStateChanged(SessionState state) => Refresh();
 
         private void HandleSessionEnded(SessionEndInfo info)
         {
-            statusText.text = SessionMessages.Describe(info);
+            SetStatus(SessionMessages.Describe(info));
             Refresh();
         }
 
@@ -208,7 +213,8 @@ namespace Scrubble.UI
             bool offline = services.Session.State == SessionState.Offline;
             hostButton.interactable = offline;
             joinButton.interactable = offline;
-            nameField.interactable = offline && services.Identity.AllowsCustomName;
+            hostNameField.interactable = offline && services.Identity.AllowsCustomName;
+            joinNameField.interactable = hostNameField.interactable;
             joinField.interactable = offline;
         }
 

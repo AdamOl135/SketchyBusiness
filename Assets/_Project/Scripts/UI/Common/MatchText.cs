@@ -142,6 +142,9 @@ namespace Scrubble.UI
         public static string FrameRateLimit => Loc.Get(nameof(FrameRateLimit));
         public static string FirstPersonFov => Loc.Get(nameof(FirstPersonFov));
 
+        public static string CameraView => Loc.Get(nameof(CameraView));
+        public static string ColourPresets => Loc.Get(nameof(ColourPresets));
+        public static string ViewOption(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewOptionFirst" : "ViewOptionThird");
         public static string ViewButton(ViewMode mode) => Loc.Get(mode == ViewMode.FirstPerson ? "ViewFirstPerson" : "ViewThirdPerson");
 
         /// <summary>The map button: the chosen map's name, or Random.</summary>

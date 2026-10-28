@@ -105,7 +105,7 @@ namespace Scrubble.EditorTools
             Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm, out MatchHud hud);
             CreateCustomizePanel(canvas.transform, avatarPreview, customizeButton);
             SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton);
-            CreatePauseAndCursor(canvas.transform, state, cameraController, settingsPanel, hud);
+            CreatePauseAndCursor(canvas.transform, state, roster, cameraController, settingsPanel, hud);
             CreateStaminaBar(canvas.transform);
             CreateSabotageOverlay(sabotage.Controller, state, sabotage.Shake);
             CreateEmotes(match, canvas.transform);
@@ -594,31 +594,43 @@ namespace Scrubble.EditorTools
             return cursor;
         }
 
-        /// <summary>The pause menu (Esc / Start) and the controller that owns the cursor rules and opens it.</summary>
-        private static void CreatePauseAndCursor(Transform parent, MatchNetworkState state, CameraModeController cameraController,
+        /// <summary>The pause window (Esc / Start) and the controller that owns the cursor rules and opens it.</summary>
+        private static void CreatePauseAndCursor(Transform parent, MatchNetworkState state, MatchRoster roster, CameraModeController cameraController,
             SettingsPanel settingsPanel, MatchHud hud)
         {
-            RectTransform holder = CreateRect("Pause Menu", parent);
-            Stretch(holder);
-            var pause = holder.gameObject.AddComponent<PauseMenu>();
+            Kit kit = LoadKit();
+            WindowParts window = KitWindow(kit, parent, "Pause Menu", MatchText.PauseTitle, MatchText.PlayersHeader, null);
+            SetBool(window.Window, "closeOnEscape", false); // The CursorController owns Esc: it opens and closes this window.
+            // Over the busy game screen: fully opaque, so the HUD does not show through the title and the list.
+            Color solid = window.Dim.color;
+            solid.a = 1f;
+            window.Dim.color = solid;
+            var pause = window.Holder.gameObject.AddComponent<PauseMenu>();
+            RectTransform holder = window.Holder;
 
-            Image dim = CreateImage("Dim", holder, ThemeColor.Dim);
-            Stretch(dim.rectTransform);
-            Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
-            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            box.rectTransform.sizeDelta = new Vector2(440f, 380f);
-            AddVerticalLayout(box.gameObject, 28, 14f, TextAnchor.MiddleCenter);
-            Size(CreateText("Title", box.transform, MatchText.PauseTitle, 34f, FontStyles.Bold, TextAlignmentOptions.Center), height: 46f);
-            Button resume = CreateTextButton("Resume", box.transform, MatchText.Resume, Vector2.zero, 24f);
-            Size(resume, height: 54f);
-            Button settings = CreateTextButton("Settings", box.transform, MatchText.Settings, Vector2.zero, 24f);
-            Size(settings, height: 54f);
-            Button leave = CreateTextButton("Leave", box.transform, MatchText.Leave, Vector2.zero, 24f);
-            Size(leave, height: 54f);
+            // The list on the left, like the Settings pages.
+            RectTransform pageList = CreateRect("Page List", window.Dim.transform);
+            Corner(pageList, new Vector2(0f, 1f), new Vector2(440f, 3 * 90f), new Vector2(110f, -200f));
+            AddVerticalLayout(pageList.gameObject, 0, 10f);
+            PageListButton resume = KitPageButton(kit, pageList, MatchText.Resume);
+            PageListButton settings = KitPageButton(kit, pageList, MatchText.Settings);
+            PageListButton leave = KitPageButton(kit, pageList, MatchText.Leave);
 
-            Wire(pause, ("root", dim.gameObject), ("resumeButton", resume), ("settingsButton", settings), ("leaveButton", leave),
-                ("settings", settingsPanel), ("hud", hud));
-            AddFocusRoot(dim.gameObject, 25, modal: true, first: resume, cancel: resume);
+            // The round and the standings on the right.
+            RectTransform standings = KitScrollPage(kit, "Standings", window.Content, 6f, out ScrollRect _);
+            Image rowTemplate = KitPanel("Row Template", standings, kit.Style.rowA);
+            Size(rowTemplate, height: kit.Style.rowHeight);
+            TMP_Text rowName = KitText(kit, "Name", rowTemplate.transform, "?", kit.Style.rowFontSize, kit.Style.text, TextAlignmentOptions.MidlineLeft);
+            rowName.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(rowName.rectTransform, Vector2.zero, Vector2.one, 26f, 0f, 220f, 0f);
+            TMP_Text rowScore = KitText(kit, "Score", rowTemplate.transform, "0", kit.Style.rowFontSize, kit.Style.accent, TextAlignmentOptions.MidlineRight);
+            rowScore.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(rowScore.rectTransform, Vector2.zero, Vector2.one, 300f, 0f, 26f, 0f);
+
+            Wire(pause, ("window", window.Window), ("resumeButton", resume), ("settingsButton", settings), ("leaveButton", leave),
+                ("settings", settingsPanel), ("hud", hud), ("state", state), ("roster", roster), ("headerText", window.PageTitle),
+                ("rowTemplate", rowTemplate.gameObject));
+            AddFocusRoot(window.Dim.gameObject, 25, modal: true, first: resume, cancel: resume);
 
             var cursor = holder.gameObject.AddComponent<CursorController>();
             Wire(cursor, ("state", state), ("cameraController", cameraController), ("pauseMenu", pause),

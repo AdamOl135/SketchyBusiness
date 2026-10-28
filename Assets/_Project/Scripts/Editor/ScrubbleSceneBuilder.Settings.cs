@@ -17,17 +17,17 @@ namespace Scrubble.EditorTools
             Kit kit = LoadKit();
             SettingsStyle style = kit.Style;
 
-            RectTransform holder = CreateRect("Settings Panel", parent);
-            Stretch(holder);
+            // The window frame: the dimmed screen, the title, the Back button and the framed page panel (the SettingsPanel runs its own show / hide).
+            WindowParts window = KitWindow(kit, parent, "Settings Panel", MatchText.Settings, MatchText.SettingsPageGraphics, MatchText.SettingsBack,
+                withWindow: false, withContent: false);
+            RectTransform holder = window.Holder;
             var panel = holder.gameObject.AddComponent<SettingsPanel>();
+            Image dim = window.Dim;
+            Image body = window.Body;
+            TMP_Text pageTitle = window.PageTitle;
+            GlowButton back = window.Back;
 
-            // The whole screen: dims the game behind it.
-            Image dim = CreateImage("Dim", holder, style.dim);
-            Stretch(dim.rectTransform);
-
-            // ---------- Left: title, page list, back ----------
-            TMP_Text title = KitText(kit, "Title", dim.transform, MatchText.Settings, style.titleFontSize, style.accent, TextAlignmentOptions.TopLeft, outlined: true);
-            Corner(title.rectTransform, new Vector2(0f, 1f), new Vector2(560f, 100f), new Vector2(110f, -64f));
+            // ---------- Left: page list ----------
 
             RectTransform pageList = CreateRect("Page List", dim.transform);
             Corner(pageList, new Vector2(0f, 1f), new Vector2(440f, 4 * 90f), new Vector2(110f, -200f));
@@ -37,17 +37,7 @@ namespace Scrubble.EditorTools
             for (int i = 0; i < pageNames.Length; i++)
                 pageButtons[i] = KitPageButton(kit, pageList, pageNames[i]);
 
-            GlowButton back = KitButton(kit, "Back", dim.transform, MatchText.SettingsBack, highlight: false, fontSize: 34f);
-            Corner(back.targetGraphic.rectTransform, new Vector2(0f, 0f), new Vector2(280f, 72f), new Vector2(110f, 80f));
-
             // ---------- Right: the opened page ----------
-            Image frame = KitPanel("Page Frame", dim.transform, style.panelBorder);
-            Place(frame.rectTransform, Vector2.zero, Vector2.one, 600f, 140f, 90f, 80f);
-            Image body = KitPanel("Page Panel", frame.transform, style.panel);
-            Stretch(body.rectTransform, 5f);
-
-            TMP_Text pageTitle = KitText(kit, "Page Title", body.transform, MatchText.SettingsPageGraphics, style.pageTitleFontSize, style.accent, TextAlignmentOptions.MidlineLeft, outlined: true);
-            Corner(pageTitle.rectTransform, new Vector2(0f, 1f), new Vector2(700f, 80f), new Vector2(34f, -22f));
             GlowButton reset = KitButton(kit, "Reset Page", body.transform, MatchText.SettingsReset, highlight: false, fontSize: 24f);
             Corner(reset.targetGraphic.rectTransform, new Vector2(1f, 1f), new Vector2(400f, 56f), new Vector2(-34f, -34f));
 
@@ -197,9 +187,10 @@ namespace Scrubble.EditorTools
             return KitSwitch(kit, rowRect, host, helpKey);
         }
 
-        private static BarSlider AddSlider(Kit kit, Transform page, ref int row, string label, string helpKey, float min, float max, bool wholeNumbers = false)
+        private static BarSlider AddSlider(Kit kit, Transform page, ref int row, string label, string helpKey, float min, float max, bool wholeNumbers = false,
+            float controlWidth = 0f)
         {
-            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
+            RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host, controlWidth);
             return KitBarSlider(kit, rowRect, host, helpKey, min, max, wholeNumbers);
         }
     }

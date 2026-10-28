@@ -71,95 +71,97 @@ namespace Scrubble.EditorTools
             discordRect.anchoredPosition = new Vector2(-(1920f - HomeDiscordCenterTop.x), 1080f - HomeDiscordCenterTop.y - 63f);
             discordButton.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Center;
 
-            // Host Game and Join Game open this panel (name, Customize and either the host options or the join code and the LAN games).
-            Image play = CreatePanel("Play Panel", canvas.transform, ThemeColor.Panel);
-            RightPanel(play, new Vector2(700f, 760f));
-            AddVerticalLayout(play.gameObject, 28, 12f);
+            // Host game, Join game and Credits are big windows in the Settings style; the home screen is hidden behind them.
+            Kit kit = LoadKit();
+            var homeGroup = homeCanvas.gameObject.AddComponent<CanvasGroup>();
+            var hideHome = new Object[] { homeGroup };
 
-            TMP_Text playTitle = HomeText("Panel Title", play.transform, MatchText.HomeHostGame, 44f, TextAlignmentOptions.Center, homeFont, homeMaterial);
-            Size(playTitle, height: 60f);
+            // ---------- Host game ----------
+            WindowParts hostParts = KitWindow(kit, canvas.transform, "Host Window", MatchText.HomeHostGame, null, MatchText.HomeBack);
+            WireArray(hostParts.Window, "hideWhileOpen", hideHome);
+            RectTransform hostPreviewColumn = CreateRect("Preview Column", hostParts.Content);
+            hostPreviewColumn.anchorMin = Vector2.zero;
+            hostPreviewColumn.anchorMax = new Vector2(0f, 1f);
+            hostPreviewColumn.pivot = new Vector2(0f, 0.5f);
+            hostPreviewColumn.sizeDelta = new Vector2(440f, 0f);
+            hostPreviewColumn.anchoredPosition = Vector2.zero;
+            RawImage hostPreview = CreateRawImage("Preview", hostPreviewColumn, false);
+            Corner(hostPreview.rectTransform, new Vector2(0f, 1f), new Vector2(440f, 440f), Vector2.zero);
+            GlowButton customize = KitButton(kit, "Customize Button", hostPreviewColumn, MatchText.Customize, highlight: false, fontSize: 32f);
+            Corner(customize.targetGraphic.rectTransform, new Vector2(0f, 1f), new Vector2(440f, 76f), new Vector2(0f, -464f));
 
-            Size(CreateText("Name Label", play.transform, MatchText.YourName, 22f), height: 30f);
-            RectTransform nameRow = CreateRect("Name Row", play.transform);
-            AddHorizontalLayout(nameRow.gameObject, 0, 12f);
-            Size(nameRow, height: 52f);
-            TMP_InputField nameField = CreateInputField("Name Field", nameRow, MatchText.YourName, 24f);
-            Size(nameField, height: 52f, flexibleWidth: 1f);
-            Button customize = CreateTextButton("Customize Button", nameRow, MatchText.Customize, Vector2.zero, 20f);
-            Size(customize, 150f, 52f);
+            RectTransform hostRows = CreateRect("Rows", hostParts.Content);
+            Place(hostRows, Vector2.zero, Vector2.one, 490f, 0f, 0f, 0f);
+            AddVerticalLayout(hostRows.gameObject, 0, 6f);
+            KitRow(kit, hostRows, MatchText.YourName, 0, out RectTransform hostNameHost, 400f);
+            TMP_InputField hostNameField = KitInputField(kit, hostNameHost, MatchText.YourName);
+            RectTransform viewRow = KitRow(kit, hostRows, MatchText.CameraView, 1, out RectTransform viewHost, 400f);
+            StepperControl viewStepper = KitStepper(kit, viewRow, viewHost, null);
+            Size(CreateRect("Spacer", hostRows), flexibleHeight: 1f);
+            GlowButton hostButton = KitButton(kit, "Host Button", hostRows, MatchText.HostAGame, highlight: true, fontSize: 42f);
+            Size(hostButton.targetGraphic.rectTransform, height: 96f);
+            TMP_Text hostStatus = KitText(kit, "Status", hostRows, string.Empty, 26f, kit.Style.mutedText, TextAlignmentOptions.Center);
+            Size(hostStatus, height: 60f);
+            AddFocusRoot(hostParts.Dim.gameObject, 5, modal: true, first: hostButton, cancel: hostParts.Back);
 
-            // Host options.
-            RectTransform hostGroup = CreateRect("Host Group", play.transform);
-            AddVerticalLayout(hostGroup.gameObject, 0, 12f);
-            Size(hostGroup, height: 150f);
-            Button viewButton = CreateTextButton("View Button", hostGroup, MatchText.ViewButton(ViewMode.ThirdPerson), Vector2.zero, 22f);
-            Size(viewButton, height: 56f);
-            Button hostButton = CreateTextButton("Host Button", hostGroup, MatchText.HostAGame, Vector2.zero, 28f);
-            Size(hostButton, height: 70f);
+            // ---------- Join game ----------
+            WindowParts joinParts = KitWindow(kit, canvas.transform, "Join Window", MatchText.HomeJoinGame, null, MatchText.HomeBack);
+            WireArray(joinParts.Window, "hideWhileOpen", hideHome);
+            RectTransform joinRows = CreateRect("Rows", joinParts.Content);
+            Stretch(joinRows);
+            AddVerticalLayout(joinRows.gameObject, 0, 6f);
+            KitRow(kit, joinRows, MatchText.YourName, 0, out RectTransform joinNameHost);
+            TMP_InputField joinNameField = KitInputField(kit, joinNameHost, MatchText.YourName);
+            KitRow(kit, joinRows, MatchText.JoinCodeOrIp, 1, out RectTransform codeHost, 620f);
+            RectTransform codeInputHost = CreateRect("Input Host", codeHost);
+            Place(codeInputHost, Vector2.zero, Vector2.one, 0f, 0f, 170f, 0f);
+            TMP_InputField joinField = KitInputField(kit, codeInputHost, MatchText.JoinPlaceholder);
+            GlowButton joinButton = KitButton(kit, "Join Button", codeHost, MatchText.Join, highlight: true, fontSize: 30f);
+            Corner(joinButton.targetGraphic.rectTransform, new Vector2(1f, 0.5f), new Vector2(160f, 46f), Vector2.zero);
+            KitSection(kit, joinRows, SessionMessages.SearchingLan);
+            RectTransform listContent = KitScrollPage(kit, "LAN List", joinRows, 6f, out ScrollRect lanScroll);
+            Size(lanScroll, flexibleHeight: 1f);
+            GlowButton template = KitButton(kit, "Listing Template", listContent, "Game", highlight: false, fontSize: 30f);
+            Size(template.targetGraphic.rectTransform, height: 72f);
+            TMP_Text templateLabel = template.GetComponentInChildren<TMP_Text>();
+            templateLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            templateLabel.margin = new Vector4(24f, 0f, 0f, 0f);
+            TMP_Text empty = KitText(kit, "No Games", listContent, SessionMessages.NoLanGames, 26f, kit.Style.mutedText, TextAlignmentOptions.Center);
+            Size(empty, height: 70f);
+            TMP_Text joinStatus = KitText(kit, "Status", joinRows, string.Empty, 26f, kit.Style.mutedText, TextAlignmentOptions.Center);
+            Size(joinStatus, height: 60f);
+            AddFocusRoot(joinParts.Dim.gameObject, 5, modal: true, first: joinButton, cancel: joinParts.Back);
 
-            // Join options.
-            RectTransform joinGroup = CreateRect("Join Group", play.transform);
-            AddVerticalLayout(joinGroup.gameObject, 0, 12f);
-            Size(joinGroup, flexibleHeight: 1f);
-            Size(CreateText("Join Label", joinGroup, MatchText.JoinCodeOrIp, 22f), height: 30f);
-            TMP_InputField joinField = CreateInputField("Join Field", joinGroup, MatchText.JoinPlaceholder, 24f);
-            Size(joinField, height: 52f);
-            Button joinButton = CreateTextButton("Join Button", joinGroup, MatchText.Join, Vector2.zero, 26f);
-            Size(joinButton, height: 60f);
-            Size(CreateText("LAN Title", joinGroup, SessionMessages.SearchingLan, 24f, FontStyles.Bold), height: 34f);
-            RectTransform listContent = CreateScrollList("LAN List", joinGroup, out ScrollRect scroll);
-            Size(scroll, flexibleHeight: 1f);
-            Button template = CreateTextButton("Listing Template", listContent, "Game", Vector2.zero, 22f);
-            template.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.MidlineLeft;
-            Size(template, height: 52f);
-            TMP_Text empty = CreateText("No Games", joinGroup, SessionMessages.NoLanGames, 20f, FontStyles.Italic);
-            Size(empty, height: 30f);
-
-            TMP_Text status = CreateText("Status", play.transform, string.Empty, 20f, FontStyles.Italic);
-            Size(status, height: 54f);
-            Button playBack = CreateTextButton("Back Button", play.transform, MatchText.HomeBack, Vector2.zero, 26f);
-            Size(playBack, height: 56f);
-
-            // Credits.
-            Image credits = CreatePanel("Credits Panel", canvas.transform, ThemeColor.Panel);
-            RightPanel(credits, new Vector2(700f, 760f));
-            AddVerticalLayout(credits.gameObject, 28, 12f);
-            TMP_Text creditsTitle = HomeText("Panel Title", credits.transform, MatchText.HomeCredits, 44f, TextAlignmentOptions.Center, homeFont, homeMaterial);
-            Size(creditsTitle, height: 60f);
-            RectTransform creditsContent = CreateScrollList("Credits List", credits.transform, out ScrollRect creditsScroll);
-            Size(creditsScroll, flexibleHeight: 1f);
-            TMP_Text creditsText = CreateText("Credits Text", creditsContent, MatchText.CreditsBody, 22f);
+            // ---------- Credits ----------
+            WindowParts creditsParts = KitWindow(kit, canvas.transform, "Credits Window", MatchText.HomeCredits, null, MatchText.HomeBack);
+            WireArray(creditsParts.Window, "hideWhileOpen", hideHome);
+            RectTransform creditsContent = KitScrollPage(kit, "Credits List", creditsParts.Content, 6f, out ScrollRect creditsScroll);
+            TMP_Text creditsText = KitText(kit, "Credits Text", creditsContent, MatchText.CreditsBody, 30f, kit.Style.text, TextAlignmentOptions.TopLeft);
             creditsText.richText = true;
-            Button creditsBack = CreateTextButton("Back Button", credits.transform, MatchText.HomeBack, Vector2.zero, 26f);
-            Size(creditsBack, height: 56f);
+            AddFocusRoot(creditsParts.Dim.gameObject, 5, modal: true, first: creditsParts.Back, cancel: creditsParts.Back);
 
             AddFocusRoot(homeCanvas.gameObject, 0, modal: true, first: hostEntry);
-            AddFocusRoot(canvas.gameObject, 1, modal: true, first: hostButton); // The panels win over the home screen while one is open.
+            CustomizePanel customizePanel = CreateCustomizePanel(canvas.transform, preview, customize);
             var menu = canvas.gameObject.AddComponent<MenuScreen>();
             Wire(menu,
-                ("nameField", nameField), ("joinField", joinField), ("hostButton", hostButton), ("joinButton", joinButton),
-                ("viewButton", viewButton), ("viewLabel", viewButton.GetComponentInChildren<TMP_Text>()),
-                ("rules", AssetDatabase.LoadAssetAtPath<MatchRulesConfig>(MatchRulesPath)),
-                ("statusText", status), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty),
+                ("hostWindow", hostParts.Window), ("hostNameField", hostNameField), ("hostButton", hostButton), ("viewStepper", viewStepper),
+                ("rules", AssetDatabase.LoadAssetAtPath<MatchRulesConfig>(MatchRulesPath)), ("hostStatusText", hostStatus),
+                ("hostPreviewImage", hostPreview), ("preview", preview), ("customizePanel", customizePanel),
+                ("joinWindow", joinParts.Window), ("joinNameField", joinNameField), ("joinField", joinField), ("joinButton", joinButton),
+                ("joinStatusText", joinStatus), ("listingContainer", listContent), ("listingTemplate", template), ("noListingsText", empty),
                 ("homeHostButton", hostEntry), ("homeJoinButton", joinEntry), ("homeCreditsButton", creditsEntry), ("homeQuitButton", quitEntry),
-                ("discordButton", discordButton), ("homeItems", homeItems.gameObject), ("playPanel", play.gameObject), ("playTitle", playTitle),
-                ("hostGroup", hostGroup.gameObject), ("joinGroup", joinGroup.gameObject), ("creditsPanel", credits.gameObject));
-            WireArray(menu, "backButtons", new Object[] { playBack, creditsBack });
+                ("discordButton", discordButton), ("creditsWindow", creditsParts.Window));
 
-            CreateCustomizePanel(canvas.transform, preview, customize);
             SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, optionsEntry);
             // The full-screen settings hide the home screen behind them (its entries would show through the dimming).
-            var homeGroup = homeCanvas.gameObject.AddComponent<CanvasGroup>();
-            WireArray(settingsPanel, "hideWhileOpen", new Object[] { homeGroup });
-            play.gameObject.SetActive(false);
-            credits.gameObject.SetActive(false);
+            WireArray(settingsPanel, "hideWhileOpen", hideHome);
 
-            // The greeting plays again whenever one of the screens above the home screen closes.
+            // The greeting plays again whenever one of the windows above the home screen closes.
             Transform customizeDim = canvas.transform.Find("Customize Panel/Dim");
             Transform settingsDim = canvas.transform.Find("Settings Panel/Dim");
             WireArray(director, "overlays", new Object[]
             {
-                play.gameObject, credits.gameObject,
+                hostParts.Dim.gameObject, joinParts.Dim.gameObject, creditsParts.Dim.gameObject,
                 customizeDim != null ? customizeDim.gameObject : null, settingsDim != null ? settingsDim.gameObject : null
             });
             EditorSceneManager.SaveScene(scene, MenuScenePath);
@@ -171,17 +173,6 @@ namespace Scrubble.EditorTools
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
             rect.sizeDelta = size;
             rect.anchoredPosition = new Vector2(position.x, -position.y);
-        }
-
-        /// <summary>A panel on the right of the home screen (the characters and the board stay visible on the left).</summary>
-        private static void RightPanel(Image panel, Vector2 size)
-        {
-            Color color = panel.color;
-            panel.color = new Color(color.r, color.g, color.b, 0.93f);
-            RectTransform rect = panel.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0.5f);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = new Vector2(-70f, -20f);
         }
 
         /// <summary>Home-screen text: the Madimi One font with a thin dark edge so it reads over the theater, white.</summary>
@@ -204,7 +195,7 @@ namespace Scrubble.EditorTools
             TMP_Text text = HomeText(name, parent, label, fontSize, TextAlignmentOptions.MidlineLeft, font, material);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = true;
-            TopLeft(text.rectTransform, new Vector2(HomeMenuPosition.x, HomeMenuPosition.y + index * HomeMenuPitch), new Vector2(340f, HomeMenuItemHeight));
+            TopLeft(text.rectTransform, new Vector2(HomeMenuPosition.x, HomeMenuPosition.y + index * HomeMenuPitch), new Vector2(420f, HomeMenuItemHeight));
 
             var button = text.gameObject.AddComponent<Button>();
             button.targetGraphic = text;

@@ -148,111 +148,83 @@ namespace Scrubble.EditorTools
             return preview;
         }
 
-        /// <summary>The Customize dialog, opened by any of <paramref name="openButtons"/>.</summary>
-        private static void CreateCustomizePanel(Transform parent, AvatarPreview preview, params Button[] openButtons)
+        /// <summary>The Customize window (character picture on the left, colour and accessory on the right), opened by any of <paramref name="openButtons"/>.</summary>
+        private static CustomizePanel CreateCustomizePanel(Transform parent, AvatarPreview preview, params Button[] openButtons)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<AccessoryCatalog>(AccessoryCatalogPath);
-            RectTransform holder = CreateRect("Customize Panel", parent);
-            Stretch(holder);
-            var panel = holder.gameObject.AddComponent<CustomizePanel>();
+            Kit kit = LoadKit();
+            WindowParts window = KitWindow(kit, parent, "Customize Panel", MatchText.Customize, null, MatchText.Cancel);
+            // Opens over other windows (host, lobby): fully opaque, so their titles do not show through.
+            Color solid = window.Dim.color;
+            solid.a = 1f;
+            window.Dim.color = solid;
+            var panel = window.Holder.gameObject.AddComponent<CustomizePanel>();
 
-            Image dim = CreateImage("Dim", holder, ThemeColor.Dim);
-            Stretch(dim.rectTransform);
-            Image box = CreatePanel("Box", dim.transform, ThemeColor.Overlay);
-            box.rectTransform.anchorMin = box.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            box.rectTransform.sizeDelta = new Vector2(980f, 700f);
-            AddVerticalLayout(box.gameObject, 24, 12f);
-            Size(CreateText("Title", box.transform, MatchText.Customize, 34f, FontStyles.Bold), height: 44f);
-
-            RectTransform columns = CreateRect("Columns", box.transform);
-            HorizontalLayoutGroup columnLayout = AddHorizontalLayout(columns.gameObject, 0, 24f, TextAnchor.UpperLeft);
-            columnLayout.childForceExpandHeight = true;
-            Size(columns, flexibleHeight: 1f);
-
-            // The preview picture (drag it to turn the character) with the Spin button under it.
-            RectTransform previewColumn = CreateRect("Preview Column", columns);
-            AddVerticalLayout(previewColumn.gameObject, 0, 8f);
-            Size(previewColumn, 400f);
+            // The picture (drag it to turn the character) with the Spin button under it.
+            RectTransform previewColumn = CreateRect("Preview Column", window.Content);
+            previewColumn.anchorMin = Vector2.zero;
+            previewColumn.anchorMax = new Vector2(0f, 1f);
+            previewColumn.pivot = new Vector2(0f, 0.5f);
+            previewColumn.sizeDelta = new Vector2(440f, 0f);
+            previewColumn.anchoredPosition = Vector2.zero;
             RawImage previewImage = CreateRawImage("Preview", previewColumn, true);
-            Size(previewImage, 400f, 400f);
+            Corner(previewImage.rectTransform, new Vector2(0f, 1f), new Vector2(440f, 440f), Vector2.zero);
             var drag = previewImage.gameObject.AddComponent<PreviewDrag>();
             Wire(drag, ("preview", preview));
-            Button spin = CreateTextButton("Spin", previewColumn, MatchText.Spin, Vector2.zero, 20f);
-            Size(spin, height: 44f);
+            GlowButton spin = KitButton(kit, "Spin", previewColumn, MatchText.Spin, highlight: false, fontSize: 30f);
+            Corner(spin.targetGraphic.rectTransform, new Vector2(0f, 1f), new Vector2(440f, 72f), new Vector2(0f, -460f));
 
-            RectTransform controls = CreateRect("Controls", columns);
-            AddVerticalLayout(controls.gameObject, 0, 10f);
-            Size(controls, flexibleWidth: 1f);
+            // Colour and accessory, in a page that scrolls if it ever does not fit.
+            RectTransform controls = CreateRect("Controls", window.Content);
+            Place(controls, Vector2.zero, Vector2.one, 480f, 0f, 0f, 0f);
+            RectTransform list = KitScrollPage(kit, "Controls Page", controls, 6f, out ScrollRect _);
+            int row = 0;
+            KitSection(kit, list, MatchText.Colour);
+            BarSlider red = AddChannelSlider(kit, list, ref row, "R", new Color(0.9f, 0.3f, 0.3f));
+            BarSlider green = AddChannelSlider(kit, list, ref row, "G", new Color(0.3f, 0.85f, 0.4f));
+            BarSlider blue = AddChannelSlider(kit, list, ref row, "B", new Color(0.35f, 0.55f, 0.95f));
 
-            Size(CreateText("Colour Label", controls, MatchText.Colour, 24f, FontStyles.Bold), height: 32f);
-            (Slider red, TMP_Text redValue) = CreateChannelSlider(controls, "R", new Color(0.9f, 0.3f, 0.3f));
-            (Slider green, TMP_Text greenValue) = CreateChannelSlider(controls, "G", new Color(0.3f, 0.85f, 0.4f));
-            (Slider blue, TMP_Text blueValue) = CreateChannelSlider(controls, "B", new Color(0.35f, 0.55f, 0.95f));
-
-            RectTransform hexRow = CreateRect("Hex Row", controls);
-            AddHorizontalLayout(hexRow.gameObject, 0, 12f);
-            Size(hexRow, height: 44f);
-            Image swatch = CreatePanel("Swatch", hexRow, Color.white);
-            swatch.raycastTarget = false;
-            Size(swatch, 80f, 40f);
-            TMP_InputField hex = CreateInputField("Hex", hexRow, "#RRGGBB", 22f);
+            KitRow(kit, list, "Hex", row++, out RectTransform hexHost, 400f);
+            Image swatch = KitPanel("Swatch", hexHost, Color.white);
+            Place(swatch.rectTransform, Vector2.zero, new Vector2(0f, 1f), 0f, 2f, 0f, 2f);
+            swatch.rectTransform.sizeDelta = new Vector2(110f, swatch.rectTransform.sizeDelta.y);
+            RectTransform hexInputHost = CreateRect("Input Host", hexHost);
+            Place(hexInputHost, Vector2.zero, Vector2.one, 130f, 0f, 0f, 0f);
+            TMP_InputField hex = KitInputField(kit, hexInputHost, "#RRGGBB");
             hex.characterLimit = 7;
-            Size(hex, 160f, 40f);
 
-            RectTransform presets = CreateRect("Presets", controls);
-            AddHorizontalLayout(presets.gameObject, 0, 8f);
-            Size(presets, height: 40f);
-            Button presetTemplate = CreateSimpleButton("Preset Template", presets, Vector2.zero, Color.white);
+            KitRow(kit, list, MatchText.ColourPresets, row++, out RectTransform presetHost, 400f);
+            AddHorizontalLayout(presetHost.gameObject, 0, 8f, TextAnchor.MiddleLeft);
+            Button presetTemplate = CreateSimpleButton("Preset Template", presetHost, Vector2.zero, Color.white);
             Size(presetTemplate, 40f, 40f);
 
-            Size(CreateText("Accessory Label", controls, MatchText.Accessory, 24f, FontStyles.Bold), height: 32f);
-            RectTransform accessories = CreateRect("Accessories", controls);
+            KitSection(kit, list, MatchText.Accessory);
+            RectTransform accessories = CreateRect("Accessories", list);
             var grid = accessories.gameObject.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(168f, 44f);
+            grid.cellSize = new Vector2(208f, 56f);
             grid.spacing = new Vector2(8f, 8f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
-            Size(accessories, height: 3 * 52f);
-            Button accessoryTemplate = CreateTextButton("Accessory Template", accessories, "-", Vector2.zero, 18f);
+            Size(accessories, height: 3 * 64f);
+            GlowButton accessoryTemplate = KitButton(kit, "Accessory Template", accessories, "-", highlight: false, fontSize: 24f);
 
-            RectTransform buttons = CreateRect("Buttons", box.transform);
-            AddHorizontalLayout(buttons.gameObject, 0, 24f, TextAnchor.MiddleCenter);
-            Size(buttons, height: 56f);
-            Button done = CreateTextButton("Done", buttons, MatchText.Done, Vector2.zero);
-            Size(done, 200f, 52f);
-            Button cancel = CreateTextButton("Cancel", buttons, MatchText.Cancel, Vector2.zero);
-            Size(cancel, 200f, 52f);
+            GlowButton done = KitButton(kit, "Done", previewColumn, MatchText.Done, highlight: true, fontSize: 36f);
+            Corner(done.targetGraphic.rectTransform, new Vector2(0f, 1f), new Vector2(440f, 76f), new Vector2(0f, -548f));
 
-            Wire(panel, ("root", dim.gameObject), ("preview", preview), ("previewImage", previewImage), ("catalog", catalog),
+            Wire(panel, ("window", window.Window), ("style", kit.Style), ("preview", preview), ("previewImage", previewImage), ("catalog", catalog),
                 ("redSlider", red), ("greenSlider", green), ("blueSlider", blue),
-                ("redValue", redValue), ("greenValue", greenValue), ("blueValue", blueValue),
                 ("hexField", hex), ("swatch", swatch), ("presetTemplate", presetTemplate),
-                ("accessoryTemplate", accessoryTemplate), ("spinButton", spin), ("doneButton", done), ("cancelButton", cancel));
+                ("accessoryTemplate", accessoryTemplate), ("spinButton", spin), ("doneButton", done));
             WireArray(panel, "openButtons", openButtons);
-            AddFocusRoot(dim.gameObject, 30, modal: true, first: red, cancel: cancel);
+            AddFocusRoot(window.Dim.gameObject, 30, modal: true, first: red, cancel: window.Back);
+            return panel;
         }
 
-        private static (Slider, TMP_Text) CreateChannelSlider(Transform parent, string label, Color fill)
+        private static BarSlider AddChannelSlider(Kit kit, Transform page, ref int row, string label, Color fill)
         {
-            RectTransform row = CreateRect(label + " Row", parent);
-            AddHorizontalLayout(row.gameObject, 0, 12f);
-            Size(row, height: 36f);
-            Size(CreateText("Label", row, label, 22f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft), 28f, 34f);
-
-            GameObject sliderObject = DefaultControls.CreateSlider(new DefaultControls.Resources { standard = UiSprite, background = BackgroundSprite, knob = KnobSprite });
-            sliderObject.name = "Slider";
-            sliderObject.transform.SetParent(row, false);
-            var slider = sliderObject.GetComponent<Slider>();
-            Highlight(slider);
-            slider.minValue = 0f;
-            slider.maxValue = 255f;
-            slider.wholeNumbers = true;
+            BarSlider slider = AddSlider(kit, page, ref row, label, null, 0f, 255f, wholeNumbers: true, controlWidth: 400f);
             slider.fillRect.GetComponent<Image>().color = fill;
-            Size(slider, height: 24f, flexibleWidth: 1f);
-
-            TMP_Text value = CreateText("Value", row, "0", 20f, FontStyles.Normal, TextAlignmentOptions.MidlineRight);
-            Size(value, 52f, 34f);
-            return (slider, value);
+            return slider;
         }
     }
 }

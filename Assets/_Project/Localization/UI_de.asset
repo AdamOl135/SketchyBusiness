@@ -1246,6 +1246,22 @@ MonoBehaviour:
     m_Localized: Dorfwiese
     m_Metadata:
       m_Items: []
+  - m_Id: 2334733148086272
+    m_Localized: Ansicht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195136
+    m_Localized: Dritte Person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195137
+    m_Localized: Ego-Perspektive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195138
+    m_Localized: Schnellfarben
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1243,6 +1243,22 @@ MonoBehaviour:
     m_Key: Map_VillageGreen
     m_Metadata:
       m_Items: []
+  - m_Id: 2334733148086272
+    m_Key: CameraView
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195136
+    m_Key: ViewOptionThird
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195137
+    m_Key: ViewOptionFirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2334733215195138
+    m_Key: ColourPresets
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

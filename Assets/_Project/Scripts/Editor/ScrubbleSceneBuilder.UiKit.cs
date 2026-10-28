@@ -49,6 +49,117 @@ namespace Scrubble.EditorTools
             return text;
         }
 
+        /// <summary>The pieces of a big window made by <see cref="KitWindow"/>.</summary>
+        private sealed class WindowParts
+        {
+            public RectTransform Holder;
+            public Image Dim;
+            public TMP_Text Title;
+            public GlowButton Back;
+            public Image Body;
+            public TMP_Text PageTitle;
+            /// <summary>The free area inside the panel, under the page title when there is one.</summary>
+            public RectTransform Content;
+            public UiWindow Window;
+        }
+
+        /// <summary>
+        /// A big window in the Settings style: the dimmed screen, a title top-left, a Back button bottom-left and a framed panel on the right.
+        /// <paramref name="pageTitle"/> (null for none) is written at the top of the panel, <paramref name="backLabel"/> (null for none) names the
+        /// Back button. With <paramref name="withWindow"/> a <see cref="UiWindow"/> opens and closes it (Back and Esc close it).
+        /// </summary>
+        private static WindowParts KitWindow(Kit kit, Transform parent, string name, string title, string pageTitle, string backLabel,
+            bool withWindow = true, bool withContent = true)
+        {
+            SettingsStyle style = kit.Style;
+            var parts = new WindowParts { Holder = CreateRect(name, parent) };
+            Stretch(parts.Holder);
+
+            parts.Dim = CreateImage("Dim", parts.Holder, style.dim);
+            Stretch(parts.Dim.rectTransform);
+
+            parts.Title = KitText(kit, "Title", parts.Dim.transform, title, style.titleFontSize, style.accent, TextAlignmentOptions.TopLeft, outlined: true);
+            Corner(parts.Title.rectTransform, new Vector2(0f, 1f), new Vector2(700f, 100f), new Vector2(110f, -64f));
+
+            if (backLabel != null)
+            {
+                parts.Back = KitButton(kit, "Back", parts.Dim.transform, backLabel, highlight: false, fontSize: 34f);
+                Corner(parts.Back.targetGraphic.rectTransform, new Vector2(0f, 0f), new Vector2(280f, 72f), new Vector2(110f, 80f));
+            }
+
+            Image frame = KitPanel("Page Frame", parts.Dim.transform, style.panelBorder);
+            Place(frame.rectTransform, Vector2.zero, Vector2.one, 600f, 140f, 90f, 80f);
+            parts.Body = KitPanel("Page Panel", frame.transform, style.panel);
+            Stretch(parts.Body.rectTransform, 5f);
+
+            if (pageTitle != null)
+            {
+                parts.PageTitle = KitText(kit, "Page Title", parts.Body.transform, pageTitle, style.pageTitleFontSize, style.accent, TextAlignmentOptions.MidlineLeft, outlined: true);
+                Corner(parts.PageTitle.rectTransform, new Vector2(0f, 1f), new Vector2(700f, 80f), new Vector2(34f, -22f));
+            }
+
+            if (withContent)
+            {
+                parts.Content = CreateRect("Content", parts.Body.transform);
+                Place(parts.Content, Vector2.zero, Vector2.one, 30f, pageTitle != null ? 100f : 30f, 30f, 30f);
+            }
+
+            if (withWindow)
+            {
+                parts.Window = parts.Holder.gameObject.AddComponent<UiWindow>();
+                Wire(parts.Window, ("root", parts.Dim.gameObject), ("backButton", parts.Back));
+            }
+            return parts;
+        }
+
+        /// <summary>A text field in the kit look; it fills <paramref name="host"/> (a row control area or any rect).</summary>
+        private static TMP_InputField KitInputField(Kit kit, RectTransform host, string placeholder)
+        {
+            SettingsStyle style = kit.Style;
+            GameObject fieldObject = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources { inputField = UiSprite });
+            fieldObject.name = "Input";
+            fieldObject.transform.SetParent(host, false);
+            Stretch((RectTransform)fieldObject.transform);
+
+            var back = fieldObject.GetComponent<Image>();
+            back.sprite = UiSprite;
+            back.type = Image.Type.Sliced;
+            back.color = style.controlBack;
+
+            var field = fieldObject.GetComponent<TMP_InputField>();
+            ColorBlock colors = field.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.35f, 1.35f, 1.35f);
+            colors.selectedColor = new Color(1.5f, 1.5f, 1.5f);
+            colors.pressedColor = Color.white;
+            colors.colorMultiplier = 1f;
+            field.colors = colors;
+            field.caretColor = style.accent;
+            field.customCaretColor = true;
+            field.caretWidth = 3;
+            field.selectionColor = new Color(style.accent.r, style.accent.g, style.accent.b, 0.4f);
+            field.lineType = TMP_InputField.LineType.SingleLine;
+
+            float size = style.rowFontSize - 2f;
+            field.textComponent.font = kit.Font;
+            field.textComponent.fontSize = size;
+            field.textComponent.color = style.text;
+            field.textComponent.alignment = TextAlignmentOptions.MidlineLeft;
+            if (field.placeholder is TMP_Text placeholderText)
+            {
+                placeholderText.font = kit.Font;
+                placeholderText.fontSize = size;
+                placeholderText.fontStyle = FontStyles.Normal;
+                placeholderText.color = style.mutedText;
+                placeholderText.alignment = TextAlignmentOptions.MidlineLeft;
+                placeholderText.text = placeholder;
+                Localize(placeholderText);
+            }
+
+            fieldObject.AddComponent<TypingFocusTracker>();
+            return field;
+        }
+
         /// <summary>A rounded panel (sliced sprite) in <paramref name="color"/>.</summary>
         private static Image KitPanel(string name, Transform parent, Color color, bool raycastTarget = false)
         {
@@ -83,7 +194,7 @@ namespace Scrubble.EditorTools
         }
 
         /// <summary>One line of a page: a rounded stripe with the label on the left and room for a control on the right.</summary>
-        private static RectTransform KitRow(Kit kit, Transform list, string label, int index, out RectTransform controlHost)
+        private static RectTransform KitRow(Kit kit, Transform list, string label, int index, out RectTransform controlHost, float controlWidth = 0f)
         {
             SettingsStyle style = kit.Style;
             Image stripe = KitPanel(label, list, index % 2 == 0 ? style.rowA : style.rowB, raycastTarget: true);
@@ -92,12 +203,13 @@ namespace Scrubble.EditorTools
 
             TMP_Text text = KitText(kit, "Label", row, label, style.rowFontSize, style.text, TextAlignmentOptions.MidlineLeft);
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            Place(text.rectTransform, Vector2.zero, Vector2.one, 26f, 0f, style.controlWidth + 52f, 0f);
+            float width = controlWidth > 0f ? controlWidth : style.controlWidth;
+            Place(text.rectTransform, Vector2.zero, Vector2.one, 26f, 0f, width + 52f, 0f);
 
             controlHost = CreateRect("Control", row);
             controlHost.anchorMin = controlHost.anchorMax = new Vector2(1f, 0.5f);
             controlHost.pivot = new Vector2(1f, 0.5f);
-            controlHost.sizeDelta = new Vector2(style.controlWidth, style.rowHeight - 18f);
+            controlHost.sizeDelta = new Vector2(width, style.rowHeight - 18f);
             controlHost.anchoredPosition = new Vector2(-26f, 0f);
             return row;
         }

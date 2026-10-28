@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Scrubble.Core;
 using Scrubble.Networking;
@@ -10,14 +11,16 @@ using UnityEngine.UI;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Avatar customisation (main menu and lobby): any RGB colour through R/G/B sliders or a hex code, quick presets,
+    /// Avatar customisation window (main menu and lobby): any RGB colour through R/G/B sliders or a hex code, quick presets,
     /// and an accessory, with a 3D preview that turns by itself and can be turned by hand (drag or right stick; the Spin button restarts it). Done saves to <see cref="PlayerSettingsStore"/>; in a match the
     /// match controller forwards the new look to the host.
     /// </summary>
     public sealed class CustomizePanel : MonoBehaviour
     {
         [SerializeField] private Button[] openButtons;
-        [SerializeField] private GameObject root;
+        [Tooltip("Its back button is Cancel; Esc cancels too.")]
+        [SerializeField] private UiWindow window;
+        [SerializeField] private SettingsStyle style;
         [SerializeField] private AvatarPreview preview;
         [SerializeField] private RawImage previewImage;
         [SerializeField] private AccessoryCatalog catalog;
@@ -25,12 +28,9 @@ namespace Scrubble.UI
         [SerializeField] private Button spinButton;
 
         [Header("Colour")]
-        [SerializeField] private Slider redSlider;
-        [SerializeField] private Slider greenSlider;
-        [SerializeField] private Slider blueSlider;
-        [SerializeField] private TMP_Text redValue;
-        [SerializeField] private TMP_Text greenValue;
-        [SerializeField] private TMP_Text blueValue;
+        [SerializeField] private BarSlider redSlider;
+        [SerializeField] private BarSlider greenSlider;
+        [SerializeField] private BarSlider blueSlider;
         [SerializeField] private TMP_InputField hexField;
         [SerializeField] private Image swatch;
         [Tooltip("Inactive template; one copy per preset colour.")]
@@ -39,21 +39,21 @@ namespace Scrubble.UI
         [Header("Accessory")]
         [Tooltip("Inactive template; one copy for 'None' plus one per catalog entry. Its first TMP_Text shows the name.")]
         [SerializeField] private Button accessoryTemplate;
-        [SerializeField] private Color accessoryNormal = new(0.92f, 0.93f, 0.97f);
-        [SerializeField] private Color accessorySelected = new(0.55f, 0.85f, 0.6f);
 
         [Header("Buttons")]
         [SerializeField] private Button doneButton;
-        [SerializeField] private Button cancelButton;
 
         private readonly List<Button> accessoryButtons = new();
         private Color32 color;
         private byte accessory;
         private bool built;
 
+        /// <summary>The window closed (saved or cancelled); the preview picture is already switched off.</summary>
+        public event Action Closed;
+
         private void Start()
         {
-            root.SetActive(false);
+            window.Closed += HandleClosed;
             foreach (Button button in openButtons)
             {
                 if (button != null)
@@ -61,7 +61,8 @@ namespace Scrubble.UI
             }
             spinButton.onClick.AddListener(preview.Spin);
             doneButton.onClick.AddListener(Save);
-            cancelButton.onClick.AddListener(Close);
+            foreach (BarSlider slider in new[] { redSlider, greenSlider, blueSlider })
+                slider.SetFormat(value => Mathf.RoundToInt(value).ToString());
             redSlider.onValueChanged.AddListener(_ => SetFromSliders());
             greenSlider.onValueChanged.AddListener(_ => SetFromSliders());
             blueSlider.onValueChanged.AddListener(_ => SetFromSliders());
@@ -76,15 +77,23 @@ namespace Scrubble.UI
             PlayerAppearance saved = PlayerSettingsStore.Current.Appearance;
             color = saved.HasColor ? PlayerAppearance.Unpack(saved.ColorRgb) : (Color32)PlayerColors.For(LocalPlayerId());
             accessory = catalog.IsValid(saved.Accessory) ? saved.Accessory : (byte)0;
-            root.SetActive(true);
+            window.Open();
             preview.ResetView();
             Refresh();
+        }
+
+        /// <summary>Shows the saved look in the preview picture (the host window uses it for the character next to your name).</summary>
+        public void ShowSavedLook()
+        {
+            PlayerAppearance saved = PlayerSettingsStore.Current.Appearance;
+            Color32 savedColor = saved.HasColor ? PlayerAppearance.Unpack(saved.ColorRgb) : (Color32)PlayerColors.For(LocalPlayerId());
+            preview.Show(savedColor, catalog.IsValid(saved.Accessory) ? saved.Accessory : (byte)0);
         }
 
         // The right stick turns the preview (the mouse drags it: see PreviewDrag).
         private void Update()
         {
-            if (!root.activeSelf || Gamepad.current == null)
+            if (!window.IsOpen || Gamepad.current == null)
                 return;
 
             float stick = Gamepad.current.rightStick.ReadValue().x;
@@ -92,10 +101,12 @@ namespace Scrubble.UI
                 preview.TurnWithStick(stick, Time.unscaledDeltaTime);
         }
 
-        public void Close()
+        public void Close() => window.Close();
+
+        private void HandleClosed()
         {
-            root.SetActive(false);
             preview.Hide();
+            Closed?.Invoke();
         }
 
         private void Save()
@@ -136,14 +147,18 @@ namespace Scrubble.UI
             redSlider.SetValueWithoutNotify(color.r);
             greenSlider.SetValueWithoutNotify(color.g);
             blueSlider.SetValueWithoutNotify(color.b);
-            redValue.text = color.r.ToString();
-            greenValue.text = color.g.ToString();
-            blueValue.text = color.b.ToString();
+            redSlider.RefreshText();
+            greenSlider.RefreshText();
+            blueSlider.RefreshText();
             hexField.SetTextWithoutNotify("#" + PlayerAppearance.ToHex(PlayerAppearance.Pack(color)));
             swatch.color = color;
 
             for (int i = 0; i < accessoryButtons.Count; i++)
-                accessoryButtons[i].targetGraphic.color = i == accessory ? accessorySelected : accessoryNormal;
+            {
+                bool chosen = i == accessory;
+                accessoryButtons[i].targetGraphic.color = chosen ? style.accent : style.rowA;
+                accessoryButtons[i].GetComponentInChildren<TMP_Text>().color = chosen ? style.onAccent : style.text;
+            }
 
             preview.Show(color, accessory);
         }
