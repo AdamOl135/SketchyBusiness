@@ -1306,6 +1306,190 @@ MonoBehaviour:
     m_Localized: "\xD6ffentliche IP"
     m_Metadata:
       m_Items: []
+  - m_Id: 3496132423442432
+    m_Localized: Bewegen und Umsehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162688
+    m_Localized: Zeichnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162689
+    m_Localized: Sabotage-Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162690
+    m_Localized: "Men\xFCs und Lobby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162691
+    m_Localized: Tastatur und Maus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162692
+    m_Localized: Controller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162693
+    m_Localized: Laufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162694
+    m_Localized: Umsehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162695
+    m_Localized: Springen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162696
+    m_Localized: Sprinten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162697
+    m_Localized: Kamera-Zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162698
+    m_Localized: Mauszeiger freigeben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162699
+    m_Localized: Chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162700
+    m_Localized: Emotes (halten)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162701
+    m_Localized: "Pausemen\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162702
+    m_Localized: Steuerungszeile an oder aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162703
+    m_Localized: Malen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162704
+    m_Localized: Radierer an oder aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162705
+    m_Localized: "F\xFCllen an oder aus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162706
+    m_Localized: "Pinselgr\xF6\xDFe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162707
+    m_Localized: Zeichenzeiger bewegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162708
+    m_Localized: Zielen (halten)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162709
+    m_Localized: Werfen oder benutzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162710
+    m_Localized: Aufheben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162711
+    m_Localized: Bildschirm abwischen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162712
+    m_Localized: Item wegstecken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162713
+    m_Localized: Einstellungsseite wechseln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162714
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162715
+    m_Localized: "Lobby-Fenster \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162716
+    m_Localized: Leertaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162717
+    m_Localized: Umschalt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162718
+    m_Localized: Eingabe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162719
+    m_Localized: Linksklick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162720
+    m_Localized: Rechtsklick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162721
+    m_Localized: Mausradklick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162722
+    m_Localized: Maus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162723
+    m_Localized: Mausrad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162724
+    m_Localized: Linker Stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162725
+    m_Localized: Rechter Stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162726
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162727
+    m_Localized: View
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162728
+    m_Localized: D-Pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162729
+    m_Localized: D-Pad hoch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162730
+    m_Localized: D-Pad runter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162731
+    m_Localized: D-Pad links
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3496132482162732
+    m_Localized: D-Pad rechts
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

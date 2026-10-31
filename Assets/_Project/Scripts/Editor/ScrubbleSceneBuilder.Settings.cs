@@ -1,6 +1,8 @@
 using Scrubble.UI;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Scrubble.EditorTools
@@ -97,6 +99,7 @@ namespace Scrubble.EditorTools
             BarSlider stick = AddSlider(kit, controls, ref row, MatchText.StickSensitivity, "SettingsHelpStickSensitivity", 0.25f, 3f);
             SwitchControl invertY = AddSwitch(kit, controls, ref row, MatchText.InvertY, "SettingsHelpInvertY");
             firstControls[2] = mouse;
+            AddControlsList(kit, controls);
 
             // Gameplay
             RectTransform gameplay = KitScrollPage(kit, "Gameplay Page", pages, 6f, out ScrollRect gameplayScroll);
@@ -173,6 +176,58 @@ namespace Scrubble.EditorTools
         {
             RectTransform rowRect = KitRow(kit, page, label, row++, out RectTransform host);
             return KitStepper(kit, rowRect, host, helpKey);
+        }
+
+        /// <summary>
+        /// The "what do I press" list under the Controls sliders: inactive templates (group heading, column titles, row with a keyboard and a
+        /// gamepad cell, key cap) that <see cref="ControlsListView"/> fills from the input actions.
+        /// </summary>
+        private static void AddControlsList(Kit kit, RectTransform page)
+        {
+            SettingsStyle style = kit.Style;
+            const float keyboardX = 440f;
+            const float gamepadX = 860f;
+
+            TMP_Text group = KitText(kit, "Group Template", page, "-", style.rowFontSize - 2f, style.accent, TextAlignmentOptions.BottomLeft);
+            group.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(group, height: 56f);
+            group.margin = new Vector4(26f, 0f, 0f, 4f);
+
+            RectTransform columns = CreateRect("Columns Template", page);
+            Size(columns, height: 40f);
+            TMP_Text keyboardHeader = KitText(kit, "Keyboard Header", columns, "-", 22f, style.mutedText, TextAlignmentOptions.MidlineLeft);
+            Corner(keyboardHeader.rectTransform, new Vector2(0f, 0.5f), new Vector2(400f, 40f), new Vector2(keyboardX, 0f));
+            TMP_Text gamepadHeader = KitText(kit, "Gamepad Header", columns, "-", 22f, style.mutedText, TextAlignmentOptions.MidlineLeft);
+            Corner(gamepadHeader.rectTransform, new Vector2(0f, 0.5f), new Vector2(300f, 40f), new Vector2(gamepadX, 0f));
+
+            Image row = KitPanel("Row Template", page, style.rowA);
+            Size(row, height: style.rowHeight);
+            TMP_Text label = KitText(kit, "Label", row.transform, "-", style.rowFontSize, style.text, TextAlignmentOptions.MidlineLeft);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Corner(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(keyboardX - 40f, style.rowHeight), new Vector2(26f, 0f));
+            KeyCell(row.transform, "Keyboard", keyboardX, 400f, style.rowHeight);
+            KeyCell(row.transform, "Gamepad", gamepadX, 300f, style.rowHeight);
+
+            Image cap = KitPanel("Cap Template", page, style.controlBack);
+            AddHorizontalLayout(cap.gameObject, 0, 0f, TextAnchor.MiddleCenter).padding = new RectOffset(14, 14, 2, 2);
+            TMP_Text capText = KitText(kit, "Text", cap.transform, "-", style.rowFontSize - 6f, style.text, TextAlignmentOptions.Center);
+            capText.textWrappingMode = TextWrappingModes.NoWrap;
+            Size(capText, height: 36f);
+
+            var view = page.gameObject.AddComponent<ControlsListView>();
+            Wire(view, ("actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath)), ("style", style), ("groupTemplate", group),
+                ("columnsTemplate", columns.gameObject), ("rowTemplate", row.gameObject), ("capTemplate", cap.gameObject));
+        }
+
+        /// <summary>A strip inside a row that holds the key caps of one column, side by side.</summary>
+        private static void KeyCell(Transform row, string name, float x, float width, float height)
+        {
+            RectTransform cell = CreateRect(name, row);
+            Corner(cell, new Vector2(0f, 0.5f), new Vector2(width, height - 16f), new Vector2(x, 0f));
+            HorizontalLayoutGroup layout = AddHorizontalLayout(cell.gameObject, 0, 8f, TextAnchor.MiddleLeft);
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
         }
 
         private static ListPickerControl AddListPicker(Kit kit, Transform page, ref int row, string label, string helpKey)

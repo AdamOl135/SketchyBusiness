@@ -14,6 +14,7 @@
         "Unity.Collections",
         "Unity.Localization",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "Scrubble.UI",
         "Scrubble.Editor"
     ],
