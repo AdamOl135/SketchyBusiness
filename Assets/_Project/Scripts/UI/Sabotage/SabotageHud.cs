@@ -65,6 +65,7 @@ namespace Scrubble.UI
                     {
                         SabotageItem.Bat => InputPrompts.Pick(MatchText.SwingHint, MatchText.SwingHintGamepad),
                         SabotageItem.Needle => InputPrompts.Pick(MatchText.NeedleHint, MatchText.NeedleHintGamepad),
+                        SabotageItem.Chainsaw => InputPrompts.Pick(MatchText.ChainsawHint, MatchText.ChainsawHintGamepad),
                         SabotageItem.Serum => InputPrompts.Pick(MatchText.SerumHint, MatchText.SerumHintGamepad),
                         _ => InputPrompts.Pick(MatchText.ThrowHint, MatchText.ThrowHintGamepad)
                     };

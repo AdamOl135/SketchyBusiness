@@ -15,7 +15,8 @@ namespace Scrubble.World
         Needle = 4,
         Serum = 5,
         NeckBomb = 6,
-        Potion = 7
+        Potion = 7,
+        Chainsaw = 8
     }
 
     /// <summary>
@@ -24,7 +25,7 @@ namespace Scrubble.World
     /// </summary>
     public sealed class ItemSelection : MonoBehaviour
     {
-        public const int ItemCount = 8;
+        public const int ItemCount = 9;
 
         [SerializeField] private SabotageController sabotage;
 
@@ -56,10 +57,11 @@ namespace Scrubble.World
             SabotageItem.Serum => SabotageKind.Serum,
             SabotageItem.NeckBomb => SabotageKind.NeckBomb,
             SabotageItem.Potion => SabotageKind.Potion,
+            SabotageItem.Chainsaw => SabotageKind.Chainsaw,
             _ => SabotageKind.Tomato
         };
 
-        /// <summary>How many of <paramref name="item"/> the player has (the bat counts its hits left).</summary>
+        /// <summary>How many of <paramref name="item"/> the player has (the bat counts its hits left, the chainsaw its chops of fuel).</summary>
         public static int CountOf(SabotageAmmo ammo, SabotageItem item) => item switch
         {
             SabotageItem.Poop => ammo.TotalPoop,
@@ -69,6 +71,7 @@ namespace Scrubble.World
             SabotageItem.Serum => ammo.Serum,
             SabotageItem.NeckBomb => ammo.NeckBombs,
             SabotageItem.Potion => ammo.Potions,
+            SabotageItem.Chainsaw => ammo.Chainsaw,
             _ => ammo.TotalTomatoes
         };
 
@@ -82,6 +85,7 @@ namespace Scrubble.World
             PickupKind.Serum => SabotageItem.Serum,
             PickupKind.NeckBomb => SabotageItem.NeckBomb,
             PickupKind.Potion => SabotageItem.Potion,
+            PickupKind.Chainsaw => SabotageItem.Chainsaw,
             PickupKind.Tomato => SabotageItem.Tomato,
             _ => null
         };

@@ -91,6 +91,8 @@ namespace Scrubble.World
                     Swing(local);
                 else if (items.Selected == SabotageItem.Needle)
                     Inject(local);
+                else if (items.Selected == SabotageItem.Chainsaw)
+                    Chop(local);
                 else if (items.Selected == SabotageItem.Serum)
                     DrinkSerum();
                 else
@@ -119,6 +121,17 @@ namespace Scrubble.World
             }
 
             local.Animator.PlaySwing(); // A quick jab; the host's result adds the hit.
+        }
+
+        private void Chop(PlayerAvatar local)
+        {
+            if (!sabotage.RequestChop(viewCamera.transform.forward))
+            {
+                Blocked?.Invoke(LocalReason(SabotageKind.Chainsaw), SabotageKind.Chainsaw);
+                return;
+            }
+
+            local.Animator.PlaySwing(); // The chop shows at once; the host's result adds the hit.
         }
 
         private void DrinkSerum()

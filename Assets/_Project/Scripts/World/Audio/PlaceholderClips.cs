@@ -25,7 +25,13 @@ namespace Scrubble.World
         /// <summary>A neck breaks: two sharp cracks (played for the victim, and in the air around them).</summary>
         NeckCrack,
         /// <summary>A glass flask smashing into a wet splash.</summary>
-        PotionSplash
+        PotionSplash,
+        /// <summary>A chainsaw revving as it is swung.</summary>
+        ChainsawRev,
+        /// <summary>The chainsaw biting into someone: a harsher, dropping growl.</summary>
+        ChainsawCut,
+        /// <summary>A player shrinks or grows back: a quick cartoon "pip" sliding down or up.</summary>
+        ShrinkPop
     }
 
     /// <summary>
@@ -68,9 +74,33 @@ namespace Scrubble.World
             Sfx.TomatoHit => Build("TomatoHit", 0.32f, Plop),
             Sfx.NeckCrack => Build("NeckCrack", 0.5f, (t, d, n) => Crack(t, d, n) + Crack(Mathf.Max(0f, t - 0.16f), d, n) * (t > 0.16f ? 0.8f : 0f)),
             Sfx.PotionSplash => Build("PotionSplash", 0.5f, (t, d, n) => (Mathf.Sin(2f * Mathf.PI * 2400f * t) * Mathf.Exp(-t * 55f) * 0.4f + Noise(n) * Mathf.Exp(-t * 14f) * 0.5f) * (t < 0.004f ? t / 0.004f : 1f)),
+            Sfx.ChainsawRev => Build("ChainsawRev", 0.6f, Rev),
+            Sfx.ChainsawCut => Build("ChainsawCut", 0.55f, CutGrowl),
+            Sfx.ShrinkPop => Build("ShrinkPop", 0.35f, (t, d, n) => Mathf.Sin(2f * Mathf.PI * (Mathf.Lerp(1100f, 320f, Mathf.Clamp01(t / 0.3f)) * t)) * Mathf.Exp(-t * 7f) * 0.45f),
             Sfx.Footstep => Build("Footstep", 0.09f, (t, d, n) => (Noise(n) * 0.35f + Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.5f) * Mathf.Exp(-t * 45f)),
             _ => Build("GameOver", 1.1f, (t, d, n) => Notes(t, 0.18f, 523.3f, 659.3f, 784f, 1046.5f))
         };
+
+        /// <summary>A small two-stroke engine: a buzzing sawtooth that revs up and chatters (a fast tremolo), with a little rasp.</summary>
+        private static float Rev(float t, float duration, System.Random noise)
+        {
+            float frequency = Mathf.Lerp(70f, 135f, Mathf.Clamp01(t / 0.45f));
+            float phase = t * frequency;
+            float saw = (phase - Mathf.Floor(phase)) * 2f - 1f;
+            float chatter = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * 38f * t);
+            float envelope = Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((duration - t) / 0.12f);
+            return (saw * 0.45f + Noise(noise) * 0.12f) * chatter * envelope;
+        }
+
+        /// <summary>The saw biting: the engine bogs down (pitch falls) under a burst of grinding noise.</summary>
+        private static float CutGrowl(float t, float duration, System.Random noise)
+        {
+            float frequency = Mathf.Lerp(120f, 55f, Mathf.Clamp01(t / 0.4f));
+            float phase = t * frequency;
+            float saw = (phase - Mathf.Floor(phase)) * 2f - 1f;
+            float envelope = Mathf.Clamp01(t / 0.01f) * Mathf.Exp(-t * 3.2f);
+            return (saw * 0.55f + Noise(noise) * 0.45f * Mathf.Exp(-t * 6f)) * envelope;
+        }
 
         private static float Thump(float t, float duration, System.Random noise)
         {

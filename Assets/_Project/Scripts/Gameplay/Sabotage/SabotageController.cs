@@ -38,6 +38,8 @@ namespace Scrubble.Gameplay
         private NetworkList<ulong> serumUsers;
         private NetworkList<NeckState> necks;
         private NetworkList<ConfusionState> confusions;
+        private NetworkList<ShrinkState> shrinks;
+        private NetworkList<ulong> chainsawHolders;
         private readonly NetworkVariable<ulong> batHolder = new();
         private NetworkSessionBehaviour session;
 
@@ -85,6 +87,12 @@ namespace Scrubble.Gameplay
         public event Action NecksChanged;
         /// <summary>Someone's controls were reversed or came back to normal (every peer).</summary>
         public event Action ConfusionsChanged;
+        /// <summary>A chainsaw chop happened (every peer): the swing animation, the sound and the sawdust.</summary>
+        public event Action<ChainsawResult> ChainsawUsed;
+        /// <summary>A player was shrunk or grew back (every peer; <see cref="ShrinkCount"/> / <see cref="GetShrink"/> have the list).</summary>
+        public event Action ShrinksChanged;
+        /// <summary>Someone picked up a chainsaw or used up its fuel (every peer).</summary>
+        public event Action ChainsawHoldersChanged;
 
         public SabotageConfig Config => config;
         public SabotageAmmo LocalAmmo { get; private set; }
@@ -121,6 +129,33 @@ namespace Scrubble.Gameplay
         }
 
         public bool IsConfused(PlayerId player) => ConfusedUntil(player) > ServerTime;
+
+        public int ShrinkCount => shrinks.Count;
+        public ShrinkState GetShrink(int index) => shrinks[index];
+
+        /// <summary>When the player grows back, in server time (0 = they are not shrunk).</summary>
+        public double ShrunkUntil(PlayerId player)
+        {
+            for (int i = 0; i < shrinks.Count; i++)
+            {
+                if (shrinks[i].PlayerValue == player.Value)
+                    return shrinks[i].EndTime;
+            }
+            return 0d;
+        }
+
+        public bool IsShrunk(PlayerId player) => ShrunkUntil(player) > ServerTime;
+
+        /// <summary>Whether <paramref name="player"/> holds a chainsaw (it is shown in their hand on every machine).</summary>
+        public bool HasChainsaw(PlayerId player)
+        {
+            for (int i = 0; i < chainsawHolders.Count; i++)
+            {
+                if (chainsawHolders[i] == player.Value)
+                    return true;
+            }
+            return false;
+        }
 
         public int NeckCount => necks.Count;
         public NeckState GetNeck(int index) => necks[index];
@@ -189,6 +224,8 @@ namespace Scrubble.Gameplay
             serumUsers = new NetworkList<ulong>();
             necks = new NetworkList<NeckState>();
             confusions = new NetworkList<ConfusionState>();
+            shrinks = new NetworkList<ShrinkState>();
+            chainsawHolders = new NetworkList<ulong>();
         }
 
         public override void OnNetworkSpawn()
@@ -200,11 +237,15 @@ namespace Scrubble.Gameplay
             serumUsers.OnListChanged += HandleSerumUsersChanged;
             necks.OnListChanged += HandleNecksListChanged;
             confusions.OnListChanged += HandleConfusionsListChanged;
+            shrinks.OnListChanged += HandleShrinksListChanged;
+            chainsawHolders.OnListChanged += HandleChainsawHoldersChanged;
             batHolder.OnValueChanged += HandleBatHolderChanged;
             if (IsServer)
             {
                 necks.Clear();
                 confusions.Clear();
+                shrinks.Clear();
+                chainsawHolders.Clear();
                 pickups.Clear();
                 clouds.Clear();
                 carries.Clear();
@@ -218,6 +259,8 @@ namespace Scrubble.Gameplay
             SerumUsersChanged?.Invoke();
             NecksChanged?.Invoke();
             ConfusionsChanged?.Invoke();
+            ShrinksChanged?.Invoke();
+            ChainsawHoldersChanged?.Invoke();
         }
 
         public override void OnNetworkDespawn()
@@ -228,6 +271,8 @@ namespace Scrubble.Gameplay
             serumUsers.OnListChanged -= HandleSerumUsersChanged;
             necks.OnListChanged -= HandleNecksListChanged;
             confusions.OnListChanged -= HandleConfusionsListChanged;
+            shrinks.OnListChanged -= HandleShrinksListChanged;
+            chainsawHolders.OnListChanged -= HandleChainsawHoldersChanged;
             batHolder.OnValueChanged -= HandleBatHolderChanged;
             if (machine != null)
             {
@@ -244,6 +289,7 @@ namespace Scrubble.Gameplay
                 referee.CarryChanged -= HandleCarryChanged;
                 referee.NeckChanged -= HandleNeckChanged;
                 referee.ConfusionChanged -= HandleConfusionChanged;
+                referee.ShrinkChanged -= HandleShrinkChanged;
             }
             referee = null;
             machine = null;
@@ -259,7 +305,7 @@ namespace Scrubble.Gameplay
         public bool RequestThrow(SabotageKind kind, Vector3 origin, Vector3 aimPoint, out ushort requestId)
         {
             requestId = 0;
-            if (!IsSpawned || !Enabled || kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum || ServerTime < LocalAmmo.CooldownEndsAt)
+            if (!IsSpawned || !Enabled || kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum || kind == SabotageKind.Chainsaw || ServerTime < LocalAmmo.CooldownEndsAt)
                 return false;
             if (!HasAmmoFor(kind))
                 return false;
@@ -279,8 +325,19 @@ namespace Scrubble.Gameplay
             SabotageKind.Serum => LocalAmmo.Serum > 0 && !LocalAmmo.SerumActive,
             SabotageKind.NeckBomb => LocalAmmo.NeckBombs > 0,
             SabotageKind.Potion => LocalAmmo.Potions > 0,
+            SabotageKind.Chainsaw => LocalAmmo.HasChainsaw,
             _ => LocalAmmo.TotalTomatoes > 0
         };
+
+        /// <summary>Chops with the chainsaw towards <paramref name="forward"/>. False (nothing sent) if we know we can't.</summary>
+        public bool RequestChop(Vector3 forward)
+        {
+            if (!IsSpawned || !Enabled || !LocalAmmo.HasChainsaw || ServerTime < LocalAmmo.CooldownEndsAt)
+                return false;
+
+            ChopRpc(forward);
+            return true;
+        }
 
         /// <summary>Swings the bat towards <paramref name="forward"/>. False (nothing sent) if we know we can't.</summary>
         public bool RequestSwing(Vector3 forward)
@@ -486,6 +543,48 @@ namespace Scrubble.Gameplay
         }
 
         [Rpc(SendTo.Server)]
+        private void ChopRpc(Vector3 forward, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (referee == null || !TryGetPlayerId(sender, out PlayerId chopper) || !world.TryGetPlayerPosition(chopper, out Vector3 position))
+                return;
+
+            double now = ServerTime;
+            SabotageDenial denial = referee.TryChop(chopper, now, out int chopId);
+            if (denial != SabotageDenial.None)
+            {
+                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                return;
+            }
+
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+
+            candidateScratch.Clear();
+            foreach (PlayerId player in machine.Players)
+            {
+                if (player != chopper && machine.IsGuesser(player) && world.TryGetPlayerPosition(player, out Vector3 other))
+                    candidateScratch.Add(new BatSwing.Candidate(player, other));
+            }
+            BatSwing.TryPickTarget(position, forward, candidateScratch, config.ChainsawReach + config.BatReachSlack, config.ChainsawHalfAngleDegrees, out PlayerId target);
+
+            bool applied = referee.ResolveChop(chopId, target, now, out bool outOfFuel, out _);
+            Vector3 point = position + Vector3.up + forward;
+            if (target.IsValid && world.TryGetPlayerPosition(target, out Vector3 victimPosition))
+                point = victimPosition + Vector3.up;
+
+            ChainsawRpc(new ChainsawResult
+            {
+                Id = (ushort)chopId,
+                ChopperValue = chopper.Value,
+                TargetValue = applied ? target.Value : 0UL,
+                Applied = applied,
+                OutOfFuel = outOfFuel,
+                Point = point
+            });
+        }
+
+        [Rpc(SendTo.Server)]
         private void UseSerumRpc(RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
@@ -600,6 +699,9 @@ namespace Scrubble.Gameplay
         private void NeedleRpc(NeedleResult result) => NeedleUsed?.Invoke(result);
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void ChainsawRpc(ChainsawResult result) => ChainsawUsed?.Invoke(result);
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         private void ThrownRpc(PlayerThrown thrown) => PlayerThrownEvent?.Invoke(thrown);
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
@@ -630,6 +732,7 @@ namespace Scrubble.Gameplay
             AdvanceFlights(now);
             referee.HealNecks(now);
             referee.HealConfusion(now);
+            referee.HealShrink(now);
             UpdateTrickle(now);
             PruneClouds(now);
             FlushAmmo();
@@ -651,12 +754,13 @@ namespace Scrubble.Gameplay
             referee.CarryChanged += HandleCarryChanged;
             referee.NeckChanged += HandleNeckChanged;
             referee.ConfusionChanged += HandleConfusionChanged;
+            referee.ShrinkChanged += HandleShrinkChanged;
             machine.PhaseChanged += HandlePhaseChanged;
             machine.RosterChanged += MarkAllDirty;
             machine.SettingsChanged += RefreshPickupAvailability;
             machine.PlayerGuessed += HandlePlayerGuessed;
 
-            // Slots: tomato props, poop piles, shake bombs, needles, serum, neck bombs, potions, coins, then the bat (always last). They start
+            // Slots: tomato props, poop piles, shake bombs, needles, serum, neck bombs, potions, chainsaw, coins, then the bat (always last). They start
             // empty: items appear one at a time (the trickle) once someone has guessed the word.
             int slots = config.BatSlot + 1;
             var weights = new List<float>(slots);
@@ -806,6 +910,59 @@ namespace Scrubble.Gameplay
 
         private void HandleConfusionsListChanged(NetworkListEvent<ConfusionState> change) => ConfusionsChanged?.Invoke();
 
+        /// <summary>Keeps the replicated list of shrunk players in step with the referee.</summary>
+        private void HandleShrinkChanged(PlayerId player)
+        {
+            double until = referee.ShrunkUntil(player);
+            int index = -1;
+            for (int i = 0; i < shrinks.Count; i++)
+            {
+                if (shrinks[i].PlayerValue == player.Value)
+                    index = i;
+            }
+
+            if (until <= 0d)
+            {
+                if (index >= 0)
+                    shrinks.RemoveAt(index);
+                return;
+            }
+
+            var state = new ShrinkState { PlayerValue = player.Value, EndTime = until };
+            if (index >= 0)
+                shrinks[index] = state;
+            else
+                shrinks.Add(state);
+        }
+
+        private void HandleShrinksListChanged(NetworkListEvent<ShrinkState> change) => ShrinksChanged?.Invoke();
+
+        private void HandleChainsawHoldersChanged(NetworkListEvent<ulong> change) => ChainsawHoldersChanged?.Invoke();
+
+        /// <summary>
+        /// Keeps the replicated list of chainsaw holders in step with the ledger, and keeps the trickle from putting a second chainsaw on the
+        /// map while someone holds one (the chainsaw is like the bat: one at a time).
+        /// </summary>
+        private void SyncChainsawHolders()
+        {
+            for (int i = chainsawHolders.Count - 1; i >= 0; i--)
+            {
+                var player = new PlayerId(chainsawHolders[i]);
+                if (!machine.IsPlayer(player) || !referee.Ledger.HasChainsaw(player))
+                    chainsawHolders.RemoveAt(i);
+            }
+            foreach (PlayerId player in machine.Players)
+            {
+                if (referee.Ledger.HasChainsaw(player) && !HasChainsaw(player))
+                    chainsawHolders.Add(player.Value);
+            }
+
+            if (trickle == null)
+                return;
+            for (int slot = config.FirstChainsawSlot; slot < config.FirstCoinSlot; slot++)
+                trickle.SetBlocked(slot, chainsawHolders.Count > 0);
+        }
+
         // ---------- Stink clouds (host) ----------
 
         private void AddCloud(Vector3 position, double now)
@@ -940,6 +1097,8 @@ namespace Scrubble.Gameplay
                 return PickupVariants.Bat;
             if (slot >= config.FirstCoinSlot)
                 return PickupVariants.Coin;
+            if (slot >= config.FirstChainsawSlot)
+                return PickupVariants.Chainsaw;
             if (slot >= config.FirstPotionSlot)
                 return PickupVariants.Potion;
             if (slot >= config.FirstNeckBombSlot)
@@ -1080,6 +1239,7 @@ namespace Scrubble.Gameplay
                 else
                     referee.RemovePlayer(player);
             }
+            SyncChainsawHolders();
         }
 
         // ---------- Helpers ----------

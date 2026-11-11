@@ -178,6 +178,8 @@ namespace Scrubble.UI
         public static string SerumActiveHintGamepad => Loc.Get(nameof(SerumActiveHintGamepad));
         public static string CarryingHint => Loc.Get(nameof(CarryingHint));
         public static string CarryingHintGamepad => Loc.Get(nameof(CarryingHintGamepad));
+        public static string ChainsawHint => Loc.Get(nameof(ChainsawHint));
+        public static string ChainsawHintGamepad => Loc.Get(nameof(ChainsawHintGamepad));
         public static string SwingHint => Loc.Get(nameof(SwingHint));
         public static string SwingHintGamepad => Loc.Get(nameof(SwingHintGamepad));
 
@@ -193,6 +195,7 @@ namespace Scrubble.UI
                 Scrubble.Gameplay.PickupVariants.Serum => "Serum",
                 Scrubble.Gameplay.PickupVariants.NeckBomb => "NeckBomb",
                 Scrubble.Gameplay.PickupVariants.Potion => "Potion",
+                Scrubble.Gameplay.PickupVariants.Chainsaw => "Chainsaw",
                 _ => string.Empty
             };
             return Loc.Get((InputPrompts.UsingGamepad ? "PickUpPromptGamepad" : "PickUpPrompt") + suffix);
@@ -213,6 +216,7 @@ namespace Scrubble.UI
                 SabotageKind.Serum => "BlockedNoSerum",
                 SabotageKind.NeckBomb => "BlockedNoNeckBombs",
                 SabotageKind.Potion => "BlockedNoPotions",
+                SabotageKind.Chainsaw => "BlockedNoChainsaw",
                 _ => "BlockedNoTomatoes"
             }),
             SabotageDenial.NoBat => Loc.Get("BlockedNoBat"),

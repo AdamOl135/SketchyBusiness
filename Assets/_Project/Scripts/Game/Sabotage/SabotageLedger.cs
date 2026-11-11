@@ -33,11 +33,14 @@ namespace Scrubble.Game
         public readonly int NeckBombs;
         /// <summary>Confusion potions picked up from the floor.</summary>
         public readonly int Potions;
+        /// <summary>Chops of fuel left in the chainsaw this player holds; 0 = no chainsaw.</summary>
+        public readonly int Chainsaw;
 
         public SabotageAmmo(int tomatoes, int shakeBombs, int carried, double cooldownEndsAt, int poop = 0, int carriedPoop = 0,
             int batHitsLeft = 0, double batCooldownEndsAt = 0d, int carriedBombs = 0, int needles = 0, int serum = 0, bool serumActive = false,
-            bool carrying = false, byte blindEye = 0, int neckBombs = 0, int potions = 0)
+            bool carrying = false, byte blindEye = 0, int neckBombs = 0, int potions = 0, int chainsaw = 0)
         {
+            Chainsaw = chainsaw;
             NeckBombs = neckBombs;
             Potions = potions;
             CarriedBombs = carriedBombs;
@@ -60,6 +63,7 @@ namespace Scrubble.Game
         public int TotalPoop => Poop + CarriedPoop;
         public int TotalBombs => ShakeBombs + CarriedBombs;
         public bool HasBat => BatHitsLeft > 0;
+        public bool HasChainsaw => Chainsaw > 0;
 
         /// <summary>
         /// The one kind of item in hand (there is a single slot), or null with empty hands. The bat counts; a drunk serum does not,
@@ -74,6 +78,7 @@ namespace Scrubble.Game
             : Serum > 0 ? PickupKind.Serum
             : NeckBombs > 0 ? PickupKind.NeckBomb
             : Potions > 0 ? PickupKind.Potion
+            : Chainsaw > 0 ? PickupKind.Chainsaw
             : null;
     }
 
@@ -96,6 +101,7 @@ namespace Scrubble.Game
             public int Serum;
             public int NeckBombs;
             public int Potions;
+            public int Chainsaw;
             public bool SerumActive;
             public double CooldownEndsAt;
             public double BatCooldownEndsAt;
@@ -103,6 +109,7 @@ namespace Scrubble.Game
             public double BatImmuneUntil;
             public double NeckImmuneUntil;
             public double ConfusionImmuneUntil;
+            public double ShrinkImmuneUntil;
         }
 
         private readonly Dictionary<PlayerId, Entry> entries = new();
@@ -120,7 +127,7 @@ namespace Scrubble.Game
         {
             Entry entry = Get(player);
             return new SabotageAmmo(entry.Tomatoes, entry.ShakeBombs, entry.Carried, entry.CooldownEndsAt, entry.Poop, entry.CarriedPoop,
-                0, entry.BatCooldownEndsAt, entry.CarriedBombs, entry.Needles, entry.Serum, entry.SerumActive, false, 0, entry.NeckBombs, entry.Potions);
+                0, entry.BatCooldownEndsAt, entry.CarriedBombs, entry.Needles, entry.Serum, entry.SerumActive, false, 0, entry.NeckBombs, entry.Potions, entry.Chainsaw);
         }
 
         /// <summary>New turn: everyone's per-turn throws refill; cooldowns and immunity end. Carried items stay.</summary>
@@ -142,6 +149,7 @@ namespace Scrubble.Game
                 entry.Serum = 0;
                 entry.NeckBombs = 0;
                 entry.Potions = 0;
+                entry.Chainsaw = 0;
             }
             BeginTurn();
         }
@@ -160,6 +168,7 @@ namespace Scrubble.Game
                 SabotageKind.Needle => entry.Needles > 0,
                 SabotageKind.NeckBomb => entry.NeckBombs > 0,
                 SabotageKind.Potion => entry.Potions > 0,
+                SabotageKind.Chainsaw => entry.Chainsaw > 0,
                 SabotageKind.Poop => entry.Poop + entry.CarriedPoop > 0,
                 _ => entry.Tomatoes + entry.Carried > 0
             };
@@ -187,6 +196,8 @@ namespace Scrubble.Game
                 case SabotageKind.Potion:
                     entry.Potions--;
                     break;
+                case SabotageKind.Chainsaw:
+                    break; // A chop only costs fuel when it hits (see SpendChainsawCharge).
                 case SabotageKind.Poop:
                     if (entry.Poop > 0)
                         entry.Poop--;
@@ -200,7 +211,7 @@ namespace Scrubble.Game
                         entry.Carried--;
                     break;
             }
-            entry.CooldownEndsAt = now + rules.ThrowCooldownSeconds;
+            entry.CooldownEndsAt = now + (kind == SabotageKind.Chainsaw ? rules.ChainsawCooldownSeconds : rules.ThrowCooldownSeconds);
         }
 
         // ---------- Pickups ----------
@@ -217,6 +228,7 @@ namespace Scrubble.Game
                 PickupKind.Serum => entry.Serum < rules.MaxSerum,
                 PickupKind.NeckBomb => entry.NeckBombs < rules.MaxCarriedNeckBombs,
                 PickupKind.Potion => entry.Potions < rules.MaxCarriedPotions,
+                PickupKind.Chainsaw => entry.Chainsaw == 0,
                 _ => entry.Carried < rules.MaxCarried
             };
         }
@@ -245,6 +257,9 @@ namespace Scrubble.Game
                 case PickupKind.Potion:
                     entry.Potions = System.Math.Min(rules.MaxCarriedPotions, entry.Potions + 1);
                     break;
+                case PickupKind.Chainsaw:
+                    entry.Chainsaw = rules.ChainsawCharges;
+                    break;
                 default:
                     entry.Carried = System.Math.Min(rules.MaxCarried, entry.Carried + System.Math.Max(1, rules.TomatoPickupAmount));
                     break;
@@ -255,8 +270,8 @@ namespace Scrubble.Game
         public bool DropCarried(PlayerId player)
         {
             Entry entry = Get(player);
-            bool any = entry.Tomatoes + entry.Carried + entry.Poop + entry.CarriedPoop + entry.ShakeBombs + entry.CarriedBombs + entry.Needles + entry.Serum + entry.NeckBombs + entry.Potions > 0;
-            entry.Tomatoes = entry.Carried = entry.Poop = entry.CarriedPoop = entry.ShakeBombs = entry.CarriedBombs = entry.Needles = entry.Serum = entry.NeckBombs = entry.Potions = 0;
+            bool any = entry.Tomatoes + entry.Carried + entry.Poop + entry.CarriedPoop + entry.ShakeBombs + entry.CarriedBombs + entry.Needles + entry.Serum + entry.NeckBombs + entry.Potions + entry.Chainsaw > 0;
+            entry.Tomatoes = entry.Carried = entry.Poop = entry.CarriedPoop = entry.ShakeBombs = entry.CarriedBombs = entry.Needles = entry.Serum = entry.NeckBombs = entry.Potions = entry.Chainsaw = 0;
             return any;
         }
 
@@ -316,6 +331,39 @@ namespace Scrubble.Game
         /// <summary>Reversed controls: no second potion while they last and for the immunity window after.</summary>
         public void RegisterConfusion(PlayerId player, double now) => Get(player).ConfusionImmuneUntil = now + rules.ConfusionSeconds + rules.ConfusionImmunitySeconds;
 
+        // ---------- Chainsaw and shrinking ----------
+
+        public bool HasChainsaw(PlayerId player) => Get(player).Chainsaw > 0;
+
+        /// <summary>A chop hit: one charge of fuel is gone. Returns how many are left (0 = out of fuel, the chainsaw is gone).</summary>
+        public int SpendChainsawCharge(PlayerId player)
+        {
+            Entry entry = Get(player);
+            if (entry.Chainsaw > 0)
+                entry.Chainsaw--;
+            return entry.Chainsaw;
+        }
+
+        /// <summary>Takes every chainsaw away (the turn is over). Returns the players who had one.</summary>
+        public List<PlayerId> TakeChainsawsAway()
+        {
+            var had = new List<PlayerId>();
+            foreach (KeyValuePair<PlayerId, Entry> pair in entries)
+            {
+                if (pair.Value.Chainsaw > 0)
+                {
+                    pair.Value.Chainsaw = 0;
+                    had.Add(pair.Key);
+                }
+            }
+            return had;
+        }
+
+        public bool IsShrinkImmune(PlayerId player, double now) => now < Get(player).ShrinkImmuneUntil;
+
+        /// <summary>A shrink: no second one while it lasts and for the immunity window after the player is back to size.</summary>
+        public void RegisterShrink(PlayerId player, double now) => Get(player).ShrinkImmuneUntil = now + rules.ShrinkSeconds + rules.ShrinkImmunitySeconds;
+
         // ---------- Bat ----------
 
         public bool CanSwing(PlayerId player, double now) => now >= Get(player).BatCooldownEndsAt;
@@ -342,6 +390,8 @@ namespace Scrubble.Game
             entry.BatImmuneUntil = 0d;
             entry.NeckImmuneUntil = 0d;
             entry.ConfusionImmuneUntil = 0d;
+            entry.ShrinkImmuneUntil = 0d;
+            entry.Chainsaw = 0; // A chainsaw only lives within a turn.
         }
 
         private Entry Get(PlayerId player)

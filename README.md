@@ -86,10 +86,10 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   Tunables: `MatchRulesConfig` > Scoring.
 - Sabotage (saboteurs only, i.e. players who have already guessed the word): a crosshair is always shown. **Everyone starts with
   empty hands and there is ONE item slot.** The map is empty at the start of every turn; **after the first correct guess of the turn one
-  item appears every 2 s** (the first correct guess drops a burst of 6 at once, `SabotageConfig` > Pickups > Pickup Start Burst) (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one bat and the
+  item appears every 2 s** (the first correct guess drops a burst of 6 at once, `SabotageConfig` > Pickups > Pickup Start Burst) (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one chainsaw, the one bat and the
   coins, picked at random by weight), at most 12 at a time (the oldest makes room), and an item nobody takes blinks and disappears after
   25 s (a bat put down stays until taken). Pick items up with **E** after you guessed (not the drawer). The slot holds one kind at a time
-  and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions); **G** (D-pad left) puts the item away.
+  and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions, 1 chainsaw); **G** (D-pad left) puts the item away.
   **Left click** (RT) uses it, **hold right mouse** (LT) aims (over-the-shoulder view, zoomed in first person). 3 s between throws.
   A crate gives 2 tomatoes. Tunables (interval, lifetime, cap, weights): `SabotageConfig` > Pickups; the schedule is `Game/Sabotage/PickupTrickle`.
   - Tomato: a mostly solid splat over about 40% of the victim's screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per
@@ -105,6 +105,12 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   - Confusion potion (2 on the map, carry 2): thrown at a player; if it hits, their controls are reversed for 8 s (movement and mouse look inverted,
     and a drawer's pointer is mirrored through the middle of the screen, so drawing goes wrong). The only effect that works on the drawer. A green
     banner counts the seconds down; everyone sees the staggering avatar; 5 s of immunity afterwards. `Core/Settings/InputScramble.cs` is where the inputs are flipped.
+  - Chainsaw (ONE on the map at a time, 3 charges): left click within ~2.2 m of a player still guessing; each hit **shrinks** them to half size for
+    8 s (their camera drops low, they walk slower at 65% speed, everybody sees the small avatar; 5 s of immunity afterwards so no one can be chain-shrunk).
+    A hit uses one charge of fuel (a miss only costs the 1.2 s cooldown); after the third hit the chainsaw is out of fuel and gone. **G** discards it; it also
+    vanishes when the turn ends, and the slot can spawn a new chainsaw once nobody holds one. Tunables in `SabotageConfig` > Chainsaw; rules in
+    `SabotageReferee.TryChop/ResolveChop`, visuals in `ChainsawVisuals` (held model, sawdust, sounds) and `ShrinkVisuals` (avatar scale, camera height).
+    The model and the sounds are built in code for now (`ChainsawMesh` in the scene builder, `PlaceholderClips`); real ones can replace them later.
   - Sleep needle: left click within ~2 m of a player; one random eye goes dark (half the screen is black) until the turn ends.
   - Purple serum: drink it on yourself (left click with it selected). Your arms grow; press **E** next to a player to lift them
     overhead (the drawer cannot be lifted), left click to throw them about 12 m (E puts them down). After one throw, or when the

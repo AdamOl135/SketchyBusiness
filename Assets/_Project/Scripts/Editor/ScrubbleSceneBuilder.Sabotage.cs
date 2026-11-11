@@ -127,6 +127,15 @@ namespace Scrubble.EditorTools
             GameObject potionPickupTemplate = Template("Pickup Potion", pickupVisuals.transform);
             ItemObject("Potion", potionPickupTemplate.transform, PotionMesh(), position: new Vector3(0f, 0.15f, 0f), scale: Vector3.one * 1.4f);
 
+            // The chainsaw lying on the floor (variant 11) and the model held in hands.
+            Mesh chainsawMesh = ChainsawMesh();
+            GameObject chainsawPickupTemplate = Template("Pickup Chainsaw", pickupVisuals.transform);
+            Transform lyingSaw = Pivot("Lying Chainsaw", chainsawPickupTemplate.transform, new Vector3(0f, 0.09f, 0f));
+            lyingSaw.localRotation = Quaternion.Euler(0f, 30f, 90f);
+            ItemObject("Chainsaw", lyingSaw, chainsawMesh, position: new Vector3(0f, -0.42f, 0f));
+            GameObject chainsawTemplate = Template("Chainsaw Template", root.transform);
+            ItemObject("Chainsaw", chainsawTemplate.transform, chainsawMesh);
+
             // The coin for the "collect coins" mission: a gold disc standing on its edge (variant 8).
             GameObject coinTemplate = Template("Pickup Coin", pickupVisuals.transform);
             Material gold = ToonMaterial("Toon_Coin", new Color(1f, 0.78f, 0.15f), specular: 0.6f, emission: new Color(0.3f, 0.2f, 0f));
@@ -154,6 +163,8 @@ namespace Scrubble.EditorTools
             var carryVisuals = root.AddComponent<CarryVisuals>();
             Wire(carryVisuals, ("sabotage", sabotage));
             var batVisuals = root.AddComponent<BatVisuals>();
+            var chainsawVisuals = root.AddComponent<ChainsawVisuals>();
+            var shrinkVisuals = root.AddComponent<ShrinkVisuals>();
 
             spawner.Configure(maps, 1 << theater.EnvironmentLayer);
             EditorUtility.SetDirty(spawner);
@@ -168,11 +179,14 @@ namespace Scrubble.EditorTools
                 ("potionTemplate", potionTemplate), ("potionSplatTemplate", potionSplatTemplate));
             Wire(pickupVisuals, ("sabotage", sabotage));
             WireArray(pickupVisuals, "variantTemplates",
-                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate, neckBombPickupTemplate, potionPickupTemplate });
+                new Object[] { crateTemplate, cabbageTemplate, bigTomatoTemplate, poopPileTemplate, batPickupTemplate, bombPickupTemplate, needlePickupTemplate, serumPickupTemplate, coinTemplate, neckBombPickupTemplate, potionPickupTemplate, chainsawPickupTemplate });
             Wire(clouds, ("sabotage", sabotage), ("template", smokeTemplate));
             Wire(items, ("sabotage", sabotage));
             Wire(batVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("batTemplate", batTemplate),
                 ("firstPersonArms", cameraController.GetComponent<FirstPersonArms>()));
+            Wire(chainsawVisuals, ("sabotage", sabotage), ("cameraController", cameraController), ("chainsawTemplate", chainsawTemplate),
+                ("firstPersonArms", cameraController.GetComponent<FirstPersonArms>()));
+            Wire(shrinkVisuals, ("sabotage", sabotage), ("cameraController", cameraController));
             Wire(aim, ("sabotage", sabotage), ("roster", roster), ("cameraController", cameraController),
                 ("viewCamera", cameraController.GetComponent<Camera>()), ("visuals", projectiles), ("items", items),
                 ("aimAction", ActionReference("Sabotage", "Aim")), ("throwAction", ActionReference("Sabotage", "Throw")),

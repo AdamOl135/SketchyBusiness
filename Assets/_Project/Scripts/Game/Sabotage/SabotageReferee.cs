@@ -21,6 +21,7 @@ namespace Scrubble.Game
         private readonly Dictionary<PlayerId, PlayerId> carries = new();
         private readonly Dictionary<PlayerId, double> neck = new();
         private readonly Dictionary<PlayerId, double> confusion = new();
+        private readonly Dictionary<PlayerId, double> shrink = new();
 
         public SabotageReferee(MatchStateMachine machine, SabotageRules rules, int seed)
         {
@@ -52,6 +53,9 @@ namespace Scrubble.Game
         /// <summary>A player's controls were reversed or are back to normal (the player).</summary>
         public event Action<PlayerId> ConfusionChanged;
 
+        /// <summary>A player was shrunk or grew back to size (the player); the network layer keeps its replicated list in step.</summary>
+        public event Action<PlayerId> ShrinkChanged;
+
         /// <summary>The bat left its holder's hands, and why (the network layer puts it back on the map).</summary>
         public event Action<BatLoss, PlayerId> BatLost;
 
@@ -72,7 +76,7 @@ namespace Scrubble.Game
             SabotageAmmo ammo = Ledger.AmmoOf(player);
             int bat = player == BatHolder ? BatHitsLeft : 0;
             return new SabotageAmmo(ammo.Tomatoes, ammo.ShakeBombs, ammo.Carried, ammo.CooldownEndsAt, ammo.Poop, ammo.CarriedPoop, bat,
-                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player), ammo.NeckBombs, ammo.Potions);
+                ammo.BatCooldownEndsAt, ammo.CarriedBombs, ammo.Needles, ammo.Serum, ammo.SerumActive, carries.ContainsKey(player), BlindEyeOf(player), ammo.NeckBombs, ammo.Potions, ammo.Chainsaw);
         }
 
         /// <summary>Call after every phase change: a match start resets carried items and the log, each turn refills ammo.</summary>
@@ -120,6 +124,8 @@ namespace Scrubble.Game
                 NeckChanged?.Invoke(player);
             if (confusion.Remove(player))
                 ConfusionChanged?.Invoke(player);
+            if (shrink.Remove(player))
+                ShrinkChanged?.Invoke(player);
             Ledger.Remove(player);
             if (player == BatHolder)
                 LoseBat(BatLoss.Returned);
@@ -132,8 +138,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(thrower))
                 return SabotageDenial.NotSaboteur;
-            if (kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum)
-                return SabotageDenial.NoAmmo; // The bat and the needle are used up close, the serum on yourself.
+            if (kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum || kind == SabotageKind.Chainsaw)
+                return SabotageDenial.NoAmmo; // The bat, the needle and the chainsaw are used up close, the serum on yourself.
 
             SabotageDenial denial = Ledger.CanThrow(thrower, kind, now);
             if (denial != SabotageDenial.None)
@@ -228,6 +234,85 @@ namespace Scrubble.Game
             {
                 confusion.Remove(player);
                 ConfusionChanged?.Invoke(player);
+            }
+        }
+
+        // ---------- Chainsaw ----------
+
+        public bool IsShrunk(PlayerId player, double now) => shrink.TryGetValue(player, out double until) && now < until;
+
+        /// <summary>Server time at which the player is back to size (0 = not shrunk).</summary>
+        public double ShrunkUntil(PlayerId player) => shrink.TryGetValue(player, out double until) ? until : 0d;
+
+        /// <summary>Starts a chop (it costs the cooldown, hit or miss; fuel is spent only on a hit).</summary>
+        public SabotageDenial TryChop(PlayerId chopper, double now, out int chopId)
+        {
+            chopId = 0;
+            if (!Enabled)
+                return SabotageDenial.Disabled;
+            if (!machine.IsSaboteur(chopper))
+                return SabotageDenial.NotSaboteur;
+
+            SabotageDenial denial = Ledger.CanThrow(chopper, SabotageKind.Chainsaw, now);
+            if (denial != SabotageDenial.None)
+                return denial;
+
+            Ledger.Consume(chopper, SabotageKind.Chainsaw, now);
+            chopId = ++nextThrowId;
+            Log.RecordThrow(chopId, turn, now, chopper, SabotageKind.Chainsaw);
+            AmmoChanged?.Invoke(chopper);
+            return SabotageDenial.None;
+        }
+
+        /// <summary>
+        /// A chop reached <paramref name="target"/> (invalid = nobody). It counts on a player still guessing who is not already small and not
+        /// still immune from the last shrink: they stay small for the rule's time (<paramref name="until"/> is when they grow back). Each hit
+        /// uses a charge; the last one leaves the chainsaw <paramref name="outOfFuel"/>.
+        /// </summary>
+        public bool ResolveChop(int chopId, PlayerId target, double now, out bool outOfFuel, out double until)
+        {
+            outOfFuel = false;
+            until = 0d;
+            if (!Log.TryGet(chopId, out SabotageLogEntry entry))
+                return false;
+
+            bool applied = Enabled && target.IsValid && Ledger.HasChainsaw(entry.Thrower) && machine.CanSabotage(entry.Thrower, target) &&
+                           !IsShrunk(target, now) && !Ledger.IsShrinkImmune(target, now);
+            if (applied)
+            {
+                until = now + Ledger.Rules.ShrinkSeconds;
+                shrink[target] = until;
+                Ledger.RegisterShrink(target, now);
+                outOfFuel = Ledger.SpendChainsawCharge(entry.Thrower) <= 0;
+                ShrinkChanged?.Invoke(target);
+                AmmoChanged?.Invoke(entry.Thrower);
+            }
+
+            Log.RecordHit(chopId, target, applied);
+            if (applied)
+                HitApplied?.Invoke(entry.Thrower, target, SabotageKind.Chainsaw);
+            return applied;
+        }
+
+        /// <summary>Gives the small players their size back when their time is up (the host calls this every frame).</summary>
+        public void HealShrink(double now)
+        {
+            if (shrink.Count == 0)
+                return;
+
+            List<PlayerId> done = null;
+            foreach (KeyValuePair<PlayerId, double> pair in shrink)
+            {
+                if (now >= pair.Value)
+                    (done ??= new List<PlayerId>()).Add(pair.Key);
+            }
+            if (done == null)
+                return;
+
+            foreach (PlayerId player in done)
+            {
+                shrink.Remove(player);
+                ShrinkChanged?.Invoke(player);
             }
         }
 
@@ -410,6 +495,18 @@ namespace Scrubble.Game
                 foreach (PlayerId player in mended)
                     NeckChanged?.Invoke(player);
             }
+
+            if (shrink.Count > 0)
+            {
+                var grown = new List<PlayerId>(shrink.Keys);
+                shrink.Clear();
+                foreach (PlayerId player in grown)
+                    ShrinkChanged?.Invoke(player);
+            }
+
+            // The chainsaw is used up with the turn.
+            foreach (PlayerId player in Ledger.TakeChainsawsAway())
+                AmmoChanged?.Invoke(player);
 
             if (blind.Count == 0)
                 return;

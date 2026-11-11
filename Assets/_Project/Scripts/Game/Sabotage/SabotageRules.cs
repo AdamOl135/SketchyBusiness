@@ -40,13 +40,26 @@ namespace Scrubble.Game
         public readonly double ConfusionSeconds;
         /// <summary>After the controls are back to normal, they can't be reversed again for this long.</summary>
         public readonly double ConfusionImmunitySeconds;
+        /// <summary>Chops (that hit) one chainsaw has fuel for.</summary>
+        public readonly int ChainsawCharges;
+        /// <summary>Seconds between two chops.</summary>
+        public readonly double ChainsawCooldownSeconds;
+        /// <summary>How long a chopped player stays small.</summary>
+        public readonly double ShrinkSeconds;
+        /// <summary>After growing back, a player can't be shrunk again for this long.</summary>
+        public readonly double ShrinkImmunitySeconds;
 
         public SabotageRules(int tomatoesPerTurn, int shakeBombsPerTurn, double throwCooldownSeconds, double shakeImmunitySeconds,
             int maxCarried, float minShakeSeconds, float maxShakeSeconds, int poopPerTurn = 2, int maxCarriedPoop = 1, int batHits = 3,
             double batCooldownSeconds = 1.5d, double tumbleSeconds = 4d, double batImmunityExtraSeconds = 4d, int maxCarriedBombs = 2,
             int maxCarriedNeedles = 2, int maxSerum = 1, int tomatoPickupAmount = 1, int maxCarriedNeckBombs = 2, double neckBreakSeconds = 8d,
-            double neckImmunitySeconds = 6d, int maxCarriedPotions = 2, double confusionSeconds = 8d, double confusionImmunitySeconds = 5d)
+            double neckImmunitySeconds = 6d, int maxCarriedPotions = 2, double confusionSeconds = 8d, double confusionImmunitySeconds = 5d,
+            int chainsawCharges = 3, double chainsawCooldownSeconds = 1.2d, double shrinkSeconds = 8d, double shrinkImmunitySeconds = 5d)
         {
+            ChainsawCharges = chainsawCharges;
+            ChainsawCooldownSeconds = chainsawCooldownSeconds;
+            ShrinkSeconds = shrinkSeconds;
+            ShrinkImmunitySeconds = shrinkImmunitySeconds;
             MaxCarriedPotions = maxCarriedPotions;
             ConfusionSeconds = confusionSeconds;
             ConfusionImmunitySeconds = confusionImmunitySeconds;

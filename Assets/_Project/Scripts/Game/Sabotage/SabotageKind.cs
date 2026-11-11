@@ -18,7 +18,9 @@ namespace Scrubble.Game
         /// <summary>Thrown; explodes on impact and breaks the neck of every player still guessing within the blast (view and neck tilt for a while).</summary>
         NeckBomb = 6,
         /// <summary>Thrown at a player: their controls are reversed for a while. Works on the drawer too.</summary>
-        Potion = 7
+        Potion = 7,
+        /// <summary>Melee: a chop on a player within reach shrinks them to half size for a while (three chops per chainsaw, one chainsaw at a time).</summary>
+        Chainsaw = 8
     }
 
     /// <summary>Which kind of pickup a player takes from the floor.</summary>
@@ -36,7 +38,9 @@ namespace Scrubble.Game
         /// <summary>A coin for the missions: not an item, it never takes the slot.</summary>
         Coin = 6,
         NeckBomb = 7,
-        Potion = 8
+        Potion = 8,
+        /// <summary>The chainsaw: three chops of fuel, gone at the end of the turn (one lies on the map at a time).</summary>
+        Chainsaw = 9
     }
 
     /// <summary>Why the host refused a throw, swing or pickup.</summary>

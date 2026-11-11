@@ -166,6 +166,34 @@ namespace Scrubble.EditorTools
             b.Torus(new Vector3(0f, 0.74f, 0f), 0.043f, 0.004f, C("f3e3c0"), 22, 5);
         });
 
+        /// <summary>
+        /// A cartoon chainsaw standing up from the origin like the bat (the rear handle at the bottom, the bar pointing up), about 0.85 m long:
+        /// an orange body with a dark engine cover and a red stripe, a steel guide bar wrapped in a toothed chain.
+        /// </summary>
+        private static Mesh ChainsawMesh() => ItemMesh("Chainsaw", b =>
+        {
+            Color32 orange = C("ff7a1a");
+            Color32 dark = C("2a2025");
+            Color32 steel = C("c9ced6");
+            Color32 red = C("d6263c");
+            b.RoundedBox(new Vector3(0f, 0.17f, 0f), new Vector3(0.17f, 0.3f, 0.13f), 0.035f, orange, 3);
+            b.RoundedBox(new Vector3(0f, 0.2f, 0.07f), new Vector3(0.11f, 0.19f, 0.03f), 0.012f, dark, 2);
+            b.Torus(new Vector3(0f, 0.31f, 0f), 0.082f, 0.006f, red, 20, 6, Quaternion.Euler(90f, 0f, 0f));
+            // The rear handle: a grip with a loop guard.
+            b.Cylinder(new Vector3(0f, 0.025f, 0f), 0.024f, 0.1f, 12, dark);
+            b.Torus(new Vector3(0f, 0.075f, 0f), 0.05f, 0.012f, dark, 16, 6, Quaternion.Euler(0f, 90f, 0f));
+            // The guide bar and the chain around it.
+            b.RoundedBox(new Vector3(0f, 0.6f, 0f), new Vector3(0.045f, 0.56f, 0.03f), 0.012f, steel, 2);
+            b.RoundedBox(new Vector3(0f, 0.6f, 0f), new Vector3(0.062f, 0.575f, 0.02f), 0.008f, dark, 2);
+            b.Sphere(new Vector3(0f, 0.885f, 0f), new Vector3(0.036f, 0.03f, 0.016f), dark, 6, 10);
+            for (int i = 0; i < 10; i++)
+            {
+                float y = 0.34f + i * 0.055f;
+                b.RoundedBox(new Vector3(0.033f, y, 0f), new Vector3(0.016f, 0.026f, 0.026f), 0.004f, steel, 1);
+                b.RoundedBox(new Vector3(-0.033f, y + 0.027f, 0f), new Vector3(0.016f, 0.026f, 0.026f), 0.004f, steel, 1);
+            }
+        });
+
         /// <summary>A slatted wooden crate (about 0.46 x 0.26 x 0.34 m), open on top.</summary>
         private static Mesh CrateMesh() => ItemMesh("Crate", b =>
         {

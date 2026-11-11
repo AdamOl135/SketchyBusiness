@@ -1487,6 +1487,30 @@ MonoBehaviour:
     m_Key: KeyDpadRight
     m_Metadata:
       m_Items: []
+  - m_Id: 7529711021318144
+    m_Key: ItemChainsaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621312
+    m_Key: PickUpPromptChainsaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621313
+    m_Key: PickUpPromptGamepadChainsaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621314
+    m_Key: ChainsawHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621315
+    m_Key: ChainsawHintGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621316
+    m_Key: BlockedNoChainsaw
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -57,6 +57,9 @@ namespace Scrubble.World
 
         public bool IsSprinting { get; private set; }
 
+        /// <summary>Walking speed as a fraction of normal (a chainsaw victim, shrunk, is slower). Owner only.</summary>
+        public float SpeedFactor { get; set; } = 1f;
+
         /// <summary>Knocked over: input is ignored until the tumble ends (owner only).</summary>
         public bool IsTumbling => tumbleElapsed < tumbleTotal;
 
@@ -166,7 +169,7 @@ namespace Scrubble.World
             bool wantsSprint = acceptInput && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
             IsSprinting = Stamina.Tick(deltaTime, wantsSprint);
             Quaternion yaw = Quaternion.Euler(0f, ReferenceYaw, 0f);
-            float speed = config.WalkSpeed * (IsSprinting ? config.SprintMultiplier : 1f);
+            float speed = config.WalkSpeed * SpeedFactor * (IsSprinting ? config.SprintMultiplier : 1f);
             Vector3 desired = yaw * new Vector3(input.x, 0f, input.y) * speed;
 
             Vector3 horizontal;

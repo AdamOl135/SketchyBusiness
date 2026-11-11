@@ -1518,6 +1518,30 @@ MonoBehaviour:
     m_Localized: D-pad right
     m_Metadata:
       m_Items: []
+  - m_Id: 7529711021318144
+    m_Localized: Chainsaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621312
+    m_Localized: '[E] Pick up the chainsaw'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621313
+    m_Localized: '[X] Pick up the chainsaw'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621314
+    m_Localized: "Left click: chop to shrink (get close)  \xB7  G: put away"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621315
+    m_Localized: "RT: chop to shrink (get close)  \xB7  D-pad left: put away"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7529711092621316
+    m_Localized: No chainsaw
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -137,6 +137,9 @@ namespace Scrubble.World
         /// <summary>Tilts the view sideways (degrees; a broken neck), on top of every mode and the shake.</summary>
         public void SetNeckRoll(float degrees) => neckRoll = degrees;
 
+        /// <summary>How tall the followed avatar is, as a fraction of normal: the camera pivot and the eyes sink with a shrunk player.</summary>
+        public float HeightScale { get; set; } = 1f;
+
         private Mode ModeForRule() => viewRule == ViewMode.FirstPerson ? Mode.FirstPerson : Mode.Follow;
 
         private void Attach(PlayerAvatar avatar)
@@ -197,7 +200,7 @@ namespace Scrubble.World
         {
             ReadLookInput(deltaTime, config.MinPitch, config.MaxPitch, allowZoom: true);
 
-            Vector3 basePivot = target.transform.position + Vector3.up * config.PivotHeight;
+            Vector3 basePivot = target.transform.position + Vector3.up * (config.PivotHeight * HeightScale);
 
             // The camera is rigidly attached to the avatar sideways (the avatar already moves smoothly, so any extra smoothing only
             // makes walking feel floaty); only height is eased, so stairs and jumps do not jerk the view. The view direction comes
@@ -271,7 +274,7 @@ namespace Scrubble.World
             target.Motor.ReferenceYaw = yaw;
         }
 
-        private Vector3 EyePosition() => target.transform.position + Vector3.up * config.FirstPersonEyeHeight;
+        private Vector3 EyePosition() => target.transform.position + Vector3.up * (config.FirstPersonEyeHeight * HeightScale);
 
         private void ReadLookInput(float deltaTime, float minPitch, float maxPitch, bool allowZoom)
         {

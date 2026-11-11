@@ -116,9 +116,12 @@ namespace Scrubble.Gameplay
         public byte BlindEye;
         public byte NeckBombs;
         public byte Potions;
+        /// <summary>Chops of fuel left in the chainsaw this player holds; 0 = none.</summary>
+        public byte Chainsaw;
 
         public static NetSabotageAmmo From(SabotageAmmo ammo) => new()
         {
+            Chainsaw = (byte)Mathf.Clamp(ammo.Chainsaw, 0, byte.MaxValue),
             CarriedBombs = (byte)Mathf.Clamp(ammo.CarriedBombs, 0, byte.MaxValue),
             Needles = (byte)Mathf.Clamp(ammo.Needles, 0, byte.MaxValue),
             Serum = (byte)Mathf.Clamp(ammo.Serum, 0, byte.MaxValue),
@@ -138,7 +141,7 @@ namespace Scrubble.Gameplay
         };
 
         public SabotageAmmo ToAmmo() => new(Tomatoes, ShakeBombs, Carried, CooldownEndsAt, Poop, CarriedPoop, BatHitsLeft, BatCooldownEndsAt,
-            CarriedBombs, Needles, Serum, SerumActive, Carrying, BlindEye, NeckBombs, Potions);
+            CarriedBombs, Needles, Serum, SerumActive, Carrying, BlindEye, NeckBombs, Potions, Chainsaw);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -158,6 +161,7 @@ namespace Scrubble.Gameplay
             serializer.SerializeValue(ref BlindEye);
             serializer.SerializeValue(ref NeckBombs);
             serializer.SerializeValue(ref Potions);
+            serializer.SerializeValue(ref Chainsaw);
         }
     }
 
@@ -172,6 +176,7 @@ namespace Scrubble.Gameplay
         public const byte Coin = 8;
         public const byte NeckBomb = 9;
         public const byte Potion = 10;
+        public const byte Chainsaw = 11;
 
         public static PickupKind KindOf(byte variant) => variant switch
         {
@@ -183,6 +188,7 @@ namespace Scrubble.Gameplay
             Coin => PickupKind.Coin,
             NeckBomb => PickupKind.NeckBomb,
             Potion => PickupKind.Potion,
+            Chainsaw => PickupKind.Chainsaw,
             _ => PickupKind.Tomato
         };
     }
@@ -225,6 +231,53 @@ namespace Scrubble.Gameplay
 
         public override bool Equals(object obj) => obj is ConfusionState other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime);
+    }
+
+    /// <summary>A shrunk player in the replicated list: whose, and the server time they grow back.</summary>
+    public struct ShrinkState : INetworkSerializable, IEquatable<ShrinkState>
+    {
+        public ulong PlayerValue;
+        public double EndTime;
+
+        public PlayerId Player => new(PlayerValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref PlayerValue);
+            serializer.SerializeValue(ref EndTime);
+        }
+
+        public bool Equals(ShrinkState other) => PlayerValue == other.PlayerValue && EndTime == other.EndTime;
+
+        public override bool Equals(object obj) => obj is ShrinkState other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime);
+    }
+
+    /// <summary>The host's verdict on one chainsaw chop, sent to everyone (the swing, the sound and the sawdust).</summary>
+    public struct ChainsawResult : INetworkSerializable
+    {
+        public ushort Id;
+        public ulong ChopperValue;
+        /// <summary>The player chopped (0 = nobody).</summary>
+        public ulong TargetValue;
+        /// <summary>The chop counted: the target is shrunk.</summary>
+        public bool Applied;
+        /// <summary>That chop used the last of the fuel.</summary>
+        public bool OutOfFuel;
+        public Vector3 Point;
+
+        public PlayerId Chopper => new(ChopperValue);
+        public PlayerId Target => new(TargetValue);
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref ChopperValue);
+            serializer.SerializeValue(ref TargetValue);
+            serializer.SerializeValue(ref Applied);
+            serializer.SerializeValue(ref OutOfFuel);
+            serializer.SerializeValue(ref Point);
+        }
     }
 
     /// <summary>One stink cloud in the replicated list (late joiners see the clouds that are still alive).</summary>

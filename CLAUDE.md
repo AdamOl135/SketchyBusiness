@@ -27,7 +27,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
   They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
 - After each iteration/phase: run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<label>.zip`, delete the previous zip,
   commit locally**. Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
-  number counts up (`-85.zip` is the latest); build folders are `Builds/Phase<N>/`.
+  number counts up (`-89.zip` is the latest); build folders are `Builds/Phase<N>/`.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
 - **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.
@@ -45,7 +45,7 @@ controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps
 
 Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
 FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
-(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 385 EditMode tests pass.
+(chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 385 EditMode tests passed at that point; the suite has grown (414 after the chainsaw).
 
 The last batch the user asked for, all delivered and pushed: half-height chat; coins pay 5 points each; a finished mission is followed by a new one; ship edges/barrels/barrier
 fixed; deeper water respawn; the user's bat swing sound; **neck bomb**; **confusion potion**; **items spawn only after the first correct guess**.
@@ -63,13 +63,15 @@ Open items / ideas offered but not decided:
 
 - **Saboteur** = a player who has guessed the word, until the turn ends; never the drawer; saboteurs may only hit players still guessing. No avatar appearance change for saboteurs
   (the user rejected that idea). Victims are not told who threw; the host keeps a who-threw-at-whom log.
-- **One inventory slot** holding one kind of item at a time (stacks of the same kind; limits: 4 tomatoes, 2 poop, 2 shake bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions;
+- **One inventory slot** holding one kind of item at a time (stacks of the same kind; limits: 4 tomatoes, 2 poop, 2 shake bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions, 1 chainsaw;
   tomato pickup gives 2). Items come only from pickups and only after you guessed (`E`; **G** puts the held item away). Left click throws/uses, hold right mouse aims,
   3 s between throws, `R` wipes screen splats.
 - Items: tomato (screen splat, 95% opaque and big, drips off in 10 s), poop (brown splat + stink cloud 12 s, max 4 clouds, cough), shake bomb (1-2 s shake, 4 s immunity), one baseball
   bat (3 hits then breaks, knocks the victim sideways, 4 s out of control), sleep needle (one eye goes dark until the turn ends), purple serum (big arms; lift a player with E, throw them 12 m),
   **neck bomb** (thrown, explodes on impact, 3.5 m blast; everyone still guessing in range gets a broken neck for 8 s: view rolls ~32 degrees, avatar leans, then 6 s immunity),
-  **confusion potion** (thrown; reverses movement and look for 8 s, mirrors a drawer's drawing pointer, the ONE effect that also works on the drawer, 5 s immunity).
+  **confusion potion** (thrown; reverses movement and look for 8 s, mirrors a drawer's drawing pointer, the ONE effect that also works on the drawer, 5 s immunity),
+  **chainsaw** (only ONE on the map at a time, 3 charges: left click within ~2.2 m chops a player still guessing and shrinks them to half size for 8 s: low camera, 65% walk speed,
+  5 s immunity; a hit costs a charge, a miss only the 1.2 s cooldown; discarded with G, gone at turn end). Its model and sounds are built in code (`ChainsawMesh`, `PlaceholderClips`) until real ones exist.
 - **Item trickle**: the map is empty at the start/end of every turn. After the first correct guess a burst of 6 items/coins appears at once (one per frame, `pickupStartBurst`), then one every 2 s (random by weight), max 12 on the map (oldest makes room),
   an item nobody takes blinks and disappears after 25 s (a put-down bat stays). Taken items are not respawned by a timer. All in `Game/Sabotage/PickupTrickle` + `SabotageConfig` > Pickups.
 - **Missions**: every player who guesses gets one random personal mission for the rest of the turn (collect 5 coins, hit 2 with poop, 3 with tomatoes, 2 with the bat, knock a player into the
@@ -86,11 +88,13 @@ Open items / ideas offered but not decided:
 Patterns to follow:
 - The **host is authoritative**. Clients send requests by RPC (`RequestThrow`, `RequestPickUp`...), the host's `SabotageReferee`/`Ledger` decide, the controller replicates state with
   `NetworkList`s (pickup slots, clouds, carries, serum users, necks, confusions, missions) and broadcast RPCs for one-off events. Every peer renders from replicated state.
-- Pickups are **fixed slots** (`PickupState` list); slot layout from `SabotageConfig`: tomatoes, poop, shake bombs, needles, serum, neck bombs, potions, coins, then the bat (always last).
-  Prop variants (`PickupVariants`): 0-2 tomato props, 3 poop, 4 bat, 5 bomb, 6 needle, 7 serum, 8 coin, 9 neck bomb, 10 potion; `PickupVisuals.variantTemplates` is indexed by variant.
+- Pickups are **fixed slots** (`PickupState` list); slot layout from `SabotageConfig`: tomatoes, poop, shake bombs, needles, serum, neck bombs, potions, the chainsaw, coins, then the bat (always last).
+  Prop variants (`PickupVariants`): 0-2 tomato props, 3 poop, 4 bat, 5 bomb, 6 needle, 7 serum, 8 coin, 9 neck bomb, 10 potion, 11 chainsaw; `PickupVisuals.variantTemplates` is indexed by variant.
 - Adding an item touches: `SabotageKind`/`PickupKind`, `SabotageRules`, `SabotageLedger` (+ `SabotageAmmo` field), referee, `NetSabotageAmmo` message, controller (`HasAmmoFor`, slots,
   `VariantForSlot`), `SabotageConfig` (limits, slots, weights), `ItemSelection`/`ItemBar`/`PickupInput`/`MatchText`, `ProjectileVisuals` templates, builder (`ScrubbleSceneBuilder.Sabotage.cs`
-  + meshes in `.Items.cs`), localization strings, tests. The neck bomb and potion commits (`9353a6f`, `342f018`) are the template for this.
+  + meshes in `.Items.cs`), localization strings, tests. The neck bomb and potion commits (`9353a6f`, `342f018`) are the template for this. The chainsaw is the template for a MELEE item with a timed replicated effect: `SabotageController.RequestChop/ChopRpc` and
+  `referee.TryChop/ResolveChop` copy the needle flow, the `ShrinkState` list copies the neck/confusion lists, `ChainsawVisuals` copies `BatVisuals`, and `ShrinkVisuals` eases avatar scale and camera height on every machine
+  (NetworkTransform scale sync is off). Fake players in editor tests are dropped from the referee by `FlushAmmo` (they are not in the session), so pick up, chop and resolve for one in a SINGLE eval call.
 - Scene/prefab files are **generated** by `Tools > Scrubble > Build Scenes` (`ScrubbleSceneBuilder*.cs`). Hand edits to scenes are lost; edit the builder. Map prefabs are the exception (section 6).
 - Localization: add strings with an eval script calling `Scrubble.EditorTools.ScrubbleLocalizationSetup.AddMissingEnglish(dict, overwrite)` AND `AddMissingTranslations("de", dict, overwrite)` (`LanguageTests` fail when German lacks a key, differs in placeholders/tags, or the board font cannot write the greeting); read with `Loc.Get(key)` / `Loc.Format` / `Loc.GetOr(key, fallback)` / `Loc.TryGet`. `Loc.Get` returns the key for a missing entry. Outside Play Mode `Loc` always reads English (builders and tests). Keep German labels short: several rows are fixed-width (lobby setting names, the Kick button, the chat placeholder); an overflow scan of all active `TMP_Text` (preferred size vs rect) found the tight ones. German words for the word list are NOT done: `TextNormalizer` uses FormD so umlauts fold but the sharp s does not, deal with that when German words are added.
 - `World/Avatar/AvatarShowcase` (menu `Tools > Scrubble > Add Avatar Showcase to Selected Character`) poses a character placed in a scene/prefab in the editor: colour, accessory number,

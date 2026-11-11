@@ -113,6 +113,26 @@ namespace Scrubble.Game
         [Tooltip("Potion pickups on the map.")]
         [SerializeField] private int potionPickups = 2;
 
+        [Header("Chainsaw")]
+        [Tooltip("Chops (that hit) one chainsaw has fuel for.")]
+        [SerializeField] private int chainsawCharges = 3;
+        [SerializeField] private float chainsawCooldownSeconds = 1.2f;
+        [Tooltip("Horizontal reach of a chop, in metres.")]
+        [SerializeField] private float chainsawReach = 2.2f;
+        [SerializeField] private float chainsawHalfAngleDegrees = 60f;
+        [Tooltip("How long a chopped player stays small.")]
+        [SerializeField] private float shrinkSeconds = 8f;
+        [Tooltip("After growing back, a player can't be shrunk again for this long.")]
+        [SerializeField] private float shrinkImmunitySeconds = 5f;
+        [Tooltip("How big a shrunk player is (1 = normal).")]
+        [Range(0.25f, 0.9f)]
+        [SerializeField] private float shrinkScale = 0.5f;
+        [Tooltip("Walking speed of a shrunk player, as a fraction of normal.")]
+        [Range(0.3f, 1f)]
+        [SerializeField] private float shrinkSpeedFactor = 0.65f;
+        [Tooltip("Chainsaw pickups on the map (one lies there at a time).")]
+        [SerializeField] private int chainsawPickups = 1;
+
         [Header("Stink cloud (poop)")]
         [SerializeField] private float stinkSeconds = 12f;
         [SerializeField] private float stinkRadius = 2.5f;
@@ -162,6 +182,7 @@ namespace Scrubble.Game
         [SerializeField] private float potionWeight = 1.5f;
         [SerializeField] private float coinWeight = 5f;
         [SerializeField] private float batWeight = 1f;
+        [SerializeField] private float chainsawWeight = 1f;
         [Tooltip("How close a player must be to pick something up.")]
         [SerializeField] private float pickupRadius = 1.6f;
         [Tooltip("New pickups keep at least this distance from the others.")]
@@ -203,7 +224,13 @@ namespace Scrubble.Game
         public SabotageRules Rules => new(tomatoesPerTurn, shakeBombsPerTurn, throwCooldownSeconds, shakeImmunitySeconds,
             maxCarried, minShakeSeconds, maxShakeSeconds, poopPerTurn, maxCarriedPoop, batHits, batCooldownSeconds, tumbleSeconds,
             batImmunityExtraSeconds, maxCarriedBombs, maxCarriedNeedles, 1, tomatoPickupAmount, maxCarriedNeckBombs, neckBreakSeconds, neckImmunitySeconds,
-            maxCarriedPotions, confusionSeconds, confusionImmunitySeconds);
+            maxCarriedPotions, confusionSeconds, confusionImmunitySeconds, chainsawCharges, chainsawCooldownSeconds, shrinkSeconds, shrinkImmunitySeconds);
+
+        public float ChainsawReach => chainsawReach;
+        public float ChainsawHalfAngleDegrees => chainsawHalfAngleDegrees;
+        public float ShrinkScale => shrinkScale;
+        public float ShrinkSpeedFactor => shrinkSpeedFactor;
+        public int ChainsawPickups => chainsawPickups;
 
         public float NeckBlastRadius => neckBlastRadius;
         public float NeckRollDegrees => neckRollDegrees;
@@ -258,7 +285,7 @@ namespace Scrubble.Game
         public int NeedlePickups => needlePickups;
         public int SerumPickups => serumPickups;
 
-        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, neck bombs, potions, coins, then the bat (always last).
+        // Slot layout: tomatoes, poop piles, shake bombs, needles, serum, neck bombs, potions, chainsaw, coins, then the bat (always last).
         public int FirstPoopSlot => activePickups;
         public int FirstBombSlot => activePickups + poopPickups;
         public int FirstNeedleSlot => FirstBombSlot + bombPickups;
@@ -267,7 +294,8 @@ namespace Scrubble.Game
         public int NeckBombPickups => neckBombPickups;
         public int FirstPotionSlot => FirstNeckBombSlot + neckBombPickups;
         public int PotionPickups => potionPickups;
-        public int FirstCoinSlot => FirstPotionSlot + potionPickups;
+        public int FirstChainsawSlot => FirstPotionSlot + potionPickups;
+        public int FirstCoinSlot => FirstChainsawSlot + chainsawPickups;
         public int CoinPickups => coinPickups;
         public int BatSlot => FirstCoinSlot + coinPickups;
         public float PickupSpawnIntervalSeconds => pickupSpawnIntervalSeconds;
@@ -283,6 +311,8 @@ namespace Scrubble.Game
                 return batWeight;
             if (slot >= FirstCoinSlot)
                 return coinWeight / Mathf.Max(1, coinPickups);
+            if (slot >= FirstChainsawSlot)
+                return chainsawWeight / Mathf.Max(1, chainsawPickups);
             if (slot >= FirstPotionSlot)
                 return potionWeight / Mathf.Max(1, potionPickups);
             if (slot >= FirstNeckBombSlot)
