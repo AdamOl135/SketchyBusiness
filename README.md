@@ -4,6 +4,24 @@ Multiplayer drawing-and-guessing game (Unity 6, URP, Netcode for GameObjects) fo
 Players host their own lobbies; there are no developer-run servers. Until the Steam phase, the only
 transport is a direct connection (join code / IP + port, plus LAN discovery).
 
+## Roadmap
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 1 | Foundation, networked drawing | Done |
+| 2 | Game loop over a direct connection | Done |
+| 3 | 3D theater and avatars | Done |
+| 4 | Scoring and the saboteur status | Done |
+| 5 | Sabotage effects | Done |
+| 6 | Art, audio, UI, settings, gamepad | Done |
+| 6.5a-c | Movement and camera, sabotage overhaul (items, missions, coins), real graphics and four maps | Done (a real rigged chameleon model is still to come) |
+| 7 | **Steam integration** | **Not started** |
+| 8 | Release preparation | Not started |
+
+Phase 7 will put Steamworks.NET behind the existing connection and identity abstractions (`INetworkSession`, the identity provider, the join code),
+using Steam's test App ID 480 until there is a real app, and add a version check on join so players on mismatched builds are told to update. Nothing
+Steam-related is in the project yet; the decisions and the open questions for the phase are in `CLAUDE.md` (section 8).
+
 ## Project layout
 
 ```
