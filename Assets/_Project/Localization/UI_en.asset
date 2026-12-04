@@ -1531,15 +1531,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621314
-    m_Localized: "Left click: chop to shrink (get close)  \xB7  G: put away"
+    m_Localized: "Left click: chop legs & shrink (get close)  \xB7  G: put away"
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621315
-    m_Localized: "RT: chop to shrink (get close)  \xB7  D-pad left: put away"
+    m_Localized: "RT: chop legs & shrink (get close)  \xB7  D-pad left: put away"
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621316
     m_Localized: No chainsaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15449328565870592
+    m_Localized: No legs! You can't move ({0}s)
     m_Metadata:
       m_Items: []
   references:

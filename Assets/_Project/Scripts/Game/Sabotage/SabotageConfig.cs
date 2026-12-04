@@ -122,6 +122,10 @@ namespace Scrubble.Game
         [SerializeField] private float chainsawHalfAngleDegrees = 60f;
         [Tooltip("How long a chopped player stays small.")]
         [SerializeField] private float shrinkSeconds = 8f;
+        [Tooltip("How long a chopped player loses their legs and cannot move.")]
+        [SerializeField] private float legsCutSeconds = 5f;
+        [Tooltip("How far down the egg body drops onto the floor while the legs are gone (metres).")]
+        [SerializeField] private float legsCutBodyDrop = 0.08f;
         [Tooltip("After growing back, a player can't be shrunk again for this long.")]
         [SerializeField] private float shrinkImmunitySeconds = 5f;
         [Tooltip("How big a shrunk player is (1 = normal).")]
@@ -224,12 +228,15 @@ namespace Scrubble.Game
         public SabotageRules Rules => new(tomatoesPerTurn, shakeBombsPerTurn, throwCooldownSeconds, shakeImmunitySeconds,
             maxCarried, minShakeSeconds, maxShakeSeconds, poopPerTurn, maxCarriedPoop, batHits, batCooldownSeconds, tumbleSeconds,
             batImmunityExtraSeconds, maxCarriedBombs, maxCarriedNeedles, 1, tomatoPickupAmount, maxCarriedNeckBombs, neckBreakSeconds, neckImmunitySeconds,
-            maxCarriedPotions, confusionSeconds, confusionImmunitySeconds, chainsawCharges, chainsawCooldownSeconds, shrinkSeconds, shrinkImmunitySeconds);
+            maxCarriedPotions, confusionSeconds, confusionImmunitySeconds, chainsawCharges, chainsawCooldownSeconds, shrinkSeconds, shrinkImmunitySeconds,
+            legsCutSeconds);
 
         public float ChainsawReach => chainsawReach;
         public float ChainsawHalfAngleDegrees => chainsawHalfAngleDegrees;
         public float ShrinkScale => shrinkScale;
         public float ShrinkSpeedFactor => shrinkSpeedFactor;
+        public float LegsCutSeconds => legsCutSeconds;
+        public float LegsCutBodyDrop => legsCutBodyDrop;
         public int ChainsawPickups => chainsawPickups;
 
         public float NeckBlastRadius => neckBlastRadius;

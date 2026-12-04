@@ -4,6 +4,7 @@ using Scrubble.Core;
 using Scrubble.EditorTools;
 using Scrubble.Game;
 using Scrubble.Gameplay;
+using Scrubble.UI;
 using Scrubble.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -101,10 +102,37 @@ namespace Scrubble.Tests
             Assert.IsTrue(referee.ResolveChop(id, Bob, now, out bool outOfFuel, out double until));
             Assert.IsFalse(outOfFuel);
             Assert.AreEqual(now + 8d, until, 1e-6);
+            Assert.AreEqual(now + 5d, referee.LegsCutUntil(Bob), 1e-6);
+            Assert.IsTrue(referee.IsLegsCut(Bob, now + 4.9d));
+            Assert.IsFalse(referee.IsLegsCut(Bob, now + 5.1d));
+            Assert.IsFalse(referee.IsLegsCut(Cy, now), "Only the player it hit.");
             Assert.IsTrue(referee.IsShrunk(Bob, now + 7.9d));
             Assert.IsFalse(referee.IsShrunk(Bob, now + 8.1d));
             Assert.IsFalse(referee.IsShrunk(Cy, now), "Only the player it hit.");
             Assert.AreEqual(2, referee.AmmoOf(Ann).Chainsaw);
+        }
+
+        [Test]
+        public void LegsRegrowAfterFiveSecondsWhileShrinkContinues()
+        {
+            referee.TryPickUp(Ann, PickupKind.Chainsaw);
+            Assert.IsTrue(referee.ResolveChop(Chop(), Bob, now, out _, out _));
+
+            var changed = new List<PlayerId>();
+            referee.ShrinkChanged += changed.Add;
+            now += 5d;
+            referee.HealShrink(now);
+
+            Assert.IsFalse(referee.IsLegsCut(Bob, now));
+            Assert.AreEqual(0d, referee.LegsCutUntil(Bob));
+            Assert.IsTrue(referee.IsShrunk(Bob, now), "Still shrunk for the remaining 3 s.");
+            CollectionAssert.Contains(changed, Bob);
+
+            changed.Clear();
+            now += 3d;
+            referee.HealShrink(now);
+            Assert.IsFalse(referee.IsShrunk(Bob, now));
+            CollectionAssert.Contains(changed, Bob);
         }
 
         [Test]
@@ -173,6 +201,7 @@ namespace Scrubble.Tests
 
             Assert.AreNotEqual(MatchPhase.Drawing, machine.Phase);
             Assert.IsFalse(referee.IsShrunk(Bob, now));
+            Assert.IsFalse(referee.IsLegsCut(Bob, now));
             CollectionAssert.Contains(changed, Bob);
             Assert.IsFalse(referee.AmmoOf(Ann).HeldKind.HasValue, "The chainsaw is used up with the turn.");
         }
@@ -194,6 +223,7 @@ namespace Scrubble.Tests
             referee.ShrinkChanged += changed.Add;
             referee.RemovePlayer(Bob);
             Assert.IsFalse(referee.IsShrunk(Bob, now));
+            Assert.IsFalse(referee.IsLegsCut(Bob, now));
             CollectionAssert.Contains(changed, Bob);
         }
 
@@ -211,6 +241,8 @@ namespace Scrubble.Tests
                 Assert.Greater(config.SlotWeight(config.FirstChainsawSlot), 0f);
                 Assert.AreEqual(1, config.ChainsawPickups);
                 Assert.Less(config.ShrinkScale, 1f);
+                Assert.AreEqual(5f, config.LegsCutSeconds, 1e-4f);
+                Assert.Greater(config.LegsCutBodyDrop, 0f);
             }
             finally
             {
@@ -243,7 +275,7 @@ namespace Scrubble.Tests
             foreach (string code in new[] { "en", "de" })
             {
                 Dictionary<string, string> table = ScrubbleLocalizationSetup.ReadTable(code);
-                foreach (string key in new[] { "ItemChainsaw", "PickUpPromptChainsaw", "PickUpPromptGamepadChainsaw", "ChainsawHint", "ChainsawHintGamepad", "BlockedNoChainsaw" })
+                foreach (string key in new[] { "ItemChainsaw", "PickUpPromptChainsaw", "PickUpPromptGamepadChainsaw", "ChainsawHint", "ChainsawHintGamepad", "BlockedNoChainsaw", "LegsCutBanner" })
                     Assert.IsTrue(table.ContainsKey(key) && table[key].Length > 0, $"{code}: {key}");
             }
         }
@@ -259,7 +291,7 @@ namespace Scrubble.Tests
                 {
                     foreach (MonoBehaviour behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
                     {
-                        if (behaviour is not (ChainsawVisuals or ShrinkVisuals or PickupVisuals))
+                        if (behaviour is not (ChainsawVisuals or ShrinkVisuals or PickupVisuals or LegsCutHud))
                             continue;
                         visuals++;
                         var serialized = new SerializedObject(behaviour);
@@ -272,7 +304,7 @@ namespace Scrubble.Tests
                             Assert.GreaterOrEqual(serialized.FindProperty("variantTemplates").arraySize, PickupVariants.Chainsaw + 1);
                     }
                 }
-                Assert.AreEqual(3, visuals, "ChainsawVisuals, ShrinkVisuals and PickupVisuals");
+                Assert.AreEqual(4, visuals, "ChainsawVisuals, ShrinkVisuals, PickupVisuals and LegsCutHud");
             }
             finally
             {

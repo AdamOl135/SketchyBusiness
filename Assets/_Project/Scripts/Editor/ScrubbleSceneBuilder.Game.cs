@@ -95,6 +95,7 @@ namespace Scrubble.EditorTools
             CreateSabotageHud(canvas.transform, sabotage, state);
             CreateMissionHud(canvas.transform, missions, sabotage.Controller);
             CreateConfusionHud(canvas.transform, sabotage.Controller);
+            CreateLegsCutHud(canvas.transform, sabotage.Controller);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
             Stretch(overlays);
             Button customizeButton = CreateLobbyOverlay(overlays, state, roster, controller, out LobbyPanel lobbyPanel);

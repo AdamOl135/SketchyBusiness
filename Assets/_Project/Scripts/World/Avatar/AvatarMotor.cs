@@ -60,6 +60,9 @@ namespace Scrubble.World
         /// <summary>Walking speed as a fraction of normal (a chainsaw victim, shrunk, is slower). Owner only.</summary>
         public float SpeedFactor { get; set; } = 1f;
 
+        /// <summary>Legs cut off by the chainsaw: cannot walk, sprint or jump, but can still look around and chat. Owner only.</summary>
+        public bool Rooted { get; set; }
+
         /// <summary>Knocked over: input is ignored until the tumble ends (owner only).</summary>
         public bool IsTumbling => tumbleElapsed < tumbleTotal;
 
@@ -164,9 +167,10 @@ namespace Scrubble.World
             if (tumbling)
                 tumbleElapsed += deltaTime;
             bool acceptInput = !Locked && !TextInputFocus.IsTyping && !tumbling && !launching;
+            bool canMove = acceptInput && !Rooted;
 
-            Vector2 input = acceptInput ? Vector2.ClampMagnitude(InputScramble.Move(moveAction.action.ReadValue<Vector2>()), 1f) : Vector2.zero;
-            bool wantsSprint = acceptInput && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
+            Vector2 input = canMove ? Vector2.ClampMagnitude(InputScramble.Move(moveAction.action.ReadValue<Vector2>()), 1f) : Vector2.zero;
+            bool wantsSprint = canMove && input.sqrMagnitude > 0.04f && sprintAction.action.IsPressed();
             IsSprinting = Stamina.Tick(deltaTime, wantsSprint);
             Quaternion yaw = Quaternion.Euler(0f, ReferenceYaw, 0f);
             float speed = config.WalkSpeed * SpeedFactor * (IsSprinting ? config.SprintMultiplier : 1f);
@@ -199,7 +203,7 @@ namespace Scrubble.World
             else if (controller.isGrounded)
             {
                 velocity.y = -1f; // Keep a little downward pressure so isGrounded stays stable on slopes.
-                if (acceptInput && jumpAction.action.WasPressedThisFrame())
+                if (canMove && jumpAction.action.WasPressedThisFrame())
                     velocity.y = config.JumpSpeed;
             }
             else

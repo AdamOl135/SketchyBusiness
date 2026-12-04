@@ -47,6 +47,9 @@ namespace Scrubble.World
         private float neckBlend;
         private bool confused;
         private float confusedBlend;
+        private bool legsCut;
+        private float legsCutDrop;
+        private float legsCutBlend;
 
         private void Awake()
         {
@@ -62,6 +65,13 @@ namespace Scrubble.World
 
         /// <summary>Reversed controls (a confusion potion): the body staggers about.</summary>
         public void SetConfused(bool value) => confused = value;
+
+        /// <summary>Chainsaw cut off the feet: the egg body settles onto the floor with a subtle helpless wobble.</summary>
+        public void SetLegsCut(bool cut, float dropMeters)
+        {
+            legsCut = cut;
+            legsCutDrop = dropMeters;
+        }
 
         /// <summary>A neck bomb broke (or healed) the neck: the body leans to one side and the head (the accessory) flops further over.</summary>
         public void SetNeckBroken(bool broken, int side, float leanDegrees, float headTiltDegrees)
@@ -153,7 +163,7 @@ namespace Scrubble.World
             {
                 lastStepIndex = stepIndex;
                 // Every second landing only: half the rate of the feet.
-                if ((stepIndex & 1) == 0 && walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
+                if ((stepIndex & 1) == 0 && !legsCut && walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
                     SfxPlayer.Instance.PlayAt(Sfx.Footstep, transform.position, FootstepVolume * (0.7f + 0.3f * walk));
             }
 
@@ -261,11 +271,13 @@ namespace Scrubble.World
 
         private void ApplyBody(float walk, float deltaTime)
         {
+            legsCutBlend = Mathf.MoveTowards(legsCutBlend, legsCut ? 1f : 0f, 5f * deltaTime);
             float idle = Mathf.Sin(Time.time * config.IdleSwaySpeed) * config.IdleSwayDegrees * (1f - walk);
-            float wobble = Mathf.Sin(phase) * config.BodyWobbleDegrees * walk + idle;
+            float helplessWobble = Mathf.Sin(Time.time * 5.2f) * 5.5f * legsCutBlend;
+            float wobble = Mathf.Sin(phase) * config.BodyWobbleDegrees * walk + idle + helplessWobble;
             float bob = Mathf.Abs(Mathf.Sin(phase)) * config.BodyBob * walk;
 
-            rig.Body.localPosition = bodyRest + new Vector3(0f, bob, 0f);
+            rig.Body.localPosition = bodyRest + new Vector3(0f, bob - legsCutDrop * legsCutBlend, 0f);
             rig.Body.localRotation = Quaternion.Euler(0f, 0f, wobble);
 
             float squash = 0f;

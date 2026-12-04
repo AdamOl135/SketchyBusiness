@@ -417,6 +417,26 @@ namespace Scrubble.EditorTools
             Wire(hud, ("sabotage", sabotage), ("panel", group), ("label", label));
         }
 
+        /// <summary>A banner under the confusion banner while the local player's legs are cut off and movement is locked.</summary>
+        private static void CreateLegsCutHud(Transform parent, SabotageController sabotage)
+        {
+            Image panel = CreatePanel("Legs Cut Banner", parent, new Color(0.75f, 0.25f, 0.15f, 0.85f));
+            panel.raycastTarget = false;
+            panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            panel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            panel.rectTransform.sizeDelta = new Vector2(560f, 40f);
+            panel.rectTransform.anchoredPosition = new Vector2((LeftPanelWidth - RightPanelWidth) * 0.5f, -(SideTop + 148f));
+            var group = panel.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            group.alpha = 0f;
+            TMP_Text label = CreateText("Text", panel.transform, string.Empty, 18f, FontStyles.Bold, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(label.rectTransform);
+            var hud = panel.gameObject.AddComponent<LegsCutHud>();
+            Wire(hud, ("sabotage", sabotage), ("panel", group), ("label", label));
+        }
+
         /// <summary>Its own canvas above the HUD, with no raycaster, so splats never block clicks.</summary>
         private static void CreateSabotageOverlay(SabotageController sabotage, MatchNetworkState state, ScreenShake shake)
         {

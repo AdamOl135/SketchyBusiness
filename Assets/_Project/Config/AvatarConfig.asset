@@ -19,7 +19,7 @@ MonoBehaviour:
   gravity: 20
   maxFallSpeed: 30
   sprintMultiplier: 1.6
-  sprintSeconds: 4
+  sprintSeconds: 6
   refillSeconds: 5
   refillDelaySeconds: 1
   resumeThreshold: 0.25
@@ -37,3 +37,9 @@ MonoBehaviour:
   landingSquashSeconds: 0.18
   throwSwingSeconds: 0.45
   throwSwingDegrees: 150
+  swingSeconds: 0.4
+  swingRaiseDegrees: 80
+  swingSweepDegrees: 70
+  tumbleFallDegrees: 82
+  tumbleLift: 0.3
+  emoteSeconds: 2.2

@@ -233,11 +233,12 @@ namespace Scrubble.Gameplay
         public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime);
     }
 
-    /// <summary>A shrunk player in the replicated list: whose, and the server time they grow back.</summary>
+    /// <summary>A chainsaw victim in the replicated list: whose, when they grow back, and when their legs regrow.</summary>
     public struct ShrinkState : INetworkSerializable, IEquatable<ShrinkState>
     {
         public ulong PlayerValue;
         public double EndTime;
+        public double LegsCutEndTime;
 
         public PlayerId Player => new(PlayerValue);
 
@@ -245,12 +246,13 @@ namespace Scrubble.Gameplay
         {
             serializer.SerializeValue(ref PlayerValue);
             serializer.SerializeValue(ref EndTime);
+            serializer.SerializeValue(ref LegsCutEndTime);
         }
 
-        public bool Equals(ShrinkState other) => PlayerValue == other.PlayerValue && EndTime == other.EndTime;
+        public bool Equals(ShrinkState other) => PlayerValue == other.PlayerValue && EndTime == other.EndTime && LegsCutEndTime == other.LegsCutEndTime;
 
         public override bool Equals(object obj) => obj is ShrinkState other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime);
+        public override int GetHashCode() => HashCode.Combine(PlayerValue, EndTime, LegsCutEndTime);
     }
 
     /// <summary>The host's verdict on one chainsaw chop, sent to everyone (the swing, the sound and the sawdust).</summary>

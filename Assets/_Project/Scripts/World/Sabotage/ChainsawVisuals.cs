@@ -13,6 +13,7 @@ namespace Scrubble.World
     public sealed class ChainsawVisuals : MonoBehaviour
     {
         private static readonly Color Sawdust = new(0.93f, 0.8f, 0.5f);
+        private static readonly Color Sparks = new(1f, 0.78f, 0.2f);
 
         [SerializeField] private SabotageController sabotage;
         [SerializeField] private CameraModeController cameraController;
@@ -132,7 +133,12 @@ namespace Scrubble.World
 
             Play(Sfx.ChainsawCut, result.Point, 1f);
             if (BurstEffects.Instance != null)
-                BurstEffects.Instance.Spawn(result.Point, Vector3.up, Sawdust, 30, 1.2f);
+            {
+                PlayerAvatar victim = PlayerAvatar.Find(result.Target);
+                Vector3 cutPoint = victim != null ? victim.transform.position + Vector3.up * 0.15f : result.Point;
+                BurstEffects.Instance.Spawn(cutPoint, Vector3.up, Sawdust, 30, 1.2f);
+                BurstEffects.Instance.Spawn(cutPoint, Vector3.up, Sparks, 18, 1.6f);
+            }
             if (result.OutOfFuel)
                 Play(Sfx.BatBreak, result.Point, 0.6f); // The engine gives out.
         }

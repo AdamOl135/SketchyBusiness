@@ -25,9 +25,9 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - The user works in **strict phases / iterations**. Never build ahead of what was asked. For anything non-trivial: **ask a batch of questions with
   recommended defaults first, then present a plan and wait for approval**, then implement. The user often says "ask any questions you have".
   They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
-- After each iteration/phase: run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<label>.zip`, delete the previous zip,
-  commit locally**. Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
-  number counts up (`-89.zip` is the latest); build folders are `Builds/Phase<N>/`.
+- After **every new implementation** (every feature/gameplay change or phase): run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<N>.zip`, delete all previous `ScrubbleWithFriends-*.zip` files,
+  commit locally** (also recorded in `AGENTS.md`). Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
+  number counts up (`-90.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
 - **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.
@@ -70,7 +70,7 @@ Open items / ideas offered but not decided:
   bat (3 hits then breaks, knocks the victim sideways, 4 s out of control), sleep needle (one eye goes dark until the turn ends), purple serum (big arms; lift a player with E, throw them 12 m),
   **neck bomb** (thrown, explodes on impact, 3.5 m blast; everyone still guessing in range gets a broken neck for 8 s: view rolls ~32 degrees, avatar leans, then 6 s immunity),
   **confusion potion** (thrown; reverses movement and look for 8 s, mirrors a drawer's drawing pointer, the ONE effect that also works on the drawer, 5 s immunity),
-  **chainsaw** (only ONE on the map at a time, 3 charges: left click within ~2.2 m chops a player still guessing and shrinks them to half size for 8 s: low camera, 65% walk speed,
+  **chainsaw** (only ONE on the map at a time, 3 charges: left click within ~2.2 m chops a player still guessing, cutting off their feet onto the floor and rooting movement/jumping for 5 s with a countdown banner while camera look and chat stay active, AND shrinks them to half size for 8 s: low camera, 65% walk speed once legs regrow at 5 s,
   5 s immunity; a hit costs a charge, a miss only the 1.2 s cooldown; discarded with G, gone at turn end). Its model and sounds are built in code (`ChainsawMesh`, `PlaceholderClips`) until real ones exist.
 - **Item trickle**: the map is empty at the start/end of every turn. After the first correct guess a burst of 6 items/coins appears at once (one per frame, `pickupStartBurst`), then one every 2 s (random by weight), max 12 on the map (oldest makes room),
   an item nobody takes blinks and disappears after 25 s (a put-down bat stays). Taken items are not respawned by a timer. All in `Game/Sabotage/PickupTrickle` + `SabotageConfig` > Pickups.

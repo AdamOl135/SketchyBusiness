@@ -1511,6 +1511,10 @@ MonoBehaviour:
     m_Key: BlockedNoChainsaw
     m_Metadata:
       m_Items: []
+  - m_Id: 15449328565870592
+    m_Key: LegsCutBanner
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

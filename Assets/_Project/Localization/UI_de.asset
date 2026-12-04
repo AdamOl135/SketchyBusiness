@@ -1503,15 +1503,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621314
-    m_Localized: "Linksklick: s\xE4gen = schrumpfen (nah ran)  \xB7  G: wegstecken"
+    m_Localized: "Linksklick: Beine ab & klein (nah ran)  \xB7  G: wegstecken"
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621315
-    m_Localized: "RT: s\xE4gen = schrumpfen (nah ran)  \xB7  D-Pad links: weg"
+    m_Localized: "RT: Beine ab & klein (nah ran)  \xB7  D-Pad links: weg"
     m_Metadata:
       m_Items: []
   - m_Id: 7529711092621316
     m_Localized: "Keine Kettens\xE4ge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15449328565870592
+    m_Localized: Beine ab! Du kannst dich nicht bewegen ({0}s)
     m_Metadata:
       m_Items: []
   references:

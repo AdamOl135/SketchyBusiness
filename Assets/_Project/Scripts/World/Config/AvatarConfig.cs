@@ -19,7 +19,7 @@ namespace Scrubble.World
         [Tooltip("Walk speed multiplier while sprinting.")]
         [SerializeField] private float sprintMultiplier = 1.6f;
         [Tooltip("How long a full stamina bar lasts while sprinting.")]
-        [SerializeField] private float sprintSeconds = 4f;
+        [SerializeField] private float sprintSeconds = 6f;
         [Tooltip("How long an empty bar takes to refill (after the rest delay).")]
         [SerializeField] private float refillSeconds = 5f;
         [Tooltip("Rest time after sprinting before stamina refills.")]

@@ -123,11 +123,13 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
   - Confusion potion (2 on the map, carry 2): thrown at a player; if it hits, their controls are reversed for 8 s (movement and mouse look inverted,
     and a drawer's pointer is mirrored through the middle of the screen, so drawing goes wrong). The only effect that works on the drawer. A green
     banner counts the seconds down; everyone sees the staggering avatar; 5 s of immunity afterwards. `Core/Settings/InputScramble.cs` is where the inputs are flipped.
-  - Chainsaw (ONE on the map at a time, 3 charges): left click within ~2.2 m of a player still guessing; each hit **shrinks** them to half size for
-    8 s (their camera drops low, they walk slower at 65% speed, everybody sees the small avatar; 5 s of immunity afterwards so no one can be chain-shrunk).
+  - Chainsaw (ONE on the map at a time, 3 charges): left click within ~2.2 m of a player still guessing; each hit **chops off their legs** for 5 s
+    (feet pop off onto the floor, body settles down, movement and jumping locked with a countdown banner while camera look and chat stay active) and
+    **shrinks** them to half size for 8 s (low camera, 65% walk speed once legs regrow at 5 s; 5 s of immunity afterwards so no one can be chain-hit).
     A hit uses one charge of fuel (a miss only costs the 1.2 s cooldown); after the third hit the chainsaw is out of fuel and gone. **G** discards it; it also
     vanishes when the turn ends, and the slot can spawn a new chainsaw once nobody holds one. Tunables in `SabotageConfig` > Chainsaw; rules in
-    `SabotageReferee.TryChop/ResolveChop`, visuals in `ChainsawVisuals` (held model, sawdust, sounds) and `ShrinkVisuals` (avatar scale, camera height).
+    `SabotageReferee.TryChop/ResolveChop`, visuals in `ChainsawVisuals` (held model, sawdust and sparks, sounds), `ShrinkVisuals` / `SeveredFootProp`
+    (avatar scale, camera height, severed feet, body drop) and `LegsCutHud` (countdown banner).
     The model and the sounds are built in code for now (`ChainsawMesh` in the scene builder, `PlaceholderClips`); real ones can replace them later.
   - Sleep needle: left click within ~2 m of a player; one random eye goes dark (half the screen is black) until the turn ends.
   - Purple serum: drink it on yourself (left click with it selected). Your arms grow; press **E** next to a player to lift them
@@ -159,7 +161,7 @@ Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI on
 - **Winners' podium:** each map has three big blocks (3 m wide, 1.4 / 1.0 / 0.7 m tall; the ship's stand on the raised front deck at the bow) that only exist from
   the game-over ceremony until the next lobby (`MapRoot.WinnersPodium`, switched by `StageCeremony`). `Tools > Scrubble > Resize Winners Podiums (keeps hand edits)`
   (`Art/WinnersPodiums.cs`) rebuilds the blocks, colliders, standing spots and ceremony camera of all three prefabs without touching anything else.
-- Controls: **WASD** move, **Shift** sprint (stamina bar: about 4 s, locks out at empty until 25% is back),
+- Controls: **WASD** move, **Shift** sprint (stamina bar: about 6 s, locks out at empty until 25% is back),
   **Space** jump, **mouse** look (no button needed), **scroll** zoom (third person),
   **Enter** chat, **Tab** frees/locks the cursor (the lobby starts free), **Esc** pause menu (or leaves chat),
   **F1** / View shows the controls line during play.
@@ -198,6 +200,10 @@ Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`
 
 Host lobby settings and custom words are saved to `host-preferences.json` in the persistent data folder.
 Player builds also build the Addressables content the string tables live in (set by Tools > Scrubble > Set Up Localization).
+
+### Local player builds
+
+Every new implementation gets a fresh Windows build in `Builds/Phase<N>/ScrubbleWithFriends.exe` and a matching zip `Builds/ScrubbleWithFriends-<N>.zip` (contents of `Phase<N>/` at the zip root). Older `Builds/ScrubbleWithFriends-*.zip` archives are deleted once the new zip is written. `Builds/` is git-ignored and never committed or pushed.
 
 ## Tests
 

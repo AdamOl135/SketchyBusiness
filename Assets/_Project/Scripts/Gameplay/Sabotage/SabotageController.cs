@@ -146,6 +146,19 @@ namespace Scrubble.Gameplay
 
         public bool IsShrunk(PlayerId player) => ShrunkUntil(player) > ServerTime;
 
+        /// <summary>When the player's cut legs regrow, in server time (0 = legs intact).</summary>
+        public double LegsCutUntil(PlayerId player)
+        {
+            for (int i = 0; i < shrinks.Count; i++)
+            {
+                if (shrinks[i].PlayerValue == player.Value)
+                    return shrinks[i].LegsCutEndTime;
+            }
+            return 0d;
+        }
+
+        public bool IsLegsCut(PlayerId player) => LegsCutUntil(player) > ServerTime;
+
         /// <summary>Whether <paramref name="player"/> holds a chainsaw (it is shown in their hand on every machine).</summary>
         public bool HasChainsaw(PlayerId player)
         {
@@ -910,10 +923,11 @@ namespace Scrubble.Gameplay
 
         private void HandleConfusionsListChanged(NetworkListEvent<ConfusionState> change) => ConfusionsChanged?.Invoke();
 
-        /// <summary>Keeps the replicated list of shrunk players in step with the referee.</summary>
+        /// <summary>Keeps the replicated list of chainsaw victims in step with the referee.</summary>
         private void HandleShrinkChanged(PlayerId player)
         {
             double until = referee.ShrunkUntil(player);
+            double legsUntil = referee.LegsCutUntil(player);
             int index = -1;
             for (int i = 0; i < shrinks.Count; i++)
             {
@@ -921,14 +935,14 @@ namespace Scrubble.Gameplay
                     index = i;
             }
 
-            if (until <= 0d)
+            if (until <= 0d && legsUntil <= 0d)
             {
                 if (index >= 0)
                     shrinks.RemoveAt(index);
                 return;
             }
 
-            var state = new ShrinkState { PlayerValue = player.Value, EndTime = until };
+            var state = new ShrinkState { PlayerValue = player.Value, EndTime = until, LegsCutEndTime = legsUntil };
             if (index >= 0)
                 shrinks[index] = state;
             else

@@ -22,6 +22,7 @@ namespace Scrubble.Game
         private readonly Dictionary<PlayerId, double> neck = new();
         private readonly Dictionary<PlayerId, double> confusion = new();
         private readonly Dictionary<PlayerId, double> shrink = new();
+        private readonly Dictionary<PlayerId, double> legsCut = new();
 
         public SabotageReferee(MatchStateMachine machine, SabotageRules rules, int seed)
         {
@@ -124,7 +125,9 @@ namespace Scrubble.Game
                 NeckChanged?.Invoke(player);
             if (confusion.Remove(player))
                 ConfusionChanged?.Invoke(player);
-            if (shrink.Remove(player))
+            bool shrinkRemoved = shrink.Remove(player);
+            bool legsRemoved = legsCut.Remove(player);
+            if (shrinkRemoved || legsRemoved)
                 ShrinkChanged?.Invoke(player);
             Ledger.Remove(player);
             if (player == BatHolder)
@@ -244,6 +247,11 @@ namespace Scrubble.Game
         /// <summary>Server time at which the player is back to size (0 = not shrunk).</summary>
         public double ShrunkUntil(PlayerId player) => shrink.TryGetValue(player, out double until) ? until : 0d;
 
+        public bool IsLegsCut(PlayerId player, double now) => legsCut.TryGetValue(player, out double until) && now < until;
+
+        /// <summary>Server time at which the player's legs regrow and movement returns (0 = legs intact).</summary>
+        public double LegsCutUntil(PlayerId player) => legsCut.TryGetValue(player, out double until) ? until : 0d;
+
         /// <summary>Starts a chop (it costs the cooldown, hit or miss; fuel is spent only on a hit).</summary>
         public SabotageDenial TryChop(PlayerId chopper, double now, out int chopId)
         {
@@ -277,11 +285,13 @@ namespace Scrubble.Game
                 return false;
 
             bool applied = Enabled && target.IsValid && Ledger.HasChainsaw(entry.Thrower) && machine.CanSabotage(entry.Thrower, target) &&
-                           !IsShrunk(target, now) && !Ledger.IsShrinkImmune(target, now);
+                           !IsShrunk(target, now) && !IsLegsCut(target, now) && !Ledger.IsShrinkImmune(target, now);
             if (applied)
             {
                 until = now + Ledger.Rules.ShrinkSeconds;
                 shrink[target] = until;
+                if (Ledger.Rules.LegsCutSeconds > 0d)
+                    legsCut[target] = now + Ledger.Rules.LegsCutSeconds;
                 Ledger.RegisterShrink(target, now);
                 outOfFuel = Ledger.SpendChainsawCharge(entry.Thrower) <= 0;
                 ShrinkChanged?.Invoke(target);
@@ -294,26 +304,47 @@ namespace Scrubble.Game
             return applied;
         }
 
-        /// <summary>Gives the small players their size back when their time is up (the host calls this every frame).</summary>
+        /// <summary>Gives the small players their legs and size back when their timers are up (the host calls this every frame).</summary>
         public void HealShrink(double now)
         {
-            if (shrink.Count == 0)
+            if (shrink.Count == 0 && legsCut.Count == 0)
                 return;
 
-            List<PlayerId> done = null;
+            HashSet<PlayerId> changed = null;
+            List<PlayerId> doneShrink = null;
             foreach (KeyValuePair<PlayerId, double> pair in shrink)
             {
                 if (now >= pair.Value)
-                    (done ??= new List<PlayerId>()).Add(pair.Key);
+                    (doneShrink ??= new List<PlayerId>()).Add(pair.Key);
             }
-            if (done == null)
-                return;
-
-            foreach (PlayerId player in done)
+            if (doneShrink != null)
             {
-                shrink.Remove(player);
-                ShrinkChanged?.Invoke(player);
+                foreach (PlayerId player in doneShrink)
+                {
+                    shrink.Remove(player);
+                    (changed ??= new HashSet<PlayerId>()).Add(player);
+                }
             }
+
+            List<PlayerId> doneLegs = null;
+            foreach (KeyValuePair<PlayerId, double> pair in legsCut)
+            {
+                if (now >= pair.Value)
+                    (doneLegs ??= new List<PlayerId>()).Add(pair.Key);
+            }
+            if (doneLegs != null)
+            {
+                foreach (PlayerId player in doneLegs)
+                {
+                    legsCut.Remove(player);
+                    (changed ??= new HashSet<PlayerId>()).Add(player);
+                }
+            }
+
+            if (changed == null)
+                return;
+            foreach (PlayerId player in changed)
+                ShrinkChanged?.Invoke(player);
         }
 
         // ---------- Needle ----------
@@ -496,10 +527,13 @@ namespace Scrubble.Game
                     NeckChanged?.Invoke(player);
             }
 
-            if (shrink.Count > 0)
+            if (shrink.Count > 0 || legsCut.Count > 0)
             {
-                var grown = new List<PlayerId>(shrink.Keys);
+                var grown = new HashSet<PlayerId>(shrink.Keys);
+                foreach (PlayerId player in legsCut.Keys)
+                    grown.Add(player);
                 shrink.Clear();
+                legsCut.Clear();
                 foreach (PlayerId player in grown)
                     ShrinkChanged?.Invoke(player);
             }
