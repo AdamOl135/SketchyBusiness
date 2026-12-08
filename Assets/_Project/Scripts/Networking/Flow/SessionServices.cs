@@ -32,6 +32,7 @@ namespace Scrubble.Networking
             if (Instance != null && Instance != this)
             {
                 Debug.LogWarning("[SessionServices] Duplicate NetworkManager prefab found; destroying the newer one.");
+                gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
             }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Scrubble.Core;
 using TMPro;
 using UnityEngine;
@@ -8,6 +9,8 @@ namespace Scrubble.UI
     [RequireComponent(typeof(TMP_InputField))]
     public sealed class TypingFocusTracker : MonoBehaviour
     {
+        private static readonly HashSet<TypingFocusTracker> focused = new();
+
         private TMP_InputField field;
 
         private void Awake()
@@ -19,17 +22,31 @@ namespace Scrubble.UI
 
         private void OnDisable()
         {
-            TextInputFocus.IsTyping = false;
+            if (focused.Remove(this))
+                TextInputFocus.IsTyping = focused.Count > 0;
         }
 
         private void OnDestroy()
         {
-            field.onSelect.RemoveListener(HandleSelect);
-            field.onDeselect.RemoveListener(HandleDeselect);
+            if (focused.Remove(this))
+                TextInputFocus.IsTyping = focused.Count > 0;
+            if (field != null)
+            {
+                field.onSelect.RemoveListener(HandleSelect);
+                field.onDeselect.RemoveListener(HandleDeselect);
+            }
         }
 
-        private void HandleSelect(string _) => TextInputFocus.IsTyping = true;
+        private void HandleSelect(string _)
+        {
+            focused.Add(this);
+            TextInputFocus.IsTyping = true;
+        }
 
-        private void HandleDeselect(string _) => TextInputFocus.IsTyping = false;
+        private void HandleDeselect(string _)
+        {
+            focused.Remove(this);
+            TextInputFocus.IsTyping = focused.Count > 0;
+        }
     }
 }

@@ -89,7 +89,7 @@ namespace Scrubble.UI
             }
         }
 
-        private void HandleDenied(ushort requestId, SabotageDenial denial) => ShowBlocked(denial, SabotageKind.Tomato);
+        private void HandleDenied(ushort requestId, SabotageDenial denial, SabotageKind kind) => ShowBlocked(denial, kind);
 
         private void ShowBlocked(SabotageDenial denial, SabotageKind kind)
         {

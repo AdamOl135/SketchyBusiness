@@ -62,10 +62,10 @@ namespace Scrubble.World
             CanAim = local != null && sabotage.IsSpawned && sabotage.Enabled && IsLocalSaboteur() && cameraController.IsFollowing;
 
             // Anyone holding something can put it away.
-            if (local != null && CursorPolicy.Locked && !TextInputFocus.IsTyping && dropAction.action.WasPressedThisFrame())
+            if (local != null && CursorPolicy.Locked && !TextInputFocus.GameplayPaused && dropAction.action.WasPressedThisFrame())
                 sabotage.RequestDrop();
 
-            bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.IsTyping && !local.Motor.IsTumbling;
+            bool active = CanAim && CursorPolicy.Locked && !TextInputFocus.GameplayPaused && !local.Motor.IsTumbling && !local.Motor.IsCarried && !local.Motor.IsLaunched;
             if (!active)
             {
                 StopAiming();

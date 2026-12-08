@@ -48,12 +48,12 @@ namespace Scrubble.UI
         {
             if (!open)
             {
-                if (emoteAction.action.WasPressedThisFrame() && controller.IsSpawned && !TextInputFocus.IsTyping)
+                if (emoteAction.action.WasPressedThisFrame() && controller.IsSpawned && !TextInputFocus.GameplayPaused)
                     Open();
                 return;
             }
 
-            if (TextInputFocus.IsTyping)
+            if (TextInputFocus.GameplayPaused)
             {
                 Close();
                 return;

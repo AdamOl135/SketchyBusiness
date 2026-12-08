@@ -164,13 +164,14 @@ namespace Scrubble.Game
 
             bool hasAmmo = kind switch
             {
+                SabotageKind.Tomato => entry.Tomatoes + entry.Carried > 0,
                 SabotageKind.ShakeBomb => entry.ShakeBombs + entry.CarriedBombs > 0,
+                SabotageKind.Poop => entry.Poop + entry.CarriedPoop > 0,
                 SabotageKind.Needle => entry.Needles > 0,
                 SabotageKind.NeckBomb => entry.NeckBombs > 0,
                 SabotageKind.Potion => entry.Potions > 0,
                 SabotageKind.Chainsaw => entry.Chainsaw > 0,
-                SabotageKind.Poop => entry.Poop + entry.CarriedPoop > 0,
-                _ => entry.Tomatoes + entry.Carried > 0
+                _ => false
             };
             return hasAmmo ? SabotageDenial.None : SabotageDenial.NoAmmo;
         }
@@ -291,6 +292,21 @@ namespace Scrubble.Game
 
         public void EndSerum(PlayerId player) => Get(player).SerumActive = false;
 
+        /// <summary>Ends active serum on everyone (the turn is over or back in lobby). Returns the affected players.</summary>
+        public List<PlayerId> ClearActiveSerums()
+        {
+            var had = new List<PlayerId>();
+            foreach (KeyValuePair<PlayerId, Entry> pair in entries)
+            {
+                if (pair.Value.SerumActive)
+                {
+                    pair.Value.SerumActive = false;
+                    had.Add(pair.Key);
+                }
+            }
+            return had;
+        }
+
         public bool CanCarryMore(PlayerId player) => Get(player).Carried < rules.MaxCarried;
 
         public void AddCarried(PlayerId player)
@@ -334,6 +350,17 @@ namespace Scrubble.Game
         // ---------- Chainsaw and shrinking ----------
 
         public bool HasChainsaw(PlayerId player) => Get(player).Chainsaw > 0;
+
+        /// <summary>Whether anyone currently holds the single chainsaw.</summary>
+        public bool AnyHasChainsaw()
+        {
+            foreach (Entry entry in entries.Values)
+            {
+                if (entry.Chainsaw > 0)
+                    return true;
+            }
+            return false;
+        }
 
         /// <summary>A chop hit: one charge of fuel is gone. Returns how many are left (0 = out of fuel, the chainsaw is gone).</summary>
         public int SpendChainsawCharge(PlayerId player)

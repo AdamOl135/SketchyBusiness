@@ -142,7 +142,7 @@ namespace Scrubble.World
                 return;
 
             var props = new List<GameObject>(2);
-            float floorY = avatar.transform.position.y;
+            float floorY = FindFloorY(avatar);
             if (rig.LeftFoot != null)
             {
                 props.Add(SeveredFootProp.Spawn(rig.LeftFoot, -avatar.transform.right + avatar.transform.forward * 0.25f, floorY));
@@ -154,6 +154,25 @@ namespace Scrubble.World
                 rig.RightFoot.gameObject.SetActive(false);
             }
             severedFeet[id] = props;
+        }
+
+        private static float FindFloorY(PlayerAvatar avatar)
+        {
+            Vector3 origin = avatar.transform.position + Vector3.up * 0.5f;
+            RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 10f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            bool found = false;
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.collider == null || hit.collider.GetComponentInParent<PlayerAvatar>() != null)
+                    continue;
+                if (hit.point.y > best)
+                {
+                    best = hit.point.y;
+                    found = true;
+                }
+            }
+            return found ? best : avatar.transform.position.y;
         }
 
         private static void RestoreFeet(PlayerAvatar avatar)

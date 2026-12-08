@@ -169,6 +169,18 @@ namespace Scrubble.Tests
             Assert.IsTrue(picker.HasEnoughWords(3, false));
             CollectionAssert.IsSubsetOf(picker.Pick(2, true), new[] { "zeppelin", "quokka" });
         }
+
+        [Test]
+        public void DeduplicatesPackAndCustomWords_CaseInsensitively()
+        {
+            var picker = new WordPicker(new[] { "Rocket", "Moon" }, new System.Random(2));
+            picker.SetCustomWords(new[] { "rocket", "ROCKET", "Star" });
+
+            IReadOnlyList<string> picked = picker.Pick(5, false);
+            Assert.AreEqual(3, picked.Count, "Duplicate words differing only in case must appear once.");
+            var unique = new HashSet<string>(picked, StringComparer.OrdinalIgnoreCase);
+            Assert.AreEqual(3, unique.Count);
+        }
     }
 
     public class ChatFilterTests

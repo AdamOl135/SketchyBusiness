@@ -27,7 +27,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
   They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
 - After **every new implementation** (every feature/gameplay change or phase): run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<N>.zip`, delete all previous `ScrubbleWithFriends-*.zip` files,
   commit locally** (also recorded in `AGENTS.md`). Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
-  number counts up (`-90.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
+  number counts up (`-91.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
 - **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.

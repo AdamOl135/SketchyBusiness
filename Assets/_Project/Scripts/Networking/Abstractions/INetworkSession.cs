@@ -25,6 +25,9 @@ namespace Scrubble.Networking
         /// <summary>Round-trip time to the host in milliseconds (0 on the host itself).</summary>
         int RoundTripMs { get; }
 
+        /// <summary>Round-trip time for a connected player in milliseconds (0 for the host or when unavailable).</summary>
+        int GetRoundTripMs(PlayerId player);
+
         /// <summary>Players in the session, in join order, replicated from the host. Empty while offline.</summary>
         IReadOnlyList<SessionPlayer> Players { get; }
 
@@ -74,6 +77,7 @@ namespace Scrubble.Networking
         public abstract ulong LocalClientId { get; }
         public abstract string TransportName { get; }
         public abstract int RoundTripMs { get; }
+        public abstract int GetRoundTripMs(PlayerId player);
         public abstract IReadOnlyList<SessionPlayer> Players { get; }
         public abstract string JoinCode { get; }
         public abstract int PlayerLimit { get; }

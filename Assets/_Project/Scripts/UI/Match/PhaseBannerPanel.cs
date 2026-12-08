@@ -26,6 +26,7 @@ namespace Scrubble.UI
         protected override void OnEnable()
         {
             roster.Changed += Refresh;
+            Loc.LanguageChanged += Refresh;
             base.OnEnable();
         }
 
@@ -33,6 +34,7 @@ namespace Scrubble.UI
         {
             base.OnDisable();
             roster.Changed -= Refresh;
+            Loc.LanguageChanged -= Refresh;
         }
 
         private void Start()
@@ -70,7 +72,8 @@ namespace Scrubble.UI
         private string BuildTurnSummary()
         {
             builder.Clear();
-            builder.Append(MatchText.TurnEnd(state.LastTurnEndReason, PlayerVisuals.NameOf(state.Drawer)));
+            string drawerName = !string.IsNullOrEmpty(state.DrawerName) ? state.DrawerName : PlayerVisuals.NameOf(state.Drawer);
+            builder.Append(MatchText.TurnEnd(state.LastTurnEndReason, drawerName));
 
             var scorers = new List<RosterEntry>();
             foreach (RosterEntry entry in roster.Entries)

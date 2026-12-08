@@ -14,7 +14,7 @@ namespace Scrubble.EditorTools
     public static partial class ScrubbleSceneBuilder
     {
         /// <summary>The player's own settings screen (menu, pause menu, lobby), opened by <paramref name="openButton"/>.</summary>
-        private static SettingsPanel CreateSettingsPanel(Transform parent, Button openButton)
+        private static SettingsPanel CreateSettingsPanel(Transform parent, Button openButton, bool opaqueDim = false)
         {
             Kit kit = LoadKit();
             SettingsStyle style = kit.Style;
@@ -22,6 +22,12 @@ namespace Scrubble.EditorTools
             // The window frame: the dimmed screen, the title, the Back button and the framed page panel (the SettingsPanel runs its own show / hide).
             WindowParts window = KitWindow(kit, parent, "Settings Panel", MatchText.Settings, MatchText.SettingsPageGraphics, MatchText.SettingsBack,
                 withWindow: false, withContent: false);
+            if (opaqueDim)
+            {
+                Color solid = window.Dim.color;
+                solid.a = 1f;
+                window.Dim.color = solid;
+            }
             RectTransform holder = window.Holder;
             var panel = holder.gameObject.AddComponent<SettingsPanel>();
             Image dim = window.Dim;
@@ -129,7 +135,7 @@ namespace Scrubble.EditorTools
             Corner(yes.targetGraphic.rectTransform, new Vector2(0.5f, 0f), new Vector2(300f, 70f), new Vector2(-170f, 44f));
             GlowButton no = KitButton(kit, "Cancel", confirmBody.transform, MatchText.Cancel, highlight: false, fontSize: 30f);
             Corner(no.targetGraphic.rectTransform, new Vector2(0.5f, 0f), new Vector2(300f, 70f), new Vector2(170f, 44f));
-            AddFocusRoot(confirmDim.gameObject, 31, modal: true, first: no, cancel: no);
+            AddFocusRoot(confirmDim.gameObject, 36, modal: true, first: no, cancel: no);
 
             Wire(panel, ("openButton", openButton), ("root", dim.gameObject), ("style", style), ("backButton", back), ("resetButton", reset),
                 ("pageTitle", pageTitle), ("helpText", help),
@@ -143,7 +149,7 @@ namespace Scrubble.EditorTools
             WireArray(panel, "pageButtons", pageButtons);
             WireArray(panel, "pageRoots", pageRoots);
             WireArray(panel, "firstControls", firstControls);
-            AddFocusRoot(dim.gameObject, 30, modal: true, first: pageButtons[0], cancel: back);
+            AddFocusRoot(dim.gameObject, 35, modal: true, first: pageButtons[0], cancel: back);
             return panel;
         }
 

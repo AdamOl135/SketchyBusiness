@@ -63,7 +63,10 @@ namespace Scrubble.World
             }
 
             if (instance != null)
+            {
+                instance.SetActive(false);
                 Destroy(instance);
+            }
 
             instance = Instantiate(definition.Prefab, transform);
             instance.name = definition.DisplayName;

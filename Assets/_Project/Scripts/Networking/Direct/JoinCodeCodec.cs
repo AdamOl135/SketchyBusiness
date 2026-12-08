@@ -84,8 +84,18 @@ namespace Scrubble.Networking
         public static bool LooksLikeCode(string text) =>
             !string.IsNullOrWhiteSpace(text) && text.IndexOf('.') < 0 && text.IndexOf(':') < 0;
 
-        public static bool IsIpv4(string text) =>
-            IPAddress.TryParse(text, out IPAddress address) && address.AddressFamily == AddressFamily.InterNetwork;
+        public static bool IsIpv4(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+            string trimmed = text.Trim();
+            if (!IPAddress.TryParse(trimmed, out IPAddress address) || address.AddressFamily != AddressFamily.InterNetwork)
+                return false;
+            // IPAddress.TryParse accepts shorthand forms like "1" or "127.1"; require dotted-quad form.
+            if (trimmed.Split('.').Length != 4)
+                return false;
+            return !address.Equals(IPAddress.Any) && !address.Equals(IPAddress.Broadcast);
+        }
 
         private static ulong Pack(byte[] address, ushort port) =>
             ((ulong)address[0] << 40) | ((ulong)address[1] << 32) | ((ulong)address[2] << 24) |

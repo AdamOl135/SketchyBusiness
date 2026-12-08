@@ -40,6 +40,12 @@ namespace Scrubble.Networking
         {
             byte[] title = Encoding.UTF8.GetBytes(Title);
             int titleLength = Math.Min(title.Length, MaxTitleBytes);
+            if (titleLength < title.Length)
+            {
+                // Back off past any UTF-8 continuation bytes so a multi-byte character is never split.
+                while (titleLength > 0 && (title[titleLength] & 0xC0) == 0x80)
+                    titleLength--;
+            }
 
             using var stream = new MemoryStream(MaxPacketBytes);
             using (var writer = new BinaryWriter(stream))
@@ -82,7 +88,8 @@ namespace Scrubble.Networking
                 if (title.Length != titleLength || port == 0)
                     return false;
 
-                message = new LanBeaconMessage(version, sessionId, port, players, maxPlayers, inProgress, Encoding.UTF8.GetString(title));
+                string decodedTitle = Scrubble.Core.TextSanitizer.SanitizeDisplayName(Encoding.UTF8.GetString(title), MaxTitleBytes, string.Empty);
+                message = new LanBeaconMessage(version, sessionId, port, players, maxPlayers, inProgress, decodedTitle);
                 return true;
             }
             catch (EndOfStreamException)

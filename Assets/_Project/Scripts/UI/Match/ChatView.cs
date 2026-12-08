@@ -57,7 +57,7 @@ namespace Scrubble.UI
 
         private void HandleFocusChat(InputAction.CallbackContext _)
         {
-            if (!TextInputFocus.IsTyping)
+            if (!TextInputFocus.GameplayPaused)
                 input.ActivateInputField();
         }
 

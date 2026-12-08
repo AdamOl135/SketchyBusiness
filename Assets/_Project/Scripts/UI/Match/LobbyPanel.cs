@@ -132,7 +132,7 @@ namespace Scrubble.UI
             Gamepad pad = Gamepad.current;
             bool openKey = keyboard != null && keyboard.lKey.wasPressedThisFrame && !TextInputFocus.IsTyping;
             bool openPad = pad != null && pad.dpad.down.wasPressedThisFrame;
-            if (!window.IsOpen && !UiWindow.AnyOpen && !SettingsPanel.IsOpen && (openKey || openPad))
+            if (!window.IsOpen && !UiWindow.AnyOpen && !SettingsPanel.IsOpen && !ConfirmDialog.IsOpen && !TextInputFocus.GameplayPaused && (openKey || openPad))
                 window.Open();
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Scrubble.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,7 @@ namespace Scrubble.UI
         [SerializeField] private bool modal = true;
 
         public static IReadOnlyList<FocusRoot> Active => active;
+        public static bool AnyModalOpen => TextInputFocus.ModalOpen;
         public int Priority => priority;
         public bool Modal => modal;
         public Button CancelButton => cancelButton;
@@ -33,6 +35,16 @@ namespace Scrubble.UI
             cancelButton = cancel;
             priority = focusPriority;
             modal = isModal;
+            RefreshModal();
+        }
+
+        /// <summary>Switches whether this active panel behaves as a modal dialog (e.g. WordChoice is modal for the drawer only).</summary>
+        public void SetModal(bool isModal)
+        {
+            if (modal == isModal)
+                return;
+            modal = isModal;
+            RefreshModal();
         }
 
         /// <summary>What to select when this panel gets focus.</summary>
@@ -49,8 +61,30 @@ namespace Scrubble.UI
             return null;
         }
 
-        private void OnEnable() => active.Add(this);
+        private void OnEnable()
+        {
+            if (!active.Contains(this))
+                active.Add(this);
+            RefreshModal();
+        }
 
-        private void OnDisable() => active.Remove(this);
+        private void OnDisable()
+        {
+            active.Remove(this);
+            RefreshModal();
+        }
+
+        private static void RefreshModal()
+        {
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i].modal)
+                {
+                    TextInputFocus.ModalOpen = true;
+                    return;
+                }
+            }
+            TextInputFocus.ModalOpen = false;
+        }
     }
 }

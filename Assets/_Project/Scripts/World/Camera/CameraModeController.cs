@@ -59,6 +59,11 @@ namespace Scrubble.World
         private float aimBlend;
         private float clearDistance;
         private bool followSettled;
+        private float followBlend;
+        private Vector3 followStartPosition;
+        private Quaternion followStartRotation;
+        private bool wasTumbling;
+        private float tumbleRollSign = 1f;
         private Mode lastMode = Mode.Overview;
 
         /// <summary>Tighter view while aiming a throw (saboteurs): over the shoulder in third person, zoomed in first person.</summary>
@@ -166,6 +171,10 @@ namespace Scrubble.World
             {
                 // Entering the follow view from another pose: glide in once, then track exactly.
                 followSettled = false;
+                followBlend = 0f;
+                followStartPosition = transform.position;
+                followStartRotation = transform.rotation;
+                wasTumbling = false;
                 hasPivot = false;
                 lastMode = mode;
             }
@@ -233,10 +242,12 @@ namespace Scrubble.World
 
             if (!followSettled)
             {
-                float blend = 1f - Mathf.Exp(-config.ModeBlendSpeed * deltaTime);
-                transform.position = Vector3.Lerp(transform.position, desired, blend);
-                transform.rotation = Quaternion.Slerp(transform.rotation, view, blend);
-                followSettled = (transform.position - desired).sqrMagnitude < 0.0025f && Quaternion.Angle(transform.rotation, view) < 1f;
+                float blendRate = Mathf.Max(1f, config.ModeBlendSpeed * 0.35f);
+                followBlend = Mathf.MoveTowards(followBlend, 1f, blendRate * deltaTime);
+                float t = Mathf.SmoothStep(0f, 1f, followBlend);
+                transform.position = Vector3.Lerp(followStartPosition, desired, t);
+                transform.rotation = Quaternion.Slerp(followStartRotation, view, t);
+                followSettled = followBlend >= 1f || ((transform.position - desired).sqrMagnitude < 0.0025f && Quaternion.Angle(transform.rotation, view) < 1f);
             }
             else
             {
@@ -258,9 +269,19 @@ namespace Scrubble.World
             float roll = 0f;
             if (tumble > 0f)
             {
-                eyePosition.y -= tumble * (config.FirstPersonEyeHeight - 0.35f);
-                float side = Vector3.Dot(target.Motor.TumbleDirection, Quaternion.Euler(0f, yaw, 0f) * Vector3.right);
-                roll = -Mathf.Sign(side == 0f ? 1f : side) * tumble * config.TumbleRollDegrees;
+                if (!wasTumbling)
+                {
+                    float side = Vector3.Dot(target.Motor.TumbleDirection, Quaternion.Euler(0f, yaw, 0f) * Vector3.right);
+                    tumbleRollSign = side < 0f ? -1f : 1f;
+                    wasTumbling = true;
+                }
+                float eyeHeight = config.FirstPersonEyeHeight * HeightScale;
+                eyePosition.y -= tumble * Mathf.Max(0f, eyeHeight - 0.35f * HeightScale);
+                roll = -tumbleRollSign * tumble * config.TumbleRollDegrees;
+            }
+            else
+            {
+                wasTumbling = false;
             }
             transform.position = eyePosition;
             transform.rotation = Quaternion.Euler(pitch, yaw, roll);
@@ -278,19 +299,19 @@ namespace Scrubble.World
 
         private void ReadLookInput(float deltaTime, float minPitch, float maxPitch, bool allowZoom)
         {
-            bool typing = TextInputFocus.IsTyping;
+            bool paused = TextInputFocus.GameplayPaused;
             Vector2 look = CursorPolicy.LookSuppressed ? Vector2.zero : InputScramble.Look(lookAction.action.ReadValue<Vector2>());
             bool fromGamepad = lookAction.action.activeControl?.device is Gamepad;
 
             PlayerSettings settings = PlayerSettingsStore.Current;
             float invert = settings.InvertY ? -1f : 1f;
-            if (fromGamepad && !typing)
+            if (fromGamepad && !paused)
             {
                 float speed = config.StickSensitivity * settings.StickSensitivity * deltaTime;
                 yaw += look.x * speed;
                 pitch -= look.y * speed * invert;
             }
-            else if (!fromGamepad && CursorPolicy.Locked)
+            else if (!fromGamepad && !paused && CursorPolicy.Locked)
             {
                 float speed = config.MouseSensitivity * settings.MouseSensitivity;
                 yaw += look.x * speed;
@@ -302,7 +323,7 @@ namespace Scrubble.World
                 return;
 
             float scroll = zoomAction.action.ReadValue<float>();
-            if (!typing && CursorPolicy.Locked && Mathf.Abs(scroll) > 0.01f)
+            if (!paused && CursorPolicy.Locked && Mathf.Abs(scroll) > 0.01f)
                 targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * config.ZoomStep, config.MinDistance, config.MaxDistance);
             distance = Mathf.MoveTowards(distance, targetDistance, config.ZoomSpeed * deltaTime);
         }

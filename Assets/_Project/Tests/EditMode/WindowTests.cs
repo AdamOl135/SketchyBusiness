@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Scrubble.Tests
 {
@@ -101,6 +102,77 @@ namespace Scrubble.Tests
                 Dictionary<string, string> table = ScrubbleLocalizationSetup.ReadTable(code);
                 foreach (string key in new[] { "CameraView", "ViewOptionThird", "ViewOptionFirst", "ColourPresets", "LobbyRules", "HideLobby", "OpenLobby", "SabotageRow", "SabotageOptionNormal", "SabotageOptionLow", "SabotageOptionOff", "MapRow", "CustomWordsRow", "LobbyAddress", "PublicIpLabel" })
                     Assert.IsTrue(table.ContainsKey(key) && table[key].Length > 0, $"{code}: {key}");
+            }
+        }
+
+        [Test]
+        public void GameCanvasLayering_PutsSettingsAbovePauseAndOverlaysAboveHud()
+        {
+            Scene scene = EditorSceneManager.OpenScene(GameScene, OpenSceneMode.Additive);
+            try
+            {
+                Transform hud = null;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    if (root.name == "Game HUD")
+                    {
+                        hud = root.transform;
+                        break;
+                    }
+                }
+                Assert.IsNotNull(hud, "Game HUD canvas root must exist.");
+
+                Transform stamina = hud.Find("Stamina Bar");
+                Transform emotes = hud.Find("Emote Wheel");
+                Transform overlays = hud.Find("Overlays");
+                Transform pause = hud.Find("Pause Menu");
+                Transform settings = hud.Find("Settings Panel");
+                Transform confirm = hud.Find("Confirm Dialog");
+
+                Assert.IsNotNull(stamina);
+                Assert.IsNotNull(emotes);
+                Assert.IsNotNull(overlays);
+                Assert.IsNotNull(pause);
+                Assert.IsNotNull(settings);
+                Assert.IsNotNull(confirm);
+
+                Assert.Less(stamina.GetSiblingIndex(), overlays.GetSiblingIndex(), "Stamina bar must sit under Overlays.");
+                Assert.Less(emotes.GetSiblingIndex(), overlays.GetSiblingIndex(), "Emote wheel must sit under Overlays.");
+                Assert.Less(pause.GetSiblingIndex(), settings.GetSiblingIndex(), "Settings Panel must draw and raycast above Pause Menu.");
+                Assert.Less(settings.GetSiblingIndex(), confirm.GetSiblingIndex(), "Confirm Dialog must sit above Settings Panel.");
+
+                Image settingsDim = settings.Find("Dim")?.GetComponent<Image>();
+                Assert.IsNotNull(settingsDim);
+                Assert.AreEqual(1f, settingsDim.color.a, 1e-4f, "In-game Settings backdrop must be opaque.");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void WordChoicePanel_StartsNonModalWithFocusRoot()
+        {
+            Scene scene = EditorSceneManager.OpenScene(GameScene, OpenSceneMode.Additive);
+            try
+            {
+                WordChoicePanel panel = null;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    panel = root.GetComponentInChildren<WordChoicePanel>(true);
+                    if (panel != null)
+                        break;
+                }
+                Assert.IsNotNull(panel);
+                var serialized = new SerializedObject(panel);
+                var focusRoot = serialized.FindProperty("focusRoot").objectReferenceValue as FocusRoot;
+                Assert.IsNotNull(focusRoot, "WordChoicePanel.focusRoot must be wired.");
+                Assert.IsFalse(focusRoot.Modal, "WordChoicePanel must start non-modal so guessers keep camera control.");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
             }
         }
     }

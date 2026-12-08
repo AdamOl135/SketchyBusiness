@@ -17,6 +17,7 @@ namespace Scrubble.Game
         private MatchPhase lastPhase;
         private int nextThrowId;
         private int turn;
+        private int droppedBatHits;
         private readonly Dictionary<PlayerId, byte> blind = new();
         private readonly Dictionary<PlayerId, PlayerId> carries = new();
         private readonly Dictionary<PlayerId, double> neck = new();
@@ -129,7 +130,11 @@ namespace Scrubble.Game
             bool legsRemoved = legsCut.Remove(player);
             if (shrinkRemoved || legsRemoved)
                 ShrinkChanged?.Invoke(player);
+            bool hadSerum = Ledger.IsSerumActive(player);
+            bool hadChainsaw = Ledger.HasChainsaw(player);
             Ledger.Remove(player);
+            if (hadSerum || hadChainsaw)
+                AmmoChanged?.Invoke(player);
             if (player == BatHolder)
                 LoseBat(BatLoss.Returned);
         }
@@ -141,8 +146,10 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(thrower))
                 return SabotageDenial.NotSaboteur;
-            if (kind == SabotageKind.Bat || kind == SabotageKind.Needle || kind == SabotageKind.Serum || kind == SabotageKind.Chainsaw)
-                return SabotageDenial.NoAmmo; // The bat, the needle and the chainsaw are used up close, the serum on yourself.
+            if (IsCarrying(thrower))
+                return SabotageDenial.HandsFull;
+            if (kind is not (SabotageKind.Tomato or SabotageKind.ShakeBomb or SabotageKind.Poop or SabotageKind.NeckBomb or SabotageKind.Potion))
+                return SabotageDenial.NoAmmo; // Only throwable kinds may be launched.
 
             SabotageDenial denial = Ledger.CanThrow(thrower, kind, now);
             if (denial != SabotageDenial.None)
@@ -260,6 +267,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(chopper))
                 return SabotageDenial.NotSaboteur;
+            if (IsCarrying(chopper))
+                return SabotageDenial.HandsFull;
 
             SabotageDenial denial = Ledger.CanThrow(chopper, SabotageKind.Chainsaw, now);
             if (denial != SabotageDenial.None)
@@ -360,6 +369,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(injector))
                 return SabotageDenial.NotSaboteur;
+            if (IsCarrying(injector))
+                return SabotageDenial.HandsFull;
 
             SabotageDenial denial = Ledger.CanThrow(injector, SabotageKind.Needle, now);
             if (denial != SabotageDenial.None)
@@ -427,7 +438,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(carrier) || !Ledger.IsSerumActive(carrier))
                 return SabotageDenial.NotSaboteur;
-            if (carries.ContainsKey(carrier) || carrier == target || IsCarried(target) || carries.ContainsKey(target) || !machine.CanSabotage(carrier, target))
+            if (carries.ContainsKey(carrier) || IsCarried(carrier) || AmmoOf(carrier).HeldKind.HasValue
+                || carrier == target || IsCarried(target) || carries.ContainsKey(target) || !machine.CanSabotage(carrier, target))
                 return SabotageDenial.HandsFull;
 
             carries[carrier] = target;
@@ -436,12 +448,26 @@ namespace Scrubble.Game
             return SabotageDenial.None;
         }
 
+        /// <summary>Puts down a player who is currently being carried (for example, when they guess the word).</summary>
+        public bool ReleaseIfCarried(PlayerId target)
+        {
+            foreach (KeyValuePair<PlayerId, PlayerId> pair in carries)
+            {
+                if (pair.Value == target)
+                    return Release(pair.Key, thrown: false, out _);
+            }
+            return false;
+        }
+
         /// <summary>Puts the held player down (<paramref name="thrown"/> false) or throws them (true: the serum is used up).</summary>
         public bool Release(PlayerId carrier, bool thrown, out PlayerId target)
         {
             target = default;
             if (!carries.TryGetValue(carrier, out target))
                 return false;
+
+            if (thrown && !machine.CanSabotage(carrier, target))
+                thrown = false; // If the victim guessed mid-carry, put them down instead of throwing a fellow saboteur.
 
             carries.Remove(carrier);
             if (thrown)
@@ -538,6 +564,10 @@ namespace Scrubble.Game
                     ShrinkChanged?.Invoke(player);
             }
 
+            // Active serum wears off with the turn (even if the player never threw anyone).
+            foreach (PlayerId player in Ledger.ClearActiveSerums())
+                AmmoChanged?.Invoke(player);
+
             // The chainsaw is used up with the turn.
             foreach (PlayerId player in Ledger.TakeChainsawsAway())
                 AmmoChanged?.Invoke(player);
@@ -560,6 +590,8 @@ namespace Scrubble.Game
                 return SabotageDenial.Disabled;
             if (!machine.IsSaboteur(swinger))
                 return SabotageDenial.NotSaboteur;
+            if (IsCarrying(swinger))
+                return SabotageDenial.HandsFull;
             if (swinger != BatHolder)
                 return SabotageDenial.NoBat;
             if (!Ledger.CanSwing(swinger, now))
@@ -620,6 +652,8 @@ namespace Scrubble.Game
                 return SabotageDenial.NotSaboteur;
             if (kind == PickupKind.Coin)
                 return SabotageDenial.None; // Coins are not items: they never take the slot.
+            if (IsCarrying(player))
+                return SabotageDenial.HandsFull;
             PickupKind? held = AmmoOf(player).HeldKind;
             return held.HasValue && held.Value != kind ? SabotageDenial.HandsFull : SabotageDenial.None;
         }
@@ -634,7 +668,8 @@ namespace Scrubble.Game
                 return SabotageDenial.HandsFull;
 
             BatHolder = player;
-            BatHitsLeft = Ledger.Rules.BatHits;
+            BatHitsLeft = droppedBatHits > 0 ? droppedBatHits : Ledger.Rules.BatHits;
+            droppedBatHits = 0;
             BatChanged?.Invoke();
             AmmoChanged?.Invoke(player);
             return SabotageDenial.None;
@@ -669,6 +704,7 @@ namespace Scrubble.Game
         private void LoseBat(BatLoss how)
         {
             PlayerId holder = BatHolder;
+            droppedBatHits = how == BatLoss.Dropped ? BatHitsLeft : 0;
             BatHolder = default;
             BatHitsLeft = 0;
             BatChanged?.Invoke();
@@ -699,6 +735,8 @@ namespace Scrubble.Game
                 return SabotageDenial.None;
             }
 
+            if (kind == PickupKind.Chainsaw && Ledger.AnyHasChainsaw())
+                return SabotageDenial.HandsFull;
             if (!Ledger.CanTakePickup(player, kind))
                 return SabotageDenial.HandsFull;
             Ledger.TakePickup(player, kind);

@@ -226,6 +226,113 @@ namespace Scrubble.Tests
             Assert.AreEqual(MatchPhase.Drawing, machine.Phase);
             Assert.AreEqual(3, referee.Ledger.AmmoOf(Ann).Tomatoes);
         }
+
+        [Test]
+        public void DroppedBat_PreservesRemainingHits_UntilItBreaks()
+        {
+            machine.SubmitGuess(Ann, "rocket");
+            machine.SubmitGuess(Cat, "rocket");
+            referee.TryDropHeld(Ann);
+            referee.TryDropHeld(Cat);
+
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Ann));
+            int startingHits = referee.BatHitsLeft;
+            Assert.Greater(startingHits, 1);
+
+            Assert.AreEqual(SabotageDenial.None, referee.TrySwing(Ann, now, out int swingId));
+            Assert.IsTrue(referee.ResolveBatHit(swingId, Bob, now, out bool broke));
+            Assert.IsFalse(broke);
+            Assert.AreEqual(startingHits - 1, referee.BatHitsLeft);
+
+            Assert.IsTrue(referee.TryDropBat(Ann));
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Cat));
+            Assert.AreEqual(startingHits - 1, referee.BatHitsLeft, "Dropping and re-picking the bat must not refill durability.");
+
+            // Break the bat on the remaining hits, then verify the next respawned bat starts fresh.
+            for (int i = 0; i < startingHits - 1; i++)
+            {
+                now += 10;
+                Assert.AreEqual(SabotageDenial.None, referee.TrySwing(Cat, now, out int id));
+                Assert.IsTrue(referee.ResolveBatHit(id, Bob, now, out broke));
+            }
+            Assert.IsTrue(broke);
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUpBat(Ann));
+            Assert.AreEqual(startingHits, referee.BatHitsLeft, "A fresh bat after breaking starts at full durability.");
+        }
+
+        [Test]
+        public void EndOfTurn_ClearsActiveSerum()
+        {
+            machine.SubmitGuess(Ann, "rocket");
+            referee.TryDropHeld(Ann);
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Ann, PickupKind.Serum));
+            Assert.AreEqual(SabotageDenial.None, referee.TryUseSerum(Ann));
+            Assert.IsTrue(referee.Ledger.IsSerumActive(Ann));
+
+            now += 100;
+            machine.Tick(); // Turn ends.
+            Assert.IsFalse(referee.Ledger.IsSerumActive(Ann), "Active serum must not leak into the next turn.");
+        }
+
+        [Test]
+        public void RemovePlayer_FiresAmmoChanged_ForSerumAndChainsaw()
+        {
+            machine.SubmitGuess(Ann, "rocket");
+            machine.SubmitGuess(Cat, "rocket");
+            referee.TryDropHeld(Ann);
+            referee.TryDropHeld(Cat);
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Ann, PickupKind.Serum));
+            Assert.AreEqual(SabotageDenial.None, referee.TryUseSerum(Ann));
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Cat, PickupKind.Chainsaw));
+
+            var notified = new List<PlayerId>();
+            referee.AmmoChanged += notified.Add;
+
+            referee.RemovePlayer(Ann);
+            referee.RemovePlayer(Cat);
+
+            CollectionAssert.Contains(notified, Ann);
+            CollectionAssert.Contains(notified, Cat);
+            Assert.IsFalse(referee.Ledger.AnyHasChainsaw());
+        }
+
+        [Test]
+        public void ReleaseIfCarried_DropsGuesserMidCarry()
+        {
+            machine.SubmitGuess(Ann, "rocket");
+            referee.TryDropHeld(Ann);
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Ann, PickupKind.Serum));
+            Assert.AreEqual(SabotageDenial.None, referee.TryUseSerum(Ann));
+            Assert.AreEqual(SabotageDenial.None, referee.TryGrab(Ann, Bob));
+            Assert.IsTrue(referee.IsCarrying(Ann));
+            Assert.IsTrue(referee.IsCarried(Bob));
+
+            Assert.IsTrue(referee.ReleaseIfCarried(Bob));
+            Assert.IsFalse(referee.IsCarrying(Ann));
+            Assert.IsFalse(referee.IsCarried(Bob));
+        }
+
+        [Test]
+        public void SingleChainsaw_RefusesSecondHolder()
+        {
+            machine.SubmitGuess(Ann, "rocket");
+            machine.SubmitGuess(Cat, "rocket");
+            referee.TryDropHeld(Ann);
+            referee.TryDropHeld(Cat);
+            Assert.AreEqual(SabotageDenial.None, referee.TryPickUp(Ann, PickupKind.Chainsaw));
+            Assert.AreEqual(SabotageDenial.HandsFull, referee.TryPickUp(Cat, PickupKind.Chainsaw));
+        }
+
+        [Test]
+        public void BatSwing_RejectsTargetAboveVerticalReach()
+        {
+            var candidates = new[] { new BatSwing.Candidate(Bob, new Vector3(0f, 3.5f, 1f)) };
+            Assert.IsFalse(BatSwing.TryPickTarget(Vector3.zero, Vector3.forward, candidates, 2.5f, 60f, out _));
+
+            var level = new[] { new BatSwing.Candidate(Bob, new Vector3(0f, 0.5f, 1f)) };
+            Assert.IsTrue(BatSwing.TryPickTarget(Vector3.zero, Vector3.forward, level, 2.5f, 60f, out PlayerId hit));
+            Assert.AreEqual(Bob, hit);
+        }
     }
 
     public class SplatModelTests

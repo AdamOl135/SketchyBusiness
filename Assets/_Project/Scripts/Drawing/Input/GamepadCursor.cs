@@ -1,3 +1,4 @@
+using Scrubble.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -36,6 +37,13 @@ namespace Scrubble.Drawing
 
         private void Update()
         {
+            if (!Visible || TextInputFocus.GameplayPaused)
+            {
+                if (visual != null && visual.gameObject.activeSelf)
+                    visual.gameObject.SetActive(false);
+                return;
+            }
+
             Vector2 stick = moveAction.action.ReadValue<Vector2>();
             if (stick.magnitude > deadZone)
             {

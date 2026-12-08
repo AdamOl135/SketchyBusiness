@@ -34,6 +34,7 @@ namespace Scrubble.World
             // One player for the whole session, like the sound effects: it survives scene loads.
             if (Instance != null && Instance != this)
             {
+                enabled = false;
                 Destroy(gameObject);
                 return;
             }
@@ -65,6 +66,8 @@ namespace Scrubble.World
 
         private void Update()
         {
+            if (source == null)
+                return;
             elapsed += Time.unscaledDeltaTime;
             source.volume = Level(baseVolume, PlayerSettingsStore.Current.MusicVolume, elapsed, fadeInSeconds);
         }

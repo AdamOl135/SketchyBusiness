@@ -38,12 +38,14 @@ namespace Scrubble.UI
         {
             roster.Changed += Rebuild;
             state.Changed += Rebuild;
+            Loc.LanguageChanged += Rebuild;
         }
 
         private void OnDisable()
         {
             roster.Changed -= Rebuild;
             state.Changed -= Rebuild;
+            Loc.LanguageChanged -= Rebuild;
         }
 
         private void OnDestroy()

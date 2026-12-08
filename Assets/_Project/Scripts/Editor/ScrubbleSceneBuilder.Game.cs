@@ -96,6 +96,8 @@ namespace Scrubble.EditorTools
             CreateMissionHud(canvas.transform, missions, sabotage.Controller);
             CreateConfusionHud(canvas.transform, sabotage.Controller);
             CreateLegsCutHud(canvas.transform, sabotage.Controller);
+            CreateStaminaBar(canvas.transform);
+            CreateEmotes(match, canvas.transform);
             RectTransform overlays = CreateRect("Overlays", canvas.transform);
             Stretch(overlays);
             Button customizeButton = CreateLobbyOverlay(overlays, state, roster, controller, out LobbyPanel lobbyPanel);
@@ -104,15 +106,16 @@ namespace Scrubble.EditorTools
             DebugOverlay debugOverlay = CreateDebugOverlay(canvas.transform);
             confirm = CreateConfirmDialog(canvas.transform);
             Button settingsButton = CreateTopBar(canvas.transform, state, roster, words, confirm, out MatchHud hud);
-            // The lobby window must cover the top bar (its title and buttons would sit on it): the overlays go above it, the confirm dialog stays above them.
+            // The lobby window must cover the top bar (its title and buttons would sit on it): the overlays go above it, then full-screen windows.
             Wire(lobbyPanel, ("hud", hud), ("settingsOpener", settingsButton));
             canvas.transform.Find("Top Bar").SetSiblingIndex(overlays.GetSiblingIndex());
             CreateCustomizePanel(canvas.transform, avatarPreview, customizeButton);
-            SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton);
+            SettingsPanel settingsPanel = CreateSettingsPanel(canvas.transform, settingsButton, opaqueDim: true);
             CreatePauseAndCursor(canvas.transform, state, roster, cameraController, settingsPanel, hud);
-            CreateStaminaBar(canvas.transform);
+            // Draw and raycast order: Pause Menu < Settings Panel < Confirm Dialog, so Settings opens on top of Pause and Confirm on top of everything.
+            settingsPanel.transform.SetAsLastSibling();
+            confirm.transform.SetAsLastSibling();
             CreateSabotageOverlay(sabotage.Controller, state, sabotage.Shake);
-            CreateEmotes(match, canvas.transform);
 
             // Wiring.
             Wire(mapLoader, ("catalog", AssetDatabase.LoadAssetAtPath<MapCatalog>(MapCatalogPath)), ("state", state),

@@ -20,12 +20,13 @@ namespace Scrubble.Game
         }
 
         /// <summary>
-        /// The nearest candidate within <paramref name="reach"/> metres (horizontally) and within
-        /// <paramref name="halfAngleDegrees"/> of <paramref name="forward"/> (also horizontal). Returns false if the
+        /// The nearest candidate within <paramref name="reach"/> metres (horizontally), within
+        /// <paramref name="maxVerticalDistance"/> metres vertically, and within
+        /// <paramref name="halfAngleDegrees"/> of <paramref name="forward"/> (horizontal). Returns false if the
         /// swing hits no one.
         /// </summary>
         public static bool TryPickTarget(Vector3 origin, Vector3 forward, IReadOnlyList<Candidate> candidates, float reach,
-            float halfAngleDegrees, out PlayerId target)
+            float halfAngleDegrees, out PlayerId target, float maxVerticalDistance = 2.25f)
         {
             target = default;
             forward.y = 0f;
@@ -38,6 +39,8 @@ namespace Scrubble.Game
             foreach (Candidate candidate in candidates)
             {
                 Vector3 offset = candidate.Position - origin;
+                if (Mathf.Abs(offset.y) > maxVerticalDistance)
+                    continue;
                 offset.y = 0f;
                 float distance = offset.magnitude;
                 if (distance > reach || distance >= best)

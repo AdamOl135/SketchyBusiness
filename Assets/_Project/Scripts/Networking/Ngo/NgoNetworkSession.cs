@@ -12,6 +12,7 @@ namespace Scrubble.Networking
     /// On the host it also runs connection approval: protocol version, player limit, bans,
     /// duplicate identities, and name sanitizing.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(NetworkManager))]
     public sealed class NgoNetworkSession : NetworkSessionBehaviour
@@ -67,10 +68,29 @@ namespace Scrubble.Networking
         {
             get
             {
-                if (state != SessionState.Connected || role != SessionRole.Client)
+                if (state != SessionState.Connected || role != SessionRole.Client || networkManager == null)
                     return 0;
-                return (int)networkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId);
+                NetworkTransport transport = networkManager.NetworkConfig?.NetworkTransport;
+                if (transport == null)
+                    return 0;
+                return (int)Math.Min(transport.GetCurrentRtt(transport.ServerClientId), int.MaxValue);
             }
+        }
+
+        public override int GetRoundTripMs(PlayerId player)
+        {
+            if (state != SessionState.Connected || networkManager == null)
+                return 0;
+            if (player == LocalPlayerId)
+                return RoundTripMs;
+            if (!networkManager.IsServer || !TryGetPlayer(player, out SessionPlayer sessionPlayer))
+                return 0;
+            if (sessionPlayer.ClientId == NetworkManager.ServerClientId)
+                return 0;
+            NetworkTransport transport = networkManager.NetworkConfig?.NetworkTransport;
+            if (transport == null)
+                return 0;
+            return (int)Math.Min(transport.GetCurrentRtt(sessionPlayer.ClientId), int.MaxValue);
         }
 
         private void Awake()
@@ -114,6 +134,12 @@ namespace Scrubble.Networking
             if (state != SessionState.Offline)
                 return false;
 
+            if (identityProvider == null || !identityProvider.PlayerId.IsValid)
+            {
+                End(new SessionEndInfo(SessionEndReason.ConnectionFailed, DisconnectReasons.InvalidPayload));
+                return false;
+            }
+
             if (!transportConfigurator.TryConfigureHost(networkManager, out string errorKey))
             {
                 End(new SessionEndInfo(SessionEndReason.ConnectionFailed, errorKey));
@@ -124,7 +150,8 @@ namespace Scrubble.Networking
             if (networkManager.StartHost())
                 return true;
 
-            FailStart();
+            if (state != SessionState.Offline)
+                FailStart();
             return false;
         }
 
@@ -132,6 +159,12 @@ namespace Scrubble.Networking
         {
             if (state != SessionState.Offline)
                 return false;
+
+            if (identityProvider == null || !identityProvider.PlayerId.IsValid)
+            {
+                End(new SessionEndInfo(SessionEndReason.ConnectionFailed, DisconnectReasons.InvalidPayload));
+                return false;
+            }
 
             if (!transportConfigurator.TryConfigureClient(networkManager, joinCodeOrAddress, out string errorKey))
             {
@@ -143,7 +176,8 @@ namespace Scrubble.Networking
             if (networkManager.StartClient())
                 return true;
 
-            FailStart();
+            if (state != SessionState.Offline)
+                FailStart();
             return false;
         }
 
@@ -154,6 +188,18 @@ namespace Scrubble.Networking
 
             leaveRequested = true;
             SetState(SessionState.ShuttingDown);
+
+            if (!networkManager.IsServer && !networkManager.IsClient)
+            {
+                pendingPlayers.Clear();
+                serverPlayers.Clear();
+                advertisement = default;
+                playerLimit = config.MaxPlayers;
+                role = SessionRole.None;
+                SetState(SessionState.Offline);
+                End(new SessionEndInfo(SessionEndReason.LocalShutdown, string.Empty));
+                return;
+            }
 
             if (networkManager.IsServer)
             {
@@ -179,6 +225,15 @@ namespace Scrubble.Networking
             {
                 if (entry.Value.PlayerId == player)
                 {
+                    networkManager.DisconnectClient(entry.Key, DisconnectReasons.Kicked);
+                    return;
+                }
+            }
+            foreach (KeyValuePair<ulong, SessionPlayer> entry in pendingPlayers)
+            {
+                if (entry.Value.PlayerId == player)
+                {
+                    pendingPlayers.Remove(entry.Key);
                     networkManager.DisconnectClient(entry.Key, DisconnectReasons.Kicked);
                     return;
                 }
@@ -222,8 +277,11 @@ namespace Scrubble.Networking
             pendingPlayers.Clear();
             serverPlayers.Clear();
             bannedPlayers.Clear();
+            advertisement = default;
+            playerLimit = config.MaxPlayers;
 
-            var payload = new ConnectionPayload(config.ProtocolVersion, identityProvider.PlayerId, identityProvider.DisplayName);
+            string displayName = TextSanitizer.SanitizeDisplayName(identityProvider.DisplayName, config.MaxDisplayNameLength, "Player");
+            var payload = new ConnectionPayload(config.ProtocolVersion, identityProvider.PlayerId, displayName);
             networkManager.NetworkConfig.ConnectionApproval = true;
             networkManager.NetworkConfig.ConnectionData = payload.ToBytes();
 
@@ -346,6 +404,12 @@ namespace Scrubble.Networking
             if (!pendingPlayers.Remove(clientId, out SessionPlayer player))
                 return;
 
+            if (bannedPlayers.Contains(player.PlayerId))
+            {
+                networkManager.DisconnectClient(clientId, DisconnectReasons.Banned);
+                return;
+            }
+
             serverPlayers[clientId] = player;
             Debug.Log($"[Session] Player joined: {player.DisplayName} (client {clientId}).");
             ServerPlayerAdded?.Invoke(player);
@@ -360,8 +424,10 @@ namespace Scrubble.Networking
             SessionEndInfo info;
             if (leaveRequested)
                 info = new SessionEndInfo(SessionEndReason.LocalShutdown, string.Empty);
-            else if (!reachedConnected || wasHost)
+            else if (!reachedConnected)
                 info = new SessionEndInfo(SessionEndReason.ConnectionFailed, reasonKey);
+            else if (wasHost)
+                info = new SessionEndInfo(SessionEndReason.Disconnected, reasonKey);
             else if (DisconnectReasons.IsHostDecision(reasonKey))
                 info = new SessionEndInfo(SessionEndReason.DisconnectedByHost, reasonKey);
             else
@@ -369,6 +435,8 @@ namespace Scrubble.Networking
 
             pendingPlayers.Clear();
             serverPlayers.Clear();
+            advertisement = default;
+            playerLimit = config.MaxPlayers;
             role = SessionRole.None;
             SetState(SessionState.Offline);
             End(info);

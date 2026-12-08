@@ -65,6 +65,7 @@ namespace Scrubble.World
                 subscribedTo.Animator.Thrown += HandleThrown;
                 subscribedTo.Animator.Swung += HandleSwung;
                 lastPosition = local.transform.position;
+                ApplyColor(local);
             }
 
             if (Time.frameCount % 20 == 0)
@@ -124,6 +125,9 @@ namespace Scrubble.World
                 subscribedTo.Animator.Swung -= HandleSwung;
             }
             subscribedTo = null;
+            throwTimer = 0f;
+            swingTimer = 0f;
+            aimBlend = 0f;
         }
     }
 }

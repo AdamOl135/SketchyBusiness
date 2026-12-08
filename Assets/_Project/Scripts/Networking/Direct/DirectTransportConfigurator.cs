@@ -19,6 +19,7 @@ namespace Scrubble.Networking
         private readonly List<string> advertisableAddresses = new();
         private UnityTransport transport;
         private string advertisedAddress = DirectAddress.Loopback;
+        private bool hasCustomAddress;
 
         public override event Action JoinCodeChanged;
 
@@ -43,6 +44,7 @@ namespace Scrubble.Networking
                 return false;
 
             advertisedAddress = ipv4.Trim();
+            hasCustomAddress = !advertisableAddresses.Contains(advertisedAddress);
             JoinCodeChanged?.Invoke();
             return true;
         }
@@ -54,6 +56,9 @@ namespace Scrubble.Networking
                 advertisableAddresses.Add(lan.Address);
             advertisableAddresses.Add(DirectAddress.Loopback);
 
+            if (hasCustomAddress && JoinCodeCodec.IsIpv4(advertisedAddress))
+                return;
+
             if (!advertisableAddresses.Contains(advertisedAddress) || advertisedAddress == DirectAddress.Loopback)
                 advertisedAddress = advertisableAddresses[0];
         }
@@ -64,7 +69,7 @@ namespace Scrubble.Networking
         {
             RefreshAdvertisableAddresses();
             Apply(networkManager);
-            transport.SetConnectionData(DirectAddress.Loopback, config.DefaultPort, config.ListenAddress);
+            transport.SetConnectionData(true, DirectAddress.Loopback, config.DefaultPort, config.ListenAddress);
             errorKey = null;
             return true;
         }
@@ -78,7 +83,7 @@ namespace Scrubble.Networking
             }
 
             Apply(networkManager);
-            transport.SetConnectionData(ip, port);
+            transport.SetConnectionData(true, ip, port);
             errorKey = null;
             return true;
         }
@@ -92,6 +97,7 @@ namespace Scrubble.Networking
 
         private void Apply(NetworkManager networkManager)
         {
+            transport ??= GetComponent<UnityTransport>();
             transport.ConnectTimeoutMS = config.ConnectAttemptIntervalMs;
             transport.MaxConnectAttempts = config.MaxConnectAttempts;
             networkManager.NetworkConfig.NetworkTransport = transport;

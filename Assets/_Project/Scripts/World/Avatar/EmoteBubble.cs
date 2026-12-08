@@ -43,7 +43,7 @@ namespace Scrubble.World
 
         private void OnDestroy()
         {
-            if (avatar != null && Live.TryGetValue(avatar, out EmoteBubble current) && current == this)
+            if (!ReferenceEquals(avatar, null) && Live.TryGetValue(avatar, out EmoteBubble current) && current == this)
                 Live.Remove(avatar);
         }
 

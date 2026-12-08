@@ -16,6 +16,8 @@ namespace Scrubble.Networking
         [SerializeField] private string menuScene = "Menu";
         [SerializeField] private string gameScene = "Game";
 
+        private bool isQuitting;
+
         public string MenuScene => menuScene;
 
         private void OnEnable()
@@ -30,6 +32,8 @@ namespace Scrubble.Networking
             session.SessionEnded -= HandleSessionEnded;
         }
 
+        private void OnApplicationQuit() => isQuitting = true;
+
         private void HandleStateChanged(SessionState state)
         {
             if (state != SessionState.Connected || !session.IsHost)
@@ -37,11 +41,17 @@ namespace Scrubble.Networking
 
             SceneEventProgressStatus status = networkManager.SceneManager.LoadScene(gameScene, LoadSceneMode.Single);
             if (status != SceneEventProgressStatus.Started)
+            {
                 Debug.LogError($"[SceneFlow] Could not load '{gameScene}': {status}");
+                session.Leave();
+            }
         }
 
         private void HandleSessionEnded(SessionEndInfo info)
         {
+            if (isQuitting)
+                return;
+
             if (SceneManager.GetActiveScene().name != menuScene)
                 SceneManager.LoadScene(menuScene);
         }

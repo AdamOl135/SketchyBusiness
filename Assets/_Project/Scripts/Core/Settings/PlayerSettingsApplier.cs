@@ -81,11 +81,12 @@ namespace Scrubble.Core
         private static void ApplyAudioAndQuality(PlayerSettings settings)
         {
             AudioListener.volume = settings.MasterVolume;
+            // Apply the quality preset before VSync so the preset's own vSyncCount cannot overwrite the player's setting.
+            if (settings.QualityLevel >= 0 && settings.QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != settings.QualityLevel)
+                QualitySettings.SetQualityLevel(settings.QualityLevel, true);
             QualitySettings.vSyncCount = settings.VSync ? 1 : 0;
             // With VSync on the monitor decides (-1 = no cap of our own); unlimited also means no cap; otherwise cap at the chosen limit.
             Application.targetFrameRate = settings.VSync || settings.UnlimitedFps ? -1 : settings.FrameRateLimit;
-            if (settings.QualityLevel >= 0 && settings.QualityLevel < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != settings.QualityLevel)
-                QualitySettings.SetQualityLevel(settings.QualityLevel, true);
         }
     }
 }

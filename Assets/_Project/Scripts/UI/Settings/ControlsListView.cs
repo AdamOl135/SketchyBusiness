@@ -23,6 +23,9 @@ namespace Scrubble.UI
         [SerializeField] private GameObject capTemplate;
 
         private readonly List<GameObject> built = new();
+        private bool dirty;
+
+        private void Awake() => Loc.LanguageChanged += HandleLanguageChanged;
 
         private void Start()
         {
@@ -33,14 +36,25 @@ namespace Scrubble.UI
             Build();
         }
 
-        private void OnEnable() => Loc.LanguageChanged += Rebuild;
-
-        private void OnDisable() => Loc.LanguageChanged -= Rebuild;
-
-        private void Rebuild()
+        private void OnEnable()
         {
-            if (built.Count > 0)
+            if (dirty && built.Count > 0)
+            {
+                dirty = false;
                 Build();
+            }
+        }
+
+        private void OnDestroy() => Loc.LanguageChanged -= HandleLanguageChanged;
+
+        private void HandleLanguageChanged()
+        {
+            if (built.Count == 0)
+                return;
+            if (isActiveAndEnabled)
+                Build();
+            else
+                dirty = true;
         }
 
         private void Build()

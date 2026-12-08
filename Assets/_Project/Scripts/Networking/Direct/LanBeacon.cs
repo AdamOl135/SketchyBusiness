@@ -21,7 +21,8 @@ namespace Scrubble.Networking
 
         private void Update()
         {
-            bool shouldBroadcast = session.IsHost && session.State == SessionState.Connected;
+            bool shouldBroadcast = session.IsHost && session.State == SessionState.Connected &&
+                                   session.Players.Count > 0 && !string.IsNullOrWhiteSpace(session.Advertisement.Title);
             if (!shouldBroadcast)
             {
                 Close();
@@ -61,19 +62,28 @@ namespace Scrubble.Networking
 
         private bool TryOpen()
         {
+            UdpClient client = null;
             try
             {
                 sessionId = NewSessionId();
-                sender = new UdpClient { EnableBroadcast = true };
+                client = new UdpClient();
+                client.EnableBroadcast = true;
+                sender = client;
                 targets.Clear();
+                var seen = new HashSet<IPAddress>();
                 foreach (LocalNetworkInfo.LanAddress lan in LocalNetworkInfo.GetLanAddresses())
-                    targets.Add(new IPEndPoint(lan.Broadcast, config.DiscoveryPort));
+                {
+                    if (seen.Add(lan.Broadcast))
+                        targets.Add(new IPEndPoint(lan.Broadcast, config.DiscoveryPort));
+                }
                 // Limited broadcast also reaches listeners on this PC (useful when testing several instances).
-                targets.Add(new IPEndPoint(IPAddress.Broadcast, config.DiscoveryPort));
+                if (seen.Add(IPAddress.Broadcast))
+                    targets.Add(new IPEndPoint(IPAddress.Broadcast, config.DiscoveryPort));
                 return true;
             }
             catch (SocketException exception)
             {
+                client?.Dispose();
                 Debug.LogWarning($"[LanBeacon] LAN announcements unavailable: {exception.Message}");
                 sender = null;
                 nextSendTime = float.MaxValue;
@@ -88,8 +98,7 @@ namespace Scrubble.Networking
         {
             sender?.Close();
             sender = null;
-            if (nextSendTime == float.MaxValue)
-                nextSendTime = 0f;
+            nextSendTime = 0f;
         }
     }
 }

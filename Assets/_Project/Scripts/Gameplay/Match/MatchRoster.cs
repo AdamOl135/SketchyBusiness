@@ -104,25 +104,38 @@ namespace Scrubble.Gameplay
             return false;
         }
 
-        /// <summary>Host only: make the replicated list match <paramref name="desired"/> with minimal changes.</summary>
+        /// <summary>Host only: make the replicated list match <paramref name="desired"/> in place without clearing existing players.</summary>
         internal void ServerSync(List<RosterEntry> desired)
         {
-            bool sameShape = networkEntries.Count == desired.Count;
-            for (int i = 0; sameShape && i < desired.Count; i++)
-                sameShape = networkEntries[i].PlayerIdValue == desired[i].PlayerIdValue;
-
-            if (!sameShape)
+            // Remove players no longer in desired from end to start so indices stay valid and surviving players never vanish.
+            for (int i = networkEntries.Count - 1; i >= 0; i--)
             {
-                networkEntries.Clear();
-                foreach (RosterEntry entry in desired)
-                    networkEntries.Add(entry);
-                return;
+                ulong id = networkEntries[i].PlayerIdValue;
+                bool keep = false;
+                for (int j = 0; j < desired.Count; j++)
+                {
+                    if (desired[j].PlayerIdValue == id)
+                    {
+                        keep = true;
+                        break;
+                    }
+                }
+                if (!keep)
+                    networkEntries.RemoveAt(i);
             }
 
+            // Update existing positions in place and append/insert to match desired order.
             for (int i = 0; i < desired.Count; i++)
             {
-                if (!networkEntries[i].Equals(desired[i]))
-                    networkEntries[i] = desired[i];
+                if (i < networkEntries.Count)
+                {
+                    if (!networkEntries[i].Equals(desired[i]))
+                        networkEntries[i] = desired[i];
+                }
+                else
+                {
+                    networkEntries.Add(desired[i]);
+                }
             }
         }
 

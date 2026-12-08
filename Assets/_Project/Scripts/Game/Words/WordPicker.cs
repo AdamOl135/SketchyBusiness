@@ -19,7 +19,7 @@ namespace Scrubble.Game
     public sealed class WordPicker : IWordSource
     {
         private readonly Random random;
-        private readonly HashSet<string> used = new();
+        private readonly HashSet<string> used = new(StringComparer.OrdinalIgnoreCase);
         private IReadOnlyList<string> packWords;
         private IReadOnlyList<string> customWords = Array.Empty<string>();
 
@@ -64,9 +64,21 @@ namespace Scrubble.Game
 
         private List<string> BuildPool(bool customOnly)
         {
-            var pool = new List<string>(customWords);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var pool = new List<string>(customWords.Count + (customOnly ? 0 : packWords.Count));
+            foreach (string word in customWords)
+            {
+                if (seen.Add(word))
+                    pool.Add(word);
+            }
             if (!customOnly)
-                pool.AddRange(packWords);
+            {
+                foreach (string word in packWords)
+                {
+                    if (seen.Add(word))
+                        pool.Add(word);
+                }
+            }
             return pool;
         }
     }

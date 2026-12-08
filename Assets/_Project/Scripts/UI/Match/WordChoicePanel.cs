@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using Scrubble.Networking;
@@ -12,6 +13,7 @@ namespace Scrubble.UI
     public sealed class WordChoicePanel : PhasePanel
     {
         [SerializeField] private WordDelivery words;
+        [SerializeField] private FocusRoot focusRoot;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private Transform buttonContainer;
@@ -24,6 +26,7 @@ namespace Scrubble.UI
         protected override void OnEnable()
         {
             words.Changed += Refresh;
+            Loc.LanguageChanged += Refresh;
             base.OnEnable();
         }
 
@@ -31,6 +34,13 @@ namespace Scrubble.UI
         {
             base.OnDisable();
             words.Changed -= Refresh;
+            Loc.LanguageChanged -= Refresh;
+        }
+
+        protected override void OnHiding()
+        {
+            if (focusRoot != null)
+                focusRoot.SetModal(false);
         }
 
         private void Awake()
@@ -50,6 +60,8 @@ namespace Scrubble.UI
         {
             SessionServices services = SessionServices.Instance;
             bool isDrawer = services != null && state.Drawer == services.Session.LocalPlayerId;
+            if (focusRoot != null)
+                focusRoot.SetModal(isDrawer);
             IReadOnlyList<string> choices = words.Choices;
 
             if (isDrawer && choices.Count > 0)

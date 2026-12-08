@@ -116,6 +116,19 @@ namespace Scrubble.Tests
         {
             Assert.AreEqual(expected, JoinCodeCodec.LooksLikeCode(text));
         }
+
+        [TestCase("192.168.1.20", true)]
+        [TestCase(" 10.0.0.1 ", true)]
+        [TestCase("1", false)]
+        [TestCase("127.1", false)]
+        [TestCase("0.0.0.0", false)]
+        [TestCase("255.255.255.255", false)]
+        [TestCase("", false)]
+        [TestCase("::1", false)]
+        public void IsIpv4_RequiresDottedQuadAndRejectsBroadcastOrZero(string text, bool expected)
+        {
+            Assert.AreEqual(expected, JoinCodeCodec.IsIpv4(text));
+        }
     }
 
     public class LanBeaconMessageTests
@@ -140,6 +153,27 @@ namespace Scrubble.Tests
             Assert.IsFalse(LanBeaconMessage.TryParse(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 }, out _));
             Assert.IsFalse(LanBeaconMessage.TryParse(new byte[500], out _));
             Assert.IsFalse(LanBeaconMessage.TryParse(null, out _));
+        }
+
+        [Test]
+        public void SanitizesRichText_AndDoesNotSplitUtf8MultiByteCharacters()
+        {
+            var tagged = new LanBeaconMessage(3, 1UL, 7777, 1, 8, false, "<color=red>Host</color>\nLobby");
+            Assert.IsTrue(LanBeaconMessage.TryParse(tagged.ToBytes(), out LanBeaconMessage parsedTag));
+            Assert.IsFalse(parsedTag.Title.Contains("<"));
+            Assert.IsFalse(parsedTag.Title.Contains(">"));
+
+            string longGerman = new string('ü', 40); // 80 UTF-8 bytes > 64-byte title cap.
+            var utf8 = new LanBeaconMessage(3, 2UL, 7777, 1, 8, false, longGerman);
+            Assert.IsTrue(LanBeaconMessage.TryParse(utf8.ToBytes(), out LanBeaconMessage parsedUtf8));
+            Assert.IsFalse(parsedUtf8.Title.Contains("\uFFFD"), "Truncation must not split a multi-byte UTF-8 sequence.");
+            Assert.AreEqual(32, parsedUtf8.Title.Length, "64 bytes fits exactly 32 two-byte characters.");
+
+            string oddBoundary = "a" + new string('ü', 40); // Byte 63 is the lead byte of a 2-byte char.
+            var oddUtf8 = new LanBeaconMessage(3, 3UL, 7777, 1, 8, false, oddBoundary);
+            Assert.IsTrue(LanBeaconMessage.TryParse(oddUtf8.ToBytes(), out LanBeaconMessage parsedOdd));
+            Assert.IsFalse(parsedOdd.Title.Contains("\uFFFD"), "Odd-byte boundary must back off the split UTF-8 character.");
+            Assert.AreEqual(32, parsedOdd.Title.Length, "1 ASCII byte + 31 two-byte chars = 63 bytes.");
         }
     }
 

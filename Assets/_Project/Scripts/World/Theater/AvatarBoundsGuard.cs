@@ -36,25 +36,52 @@ namespace Scrubble.World
         private readonly Dictionary<PlayerAvatar, Vector3> lastPositions = new();
         private readonly List<PlayerAvatar> stale = new();
         private float nextCheckTime;
+        private float lastCheckTime = -1f;
+
+        private void OnEnable()
+        {
+            if (maps != null)
+                maps.Changed += HandleMapChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (maps != null)
+                maps.Changed -= HandleMapChanged;
+        }
+
+        private void HandleMapChanged(MapRoot _)
+        {
+            lastPositions.Clear();
+            if (!IsSpawned || !IsServer || NetworkManager == null)
+                return;
+
+            double graceUntil = NetworkManager.ServerTime.Time + 2d;
+            foreach (PlayerAvatar avatar in PlayerAvatar.Active)
+                avatar.SpeedGraceUntil = System.Math.Max(avatar.SpeedGraceUntil, graceUntil);
+        }
 
         private void Update()
         {
             if (!IsSpawned || !IsServer || Time.unscaledTime < nextCheckTime)
                 return;
 
-            nextCheckTime = Time.unscaledTime + config.CheckIntervalSeconds;
+            float now = Time.unscaledTime;
+            float elapsed = lastCheckTime > 0f ? Mathf.Max(0.1f, now - lastCheckTime) : config.CheckIntervalSeconds;
+            lastCheckTime = now;
+            nextCheckTime = now + config.CheckIntervalSeconds;
             float maxSpeed = config.MaxLegitSpeed;
 
             if (missions != null)
                 missions.OverboardPossible = maps.Current.HasWater;
 
             foreach (PlayerAvatar avatar in PlayerAvatar.Active)
-                Check(avatar, maxSpeed);
+                Check(avatar, maxSpeed, elapsed);
 
             ForgetDespawned();
         }
 
-        private void Check(PlayerAvatar avatar, float maxSpeed)
+        private void Check(PlayerAvatar avatar, float maxSpeed, float elapsed)
         {
             Vector3 position = avatar.transform.position;
             bool hadPrevious = lastPositions.TryGetValue(avatar, out Vector3 previous);
@@ -66,7 +93,7 @@ namespace Scrubble.World
             bool legitTeleport = spawnArea.Contains(position) || map.Podium.Contains(position) || InExtraZone(map.StagePlaces, position);
             bool graced = NetworkManager.ServerTime.Time < avatar.SpeedGraceUntil;
             bool tooFast = hadPrevious && !legitTeleport && !graced &&
-                           MovementCheck.IsTooFast(previous, position, config.CheckIntervalSeconds, maxSpeed);
+                           MovementCheck.IsTooFast(previous, position, elapsed, maxSpeed);
             if (!outside && !tooFast)
                 return;
 
@@ -76,6 +103,7 @@ namespace Scrubble.World
             Debug.LogWarning($"[AvatarGuard] Returning client {avatar.OwnerClientId} to spawn ({(outside ? "out of bounds" : "too fast")}).");
             Vector3 target = spawnArea.RandomPoint();
             avatar.ServerTeleport(target, spawnArea.FacingYaw);
+            avatar.SpeedGraceUntil = NetworkManager.ServerTime.Time + 1.5d;
             lastPositions[avatar] = target;
         }
 

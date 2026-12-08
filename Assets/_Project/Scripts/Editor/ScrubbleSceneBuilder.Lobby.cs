@@ -181,10 +181,10 @@ namespace Scrubble.EditorTools
             GlowButton template = KitButton(kit, "Choice Template", buttons, "word", highlight: false, fontSize: 36f);
             Size(template.targetGraphic.rectTransform, 270f, 90f);
 
-            AddFocusRoot(frame.gameObject, 20, modal: true);
+            AddFocusRoot(frame.gameObject, 20, modal: false);
             var panel = holder.gameObject.AddComponent<WordChoicePanel>();
-            Wire(panel, ("state", state), ("root", frame.gameObject), ("words", words), ("title", title), ("timerText", timer),
-                ("buttonContainer", buttons), ("choiceTemplate", template));
+            Wire(panel, ("state", state), ("root", frame.gameObject), ("words", words), ("focusRoot", frame.GetComponent<FocusRoot>()),
+                ("title", title), ("timerText", timer), ("buttonContainer", buttons), ("choiceTemplate", template));
         }
 
         private static void CreateBannerOverlay(Transform parent, MatchNetworkState state, MatchRoster roster, MatchController controller)

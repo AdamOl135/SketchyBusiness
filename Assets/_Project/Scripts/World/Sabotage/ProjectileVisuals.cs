@@ -158,9 +158,13 @@ namespace Scrubble.World
             if (impact.Kind == ImpactKind.Avatar && impact.Projectile != SabotageKind.NeckBomb)
             {
                 PlayerAvatar avatar = PlayerAvatar.Find(impact.Target);
-                parent = avatar != null ? avatar.transform : null;
+                if (avatar != null && !avatar.BodyHidden)
+                    parent = avatar.transform;
+                else if (avatar != null && avatar.BodyHidden)
+                    parent = null; // First-person victim already gets the 2D screen splat; keep the 3D splat off their hidden body.
             }
-            SpawnSplat(splatTemplate, impact.Point, impact.Normal, parent);
+            if (impact.Kind != ImpactKind.Avatar || parent != null || impact.Projectile == SabotageKind.NeckBomb)
+                SpawnSplat(splatTemplate, impact.Point, impact.Normal, parent);
             Play(impactSound, impact.Point, 1f);
 
             if (bursts != null)
@@ -177,7 +181,7 @@ namespace Scrubble.World
             }
         }
 
-        private void HandleDenied(ushort requestId, SabotageDenial denial)
+        private void HandleDenied(ushort requestId, SabotageDenial denial, SabotageKind kind)
         {
             for (int i = flights.Count - 1; i >= 0; i--)
             {
@@ -268,6 +272,8 @@ namespace Scrubble.World
         {
             if (view == null)
                 return;
+            foreach (Renderer r in view.GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             view.SetActive(false);
             view.transform.SetParent(transform, false);
             pools[template].Push(view);

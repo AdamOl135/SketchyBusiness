@@ -184,7 +184,9 @@ namespace Scrubble.Gameplay
 
         private void HandleHit(PlayerId attacker, PlayerId victim, SabotageKind kind)
         {
-            lastAttacker[victim] = (attacker, NetworkManager.ServerTime.Time);
+            // Only knockback items (bat hits, and serum throws via HandleCarryChanged) earn overboard credit.
+            if (kind == SabotageKind.Bat)
+                lastAttacker[victim] = (attacker, NetworkManager.ServerTime.Time);
             if (MissionBoard.TryKindFor(kind, out MissionKind mission))
                 Record(attacker, mission);
         }
@@ -208,7 +210,7 @@ namespace Scrubble.Gameplay
         /// <summary>The host's bounds guard saw a player drop into the water.</summary>
         public void ReportOverboard(PlayerId victim)
         {
-            if (!IsServer || referee == null || !lastAttacker.TryGetValue(victim, out var credit))
+            if (!IsServer || referee == null || config == null || !lastAttacker.TryGetValue(victim, out var credit))
                 return;
 
             lastAttacker.Remove(victim);

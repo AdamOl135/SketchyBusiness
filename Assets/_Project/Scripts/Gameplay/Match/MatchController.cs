@@ -75,9 +75,10 @@ namespace Scrubble.Gameplay
                 TryAutoReady();
             }
 
-            // Our look: sent once we appear in the roster, and again whenever it is changed (Customize panel).
+            // Our look: sent once we appear in the roster, and again whenever it is changed (Customize panel) or when returning to Lobby.
             appearancePending = true;
             roster.Changed += TrySendAppearance;
+            state.Changed += HandleStateChangedForAppearance;
             PlayerSettingsStore.Changed += HandleLocalSettingsChanged;
             TrySendAppearance();
         }
@@ -87,6 +88,7 @@ namespace Scrubble.Gameplay
             roster.Changed -= TryAutoReady;
             autoReadyPending = false;
             roster.Changed -= TrySendAppearance;
+            state.Changed -= HandleStateChangedForAppearance;
             PlayerSettingsStore.Changed -= HandleLocalSettingsChanged;
             appearancePending = false;
             appearances.Clear();
@@ -162,6 +164,15 @@ namespace Scrubble.Gameplay
             PlayerAppearance appearance = PlayerSettingsStore.Current.Appearance;
             if (!appearancePending && !appearance.Equals(lastSentAppearance))
                 SendAppearance(appearance);
+        }
+
+        private void HandleStateChangedForAppearance()
+        {
+            if (appearancePending || session == null || !state.IsActive || state.Phase != MatchPhase.Lobby)
+                return;
+            PlayerAppearance desired = WithLaunchOverrides(PlayerSettingsStore.Current.Appearance);
+            if (roster.TryGet(session.LocalPlayerId, out RosterEntry entry) && !entry.Appearance.Equals(desired))
+                SendAppearance(desired);
         }
 
         private void SendAppearance(PlayerAppearance appearance)
@@ -448,11 +459,10 @@ namespace Scrubble.Gameplay
 
         private void RefreshPings()
         {
-            NetworkTransport transport = NetworkManager.NetworkConfig.NetworkTransport;
             foreach (SessionPlayer player in session.Players)
             {
-                ulong rtt = player.ClientId == NetworkManager.ServerClientId ? 0 : transport.GetCurrentRtt(player.ClientId);
-                pings[player.PlayerId] = (ushort)Math.Min(rtt, ushort.MaxValue);
+                int rtt = session.GetRoundTripMs(player.PlayerId);
+                pings[player.PlayerId] = (ushort)Math.Clamp(rtt, 0, ushort.MaxValue);
             }
             PublishRoster();
         }
@@ -507,8 +517,10 @@ namespace Scrubble.Gameplay
 
         private void PublishState()
         {
-            if (machine != null)
-                state.ServerPublish(machine, turnSerial, picker.CustomWordCount, ResolveActiveMap());
+            if (machine == null)
+                return;
+            knownNames.TryGetValue(machine.Drawer, out string drawerName);
+            state.ServerPublish(machine, turnSerial, picker.CustomWordCount, ResolveActiveMap(), drawerName);
         }
 
         private int activeMap;

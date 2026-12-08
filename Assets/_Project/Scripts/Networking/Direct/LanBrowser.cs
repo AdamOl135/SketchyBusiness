@@ -46,15 +46,23 @@ namespace Scrubble.Networking
             }
         }
 
-        public override void StopBrowsing()
+        public override void StopBrowsing() => StopBrowsing(notify: true);
+
+        private void OnDisable() => StopBrowsing(notify: false);
+
+        private void StopBrowsing(bool notify)
         {
+            bool hadState = listener != null || found.Count > 0 || listings.Count > 0;
             listener?.Close();
             listener = null;
             found.Clear();
-            Rebuild();
-        }
+            if (!hadState)
+                return;
 
-        private void OnDisable() => StopBrowsing();
+            listings.Clear();
+            if (notify)
+                ListingsChanged?.Invoke();
+        }
 
         private void Update()
         {
@@ -70,26 +78,36 @@ namespace Scrubble.Networking
         private bool ReadPackets()
         {
             bool changed = false;
-            try
+            float switchThreshold = Mathf.Max(0.5f, config.BeaconIntervalSeconds * 1.5f);
+            for (int i = 0; i < maxPacketsPerFrame && listener != null; i++)
             {
-                for (int i = 0; i < maxPacketsPerFrame && listener.Available > 0; i++)
+                byte[] bytes;
+                var remote = new IPEndPoint(IPAddress.Any, 0);
+                try
                 {
-                    var remote = new IPEndPoint(IPAddress.Any, 0);
-                    byte[] bytes = listener.Receive(ref remote);
-                    if (!LanBeaconMessage.TryParse(bytes, out LanBeaconMessage message) || message.ProtocolVersion != config.ProtocolVersion)
-                        continue;
-
-                    // Keep the first address we heard the session on; later packets only refresh it.
-                    bool known = found.TryGetValue(message.SessionId, out var previous);
-                    string address = known ? previous.listing.JoinAddress : $"{remote.Address}:{message.GamePort}";
-                    var listing = new SessionListing(message.Title, address, message.Players, message.MaxPlayers, message.InProgress);
-                    found[message.SessionId] = (listing, Time.unscaledTime);
-                    changed |= !known || !SameListing(previous.listing, listing);
+                    if (listener.Available <= 0)
+                        break;
+                    bytes = listener.Receive(ref remote);
                 }
-            }
-            catch (SocketException)
-            {
-                // Transient receive errors (e.g. ICMP port unreachable on Windows) are harmless here.
+                catch (SocketException)
+                {
+                    // Transient receive errors (e.g. ICMP port unreachable on Windows) skip this packet only.
+                    continue;
+                }
+
+                if (!LanBeaconMessage.TryParse(bytes, out LanBeaconMessage message) || message.ProtocolVersion != config.ProtocolVersion)
+                    continue;
+
+                float now = Time.unscaledTime;
+                string remoteAddress = $"{remote.Address}:{message.GamePort}";
+                bool known = found.TryGetValue(message.SessionId, out var previous);
+                string address = remoteAddress;
+                if (known && previous.listing.JoinAddress != remoteAddress && now - previous.lastSeen <= switchThreshold)
+                    address = previous.listing.JoinAddress;
+
+                var listing = new SessionListing(message.Title, address, message.Players, message.MaxPlayers, message.InProgress);
+                found[message.SessionId] = (listing, now);
+                changed |= !known || !SameListing(previous.listing, listing);
             }
             return changed;
         }
@@ -120,6 +138,6 @@ namespace Scrubble.Networking
         }
 
         private static bool SameListing(SessionListing a, SessionListing b) =>
-            a.Title == b.Title && a.Players == b.Players && a.MaxPlayers == b.MaxPlayers && a.InProgress == b.InProgress;
+            a.Title == b.Title && a.JoinAddress == b.JoinAddress && a.Players == b.Players && a.MaxPlayers == b.MaxPlayers && a.InProgress == b.InProgress;
     }
 }

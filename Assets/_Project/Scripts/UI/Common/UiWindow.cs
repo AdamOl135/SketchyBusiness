@@ -85,7 +85,10 @@ namespace Scrubble.UI
             bool typing = TextInputFocus.IsTyping;
             Keyboard keyboard = Keyboard.current;
             if (closeOnEscape && isOpen && keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !typing && !wasTyping
-                && openWindows[openWindows.Count - 1] == this && !ClosedThisFrame && !SettingsPanel.IsOpen && !SettingsPanel.ClosedThisFrame)
+                && openWindows.Count > 0 && openWindows[openWindows.Count - 1] == this && !ClosedThisFrame
+                && !SettingsPanel.IsOpen && !SettingsPanel.ClosedThisFrame
+                && !ConfirmDialog.IsOpen && !ConfirmDialog.ClosedThisFrame
+                && !ListPickerPopup.AnyOpen && !ListPickerPopup.ClosedThisFrame)
                 Close();
             wasTyping = typing;
         }

@@ -18,6 +18,8 @@ namespace Scrubble.World
         [SerializeField] private MatchRoster roster;
         [SerializeField] private InputActionReference pickUpAction;
 
+        private const float MaxVerticalReach = 2f;
+
         private int lastCarried;
         private float nextCoinRequest;
 
@@ -52,7 +54,9 @@ namespace Scrubble.World
             NeedsGuess = NearestSlot >= 0 && !(roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur);
             HandsFull = NearestSlot >= 0 && !NeedsGuess && IsFull(PickupVariants.KindOf(NearestVariant));
 
-            bool pressed = !TextInputFocus.IsTyping && pickUpAction.action.WasPressedThisFrame();
+            PlayerAvatar local = PlayerAvatar.Local;
+            bool canAct = local != null && !TextInputFocus.GameplayPaused && !local.Motor.IsTumbling && !local.Motor.IsCarried && !local.Motor.IsLaunched;
+            bool pressed = canAct && pickUpAction.action.WasPressedThisFrame();
             SabotageAmmo ammo = sabotage.LocalAmmo;
             if (pressed && ammo.Carrying)
             {
@@ -82,6 +86,8 @@ namespace Scrubble.World
                 if (avatar == local || !avatar.PlayerId.IsValid)
                     continue;
                 Vector3 offset = avatar.transform.position - local.transform.position;
+                if (Mathf.Abs(offset.y) > MaxVerticalReach)
+                    continue;
                 offset.y = 0f;
                 if (offset.sqrMagnitude <= reach * reach)
                     return true;
@@ -116,6 +122,8 @@ namespace Scrubble.World
             PlayerAvatar local = PlayerAvatar.Local;
             if (local == null || !sabotage.IsSpawned || !sabotage.Enabled || Time.time < nextCoinRequest)
                 return;
+            if (local.Motor.IsTumbling || local.Motor.IsCarried || local.Motor.IsLaunched)
+                return;
             if (!(roster.TryGet(sabotage.LocalPlayerId, out RosterEntry entry) && entry.Saboteur))
                 return;
 
@@ -128,6 +136,8 @@ namespace Scrubble.World
                     continue;
 
                 Vector3 offset = pickup.Position - position;
+                if (Mathf.Abs(offset.y) > MaxVerticalReach)
+                    continue;
                 offset.y = 0f;
                 if (offset.sqrMagnitude <= reach * reach)
                 {
@@ -143,6 +153,8 @@ namespace Scrubble.World
             PlayerAvatar local = PlayerAvatar.Local;
             if (local == null || !sabotage.IsSpawned || !sabotage.Enabled)
                 return -1;
+            if (local.Motor.IsTumbling || local.Motor.IsCarried || local.Motor.IsLaunched)
+                return -1;
             if (state.Phase == MatchPhase.Drawing && state.Drawer == sabotage.LocalPlayerId)
                 return -1;
 
@@ -157,6 +169,8 @@ namespace Scrubble.World
                     continue;
 
                 Vector3 offset = pickup.Position - position;
+                if (Mathf.Abs(offset.y) > MaxVerticalReach)
+                    continue;
                 offset.y = 0f;
                 if (offset.sqrMagnitude <= best)
                 {

@@ -46,6 +46,7 @@ namespace Scrubble.Gameplay
         // Host only.
         private readonly List<Flight> flights = new();
         private readonly HashSet<PlayerId> dirtyAmmo = new();
+        private readonly HashSet<PlayerId> knownPlayers = new();
         private readonly List<PlayerId> dirtyScratch = new();
         private readonly List<Vector3> spotScratch = new();
         private readonly List<int> vanishedScratch = new();
@@ -66,8 +67,8 @@ namespace Scrubble.Gameplay
         public event Action<ProjectileLaunch> Launched;
         /// <summary>A projectile landed (every peer).</summary>
         public event Action<ProjectileImpact> Impacted;
-        /// <summary>The host refused one of this machine's throw requests (the request id).</summary>
-        public event Action<ushort, SabotageDenial> ThrowDenied;
+        /// <summary>The host refused one of this machine's sabotage requests (request id, reason, and item kind).</summary>
+        public event Action<ushort, SabotageDenial, SabotageKind> ThrowDenied;
         /// <summary>A bat swing happened (every peer): the swing animation and sound, and the victim's fall.</summary>
         public event Action<BatSwingResult> BatSwung;
         public event Action LocalAmmoChanged;
@@ -290,7 +291,7 @@ namespace Scrubble.Gameplay
             if (machine != null)
             {
                 machine.PhaseChanged -= HandlePhaseChanged;
-                machine.RosterChanged -= MarkAllDirty;
+                machine.RosterChanged -= HandleRosterChanged;
                 machine.SettingsChanged -= RefreshPickupAvailability;
                 machine.PlayerGuessed -= HandlePlayerGuessed;
             }
@@ -306,6 +307,7 @@ namespace Scrubble.Gameplay
             }
             referee = null;
             machine = null;
+            knownPlayers.Clear();
             flights.Clear();
         }
 
@@ -421,6 +423,18 @@ namespace Scrubble.Gameplay
                 PickUpRpc((byte)slot);
         }
 
+        private const float MaxVerticalReach = 2.25f;
+
+        private static bool IsFinite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+
+        private static Vector3 SanitizeForward(Vector3 forward)
+        {
+            if (!IsFinite(forward))
+                return Vector3.forward;
+            forward.y = 0f;
+            return forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+        }
+
         [Rpc(SendTo.Server)]
         private void ThrowRpc(SabotageKind kind, Vector3 origin, Vector3 aimPoint, ushort requestId, RpcParams rpcParams = default)
         {
@@ -429,7 +443,7 @@ namespace Scrubble.Gameplay
                 return;
             if (!world.TryGetPlayerPosition(thrower, out Vector3 avatarPosition))
             {
-                DeniedRpc(requestId, SabotageDenial.Disabled, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(requestId, SabotageDenial.Disabled, kind, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
 
@@ -437,14 +451,16 @@ namespace Scrubble.Gameplay
             SabotageDenial denial = referee.TryThrow(thrower, kind, now, out int throwId);
             if (denial != SabotageDenial.None)
             {
-                DeniedRpc(requestId, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(requestId, denial, kind, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
 
             // Trust the client's hand position only near its avatar (as the host sees it), and cap the range.
             Vector3 chest = avatarPosition + Vector3.up;
-            if ((origin - chest).sqrMagnitude > config.OriginTolerance * config.OriginTolerance)
+            if (!IsFinite(origin) || (origin - chest).sqrMagnitude > config.OriginTolerance * config.OriginTolerance)
                 origin = chest;
+            if (!IsFinite(aimPoint))
+                aimPoint = origin + Vector3.forward * 5f;
             Vector3 toAim = aimPoint - origin;
             if (toAim.sqrMagnitude > config.MaxRange * config.MaxRange)
                 aimPoint = origin + toAim.normalized * config.MaxRange;
@@ -476,22 +492,22 @@ namespace Scrubble.Gameplay
             SabotageDenial denial = referee.TrySwing(swinger, now, out int swingId);
             if (denial != SabotageDenial.None)
             {
-                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(0, denial, SabotageKind.Bat, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
 
-            forward.y = 0f;
-            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+            forward = SanitizeForward(forward);
 
-            // Who is in reach: players still guessing (the referee also checks), nearest in front of the swing.
+            // Who is in reach: eligible players still guessing (not carried or immune), nearest in front of the swing.
             candidateScratch.Clear();
             foreach (PlayerId player in machine.Players)
             {
-                if (player != swinger && machine.IsGuesser(player) && world.TryGetPlayerPosition(player, out Vector3 other))
+                if (player != swinger && machine.IsGuesser(player) && !referee.IsCarried(player) && !referee.Ledger.IsBatImmune(player, now)
+                    && world.TryGetPlayerPosition(player, out Vector3 other))
                     candidateScratch.Add(new BatSwing.Candidate(player, other));
             }
             PlayerId target = default;
-            BatSwing.TryPickTarget(position, forward, candidateScratch, config.BatReach + config.BatReachSlack, config.BatHalfAngleDegrees, out target);
+            BatSwing.TryPickTarget(position, forward, candidateScratch, config.BatReach + config.BatReachSlack, config.BatHalfAngleDegrees, out target, MaxVerticalReach);
 
             bool applied = referee.ResolveBatHit(swingId, target, now, out bool broke);
             Vector3 point = position + Vector3.up + forward;
@@ -524,20 +540,19 @@ namespace Scrubble.Gameplay
             SabotageDenial denial = referee.TryInject(injector, now, out int injectId);
             if (denial != SabotageDenial.None)
             {
-                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(0, denial, SabotageKind.Needle, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
 
-            forward.y = 0f;
-            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+            forward = SanitizeForward(forward);
 
             candidateScratch.Clear();
             foreach (PlayerId player in machine.Players)
             {
-                if (player != injector && machine.IsGuesser(player) && world.TryGetPlayerPosition(player, out Vector3 other))
+                if (player != injector && machine.IsGuesser(player) && referee.BlindEyeOf(player) == 0 && world.TryGetPlayerPosition(player, out Vector3 other))
                     candidateScratch.Add(new BatSwing.Candidate(player, other));
             }
-            BatSwing.TryPickTarget(position, forward, candidateScratch, config.NeedleReach + config.BatReachSlack, config.NeedleHalfAngleDegrees, out PlayerId target);
+            BatSwing.TryPickTarget(position, forward, candidateScratch, config.NeedleReach + config.BatReachSlack, config.NeedleHalfAngleDegrees, out PlayerId target, MaxVerticalReach);
 
             bool applied = referee.ResolveInject(injectId, target, out byte eye);
             Vector3 point = position + Vector3.up + forward;
@@ -566,20 +581,20 @@ namespace Scrubble.Gameplay
             SabotageDenial denial = referee.TryChop(chopper, now, out int chopId);
             if (denial != SabotageDenial.None)
             {
-                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(0, denial, SabotageKind.Chainsaw, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
 
-            forward.y = 0f;
-            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
+            forward = SanitizeForward(forward);
 
             candidateScratch.Clear();
             foreach (PlayerId player in machine.Players)
             {
-                if (player != chopper && machine.IsGuesser(player) && world.TryGetPlayerPosition(player, out Vector3 other))
+                if (player != chopper && machine.IsGuesser(player) && !referee.IsShrunk(player, now) && !referee.IsLegsCut(player, now)
+                    && !referee.Ledger.IsShrinkImmune(player, now) && world.TryGetPlayerPosition(player, out Vector3 other))
                     candidateScratch.Add(new BatSwing.Candidate(player, other));
             }
-            BatSwing.TryPickTarget(position, forward, candidateScratch, config.ChainsawReach + config.BatReachSlack, config.ChainsawHalfAngleDegrees, out PlayerId target);
+            BatSwing.TryPickTarget(position, forward, candidateScratch, config.ChainsawReach + config.BatReachSlack, config.ChainsawHalfAngleDegrees, out PlayerId target, MaxVerticalReach);
 
             bool applied = referee.ResolveChop(chopId, target, now, out bool outOfFuel, out _);
             Vector3 point = position + Vector3.up + forward;
@@ -606,7 +621,7 @@ namespace Scrubble.Gameplay
 
             SabotageDenial denial = referee.TryUseSerum(player);
             if (denial != SabotageDenial.None)
-                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(0, denial, SabotageKind.Serum, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.Server)]
@@ -616,15 +631,17 @@ namespace Scrubble.Gameplay
             if (referee == null || !TryGetPlayerId(sender, out PlayerId carrier) || !world.TryGetPlayerPosition(carrier, out Vector3 position))
                 return;
 
-            // The nearest player still guessing within reach (a little slack: the host sees others slightly behind).
+            // The nearest uncarried player still guessing within reach (a little slack: the host sees others slightly behind).
             float reach = config.GrabReach + 0.75f;
             float best = reach * reach;
             PlayerId target = default;
             foreach (PlayerId player in machine.Players)
             {
-                if (player == carrier || !machine.IsGuesser(player) || !world.TryGetPlayerPosition(player, out Vector3 other))
+                if (player == carrier || !machine.IsGuesser(player) || referee.IsCarried(player) || !world.TryGetPlayerPosition(player, out Vector3 other))
                     continue;
                 Vector3 offset = other - position;
+                if (Mathf.Abs(offset.y) > MaxVerticalReach)
+                    continue;
                 offset.y = 0f;
                 if (offset.sqrMagnitude <= best)
                 {
@@ -634,14 +651,11 @@ namespace Scrubble.Gameplay
             }
 
             if (!target.IsValid)
-            {
-                DeniedRpc(0, SabotageDenial.NoAmmo, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
-            }
 
             SabotageDenial denial = referee.TryGrab(carrier, target);
             if (denial != SabotageDenial.None)
-                DeniedRpc(0, denial, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                DeniedRpc(0, denial, SabotageKind.Serum, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.Server)]
@@ -650,9 +664,7 @@ namespace Scrubble.Gameplay
             if (referee == null || !TryGetPlayerId(rpcParams.Receive.SenderClientId, out PlayerId carrier) || !referee.IsCarrying(carrier))
                 return;
 
-            forward.y = 0f;
-            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
-            pendingThrow = forward;
+            pendingThrow = SanitizeForward(forward);
             referee.Release(carrier, thrown: true, out _);
         }
 
@@ -683,6 +695,8 @@ namespace Scrubble.Gameplay
             // A little slack: the host sees other players' avatars slightly behind where they are.
             float reach = config.PickupRadius + 0.75f;
             Vector3 offset = position - pickup.Position;
+            if (Mathf.Abs(offset.y) > MaxVerticalReach)
+                return;
             offset.y = 0f;
             if (offset.sqrMagnitude > reach * reach)
                 return;
@@ -695,6 +709,8 @@ namespace Scrubble.Gameplay
             pickup.ExpiresAt = 0d;
             pickups[slot] = pickup;
             trickle.Free(slot); // A taken item is replaced only by the trickle: a later item in some free slot.
+            if (kind == PickupKind.Chainsaw)
+                SyncChainsawHolders(); // Block the chainsaw slot right away before UpdateTrickle runs this frame.
         }
 
         // ---------- Broadcasts (host → peers) ----------
@@ -718,7 +734,7 @@ namespace Scrubble.Gameplay
         private void ThrownRpc(PlayerThrown thrown) => PlayerThrownEvent?.Invoke(thrown);
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
-        private void DeniedRpc(ushort requestId, SabotageDenial denial, RpcParams rpcParams) => ThrowDenied?.Invoke(requestId, denial);
+        private void DeniedRpc(ushort requestId, SabotageDenial denial, SabotageKind kind, RpcParams rpcParams) => ThrowDenied?.Invoke(requestId, denial, kind);
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         private void AmmoRpc(NetSabotageAmmo ammo, RpcParams rpcParams)
@@ -769,7 +785,7 @@ namespace Scrubble.Gameplay
             referee.ConfusionChanged += HandleConfusionChanged;
             referee.ShrinkChanged += HandleShrinkChanged;
             machine.PhaseChanged += HandlePhaseChanged;
-            machine.RosterChanged += MarkAllDirty;
+            machine.RosterChanged += HandleRosterChanged;
             machine.SettingsChanged += RefreshPickupAvailability;
             machine.PlayerGuessed += HandlePlayerGuessed;
 
@@ -785,7 +801,7 @@ namespace Scrubble.Gameplay
             trickle = new PickupTrickle(weights, config.PickupSpawnIntervalSeconds, config.PickupLifetimeSeconds, config.MaxPickupsOnMap,
                 new System.Random(seed ^ 0x7121), config.PickupStartBurst);
             RefreshPickupAvailability();
-            MarkAllDirty();
+            HandleRosterChanged();
         }
 
         private void HandlePhaseChanged()
@@ -1059,6 +1075,8 @@ namespace Scrubble.Gameplay
 
         private void HandlePlayerGuessed(PlayerId player, int points)
         {
+            // A carried guesser who just guessed becomes a saboteur and must be released immediately.
+            referee.ReleaseIfCarried(player);
             if (machine.Phase == MatchPhase.Drawing && referee.PickupsActive && !trickle.Active)
                 trickle.Start(ServerTime);
         }
@@ -1182,7 +1200,7 @@ namespace Scrubble.Gameplay
         /// <summary>Keeps the replicated "has drunk the serum" list in step with the ledger.</summary>
         private void UpdateSerumList(PlayerId player)
         {
-            bool active = referee.Ledger.IsSerumActive(player);
+            bool active = machine != null && machine.IsPlayer(player) && referee.Ledger.IsSerumActive(player);
             int index = -1;
             for (int i = 0; i < serumUsers.Count; i++)
             {
@@ -1232,10 +1250,29 @@ namespace Scrubble.Gameplay
             UpdateSerumList(player);
         }
 
-        private void MarkAllDirty()
+        private void HandleRosterChanged()
         {
+            // Clean up any player who left the match before marking current players dirty.
+            dirtyScratch.Clear();
+            foreach (PlayerId existing in knownPlayers)
+            {
+                if (!machine.IsPlayer(existing))
+                    dirtyScratch.Add(existing);
+            }
+            foreach (PlayerId departed in dirtyScratch)
+            {
+                knownPlayers.Remove(departed);
+                referee.RemovePlayer(departed);
+                UpdateSerumList(departed);
+            }
+            if (dirtyScratch.Count > 0)
+                SyncChainsawHolders();
+
             foreach (PlayerId player in machine.Players)
+            {
+                knownPlayers.Add(player);
                 dirtyAmmo.Add(player);
+            }
         }
 
         private void FlushAmmo()

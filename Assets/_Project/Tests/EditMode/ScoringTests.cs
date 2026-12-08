@@ -164,6 +164,23 @@ namespace Scrubble.Tests
         }
 
         [Test]
+        public void GuesserLeavingAfterGuessing_PreservesDrawerShare()
+        {
+            Advance(25); // 75% time left -> Ann gets 300 (250 + 50 first bonus)
+            machine.SubmitGuess(Ann, "rocket");
+            int annPoints = machine.ScoreOf(Ann);
+            machine.RemovePlayer(Ann);
+
+            Advance(25); // 50% time left -> Bob gets 200
+            machine.SubmitGuess(Bob, "rocket");
+            int bobPoints = machine.ScoreOf(Bob);
+
+            Assert.AreEqual(MatchPhase.TurnResults, machine.Phase);
+            Assert.AreEqual((annPoints + bobPoints) / 2, machine.ScoreOf(Host),
+                "Drawer must keep their half of a departed guesser's turn points.");
+        }
+
+        [Test]
         public void ScoresReset_WhenANewMatchStarts()
         {
             machine.SubmitGuess(Ann, "rocket");

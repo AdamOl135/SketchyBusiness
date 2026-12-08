@@ -114,6 +114,8 @@ namespace Scrubble.World
 
             carried = false;
             velocity = Vector3.zero;
+            tumbleElapsed = tumbleTotal;
+            slideRemaining = 0f;
             controller.enabled = true;
         }
 
@@ -166,7 +168,7 @@ namespace Scrubble.World
             bool tumbling = IsTumbling;
             if (tumbling)
                 tumbleElapsed += deltaTime;
-            bool acceptInput = !Locked && !TextInputFocus.IsTyping && !tumbling && !launching;
+            bool acceptInput = !Locked && !TextInputFocus.GameplayPaused && !tumbling && !launching;
             bool canMove = acceptInput && !Rooted;
 
             Vector2 input = canMove ? Vector2.ClampMagnitude(InputScramble.Move(moveAction.action.ReadValue<Vector2>()), 1f) : Vector2.zero;

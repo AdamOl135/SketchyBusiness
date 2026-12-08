@@ -29,7 +29,9 @@ namespace Scrubble.Networking
         /// <summary>The host closed the session or dropped while we were connected.</summary>
         HostLeft,
         /// <summary>The host disconnected us with an explicit reason (see <see cref="DisconnectReasons"/>).</summary>
-        DisconnectedByHost
+        DisconnectedByHost,
+        /// <summary>The session dropped unexpectedly after connecting (e.g. host transport error).</summary>
+        Disconnected
     }
 
     /// <summary>A connected player as seen by every peer.</summary>

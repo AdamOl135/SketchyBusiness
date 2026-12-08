@@ -219,6 +219,8 @@ namespace Scrubble.UI
 
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
+                if (ConfirmDialog.IsOpen || ConfirmDialog.ClosedThisFrame || ListPickerPopup.ClosedThisFrame)
+                    return;
                 if (picker.IsOpen)
                     picker.Close();
                 else if (confirmRoot.activeSelf)

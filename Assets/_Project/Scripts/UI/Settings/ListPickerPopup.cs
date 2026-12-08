@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Scrubble.UI
@@ -14,6 +15,11 @@ namespace Scrubble.UI
     /// </summary>
     public sealed class ListPickerPopup : MonoBehaviour
     {
+        private static readonly List<ListPickerPopup> openPopups = new();
+        private static int closedFrame = -1;
+
+        public static bool AnyOpen => openPopups.Count > 0;
+        public static bool ClosedThisFrame => closedFrame == Time.frameCount;
         // Shared with the scene builder, which sizes the template item and the frame around the list with them.
         public const float ItemHeight = 52f;
         public const float ItemSpacing = 4f;
@@ -49,7 +55,20 @@ namespace Scrubble.UI
 
         private void Awake() => blocker.onClick.AddListener(() => Close());
 
-        private void OnDisable() => open = false;
+        private void OnDisable()
+        {
+            open = false;
+            openPopups.Remove(this);
+        }
+
+        private void Update()
+        {
+            if (!open || openPopups.Count == 0 || openPopups[openPopups.Count - 1] != this)
+                return;
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                Close();
+        }
 
         /// <summary>Opens the list under <paramref name="anchor"/> (above it when there is no room below) with <paramref name="selected"/> highlighted.</summary>
         public void Show(Selectable owner, RectTransform anchor, IReadOnlyList<string> labels, int selected, Action<int> onPicked)
@@ -59,6 +78,8 @@ namespace Scrubble.UI
 
             gameObject.SetActive(true);
             open = true;
+            if (!openPopups.Contains(this))
+                openPopups.Add(this);
             opener = owner;
             picked = onPicked;
             selected = Mathf.Clamp(selected, 0, labels.Count - 1);
@@ -84,7 +105,7 @@ namespace Scrubble.UI
             scroll.verticalNormalizedPosition = 1f;
             Canvas.ForceUpdateCanvases();
             SettingFocus.ScrollIntoView((RectTransform)items[selected].Button.transform);
-            focusRoot.Configure(items[selected].Button, blocker, 32, true);
+            focusRoot.Configure(items[selected].Button, blocker, 37, true);
         }
 
         /// <summary>Closes the list without choosing anything; the controller's selection goes back to the control that opened it.</summary>
@@ -93,6 +114,8 @@ namespace Scrubble.UI
             if (!open)
                 return;
             open = false;
+            openPopups.Remove(this);
+            closedFrame = Time.frameCount;
             Selectable back = opener;
             opener = null;
             picked = null;

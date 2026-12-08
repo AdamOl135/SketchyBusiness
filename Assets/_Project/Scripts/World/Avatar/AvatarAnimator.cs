@@ -29,6 +29,7 @@ namespace Scrubble.World
         private float carryBlend;
         private bool carrying;
         private bool heldDown;
+        private float carryFlailTime;
         private EmoteKind emoteKind;
         private float emoteElapsed = 999f;
         private float tumbleElapsed = 999f;
@@ -127,7 +128,10 @@ namespace Scrubble.World
         public void SetCarriedHold(bool value)
         {
             if (value && !heldDown)
+            {
                 tumbleDirection = transform.right;
+                carryFlailTime = 0f;
+            }
             heldDown = value;
         }
 
@@ -154,8 +158,10 @@ namespace Scrubble.World
             if (previousVertical < -3f && verticalSpeed > -0.5f)
                 squashTimer = config.LandingSquashSeconds;
 
-            float walk = Mathf.Clamp01(horizontalSpeed / Mathf.Max(0.01f, config.WalkSpeed));
-            phase += horizontalSpeed * deltaTime * config.StrideFrequency * Mathf.PI * 2f;
+            bool tumbling = tumbleElapsed < tumbleTotal;
+            float walk = heldDown || tumbling ? 0f : Mathf.Clamp01(horizontalSpeed / Mathf.Max(0.01f, config.WalkSpeed));
+            if (!heldDown && !tumbling)
+                phase += horizontalSpeed * deltaTime * config.StrideFrequency * Mathf.PI * 2f;
 
             // A foot lands whenever its lift ends (the lift is the positive half of cos(phase)): one footstep each half stride.
             int stepIndex = Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / Mathf.PI);
@@ -163,7 +169,7 @@ namespace Scrubble.World
             {
                 lastStepIndex = stepIndex;
                 // Every second landing only: half the rate of the feet.
-                if ((stepIndex & 1) == 0 && !legsCut && walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
+                if ((stepIndex & 1) == 0 && !legsCut && !heldDown && !tumbling && walk > 0.35f && Mathf.Abs(verticalSpeed) < 1f && SfxPlayer.Instance != null)
                     SfxPlayer.Instance.PlayAt(Sfx.Footstep, transform.position, FootstepVolume * (0.7f + 0.3f * walk));
             }
 
@@ -294,9 +300,13 @@ namespace Scrubble.World
         private void ApplyTumble(float deltaTime)
         {
             float blend;
+            float flailTime;
             if (heldDown)
             {
                 blend = 1f; // Carried: lying flat for as long as we are held.
+                carryFlailTime += deltaTime;
+                flailTime = carryFlailTime;
+                tumbleDirection = transform.right;
             }
             else
             {
@@ -307,16 +317,17 @@ namespace Scrubble.World
                 blend = TumbleCurve.Blend(tumbleElapsed, tumbleTotal);
                 if (blend <= 0f)
                     return;
+                flailTime = tumbleElapsed;
             }
 
             // Fall over towards the knock direction, pivoting about the feet; the arms flop around while down.
             Vector3 axis = Vector3.Cross(Vector3.up, tumbleDirection);
             rig.Body.rotation = Quaternion.AngleAxis(blend * config.TumbleFallDegrees, axis) * rig.Body.rotation;
-            rig.Body.position += Vector3.up * (blend * config.TumbleLift);
-            float flail = Mathf.Sin(tumbleElapsed * 11f) * blend * 55f;
+            rig.Body.localPosition += Vector3.up * (blend * config.TumbleLift);
+            float flail = Mathf.Sin(flailTime * 11f) * blend * 55f;
             rig.LeftArm.localRotation *= Quaternion.Euler(flail, 0f, blend * 35f);
             rig.RightArm.localRotation *= Quaternion.Euler(-flail, 0f, -blend * 35f);
-            rig.LeftFoot.localPosition += new Vector3(0f, Mathf.Max(0f, Mathf.Sin(tumbleElapsed * 9f)) * blend * 0.08f, 0f);
+            rig.LeftFoot.localPosition += new Vector3(0f, Mathf.Max(0f, Mathf.Sin(flailTime * 9f)) * blend * 0.08f, 0f);
         }
     }
 }

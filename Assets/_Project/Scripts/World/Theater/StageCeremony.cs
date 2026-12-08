@@ -23,24 +23,30 @@ namespace Scrubble.World
         private readonly List<(PlayerId, int)> scores = new();
         private NetworkSessionBehaviour session;
         private bool viewing;
-        private bool onStage;
+        private int stagedPlace = -1;
+        private bool checkedPodiumClear;
 
         private void OnEnable()
         {
             state.Changed += Refresh;
             roster.Changed += Refresh;
+            PlayerAvatar.LocalSpawned += HandleLocalSpawned;
         }
 
         private void OnDisable()
         {
             state.Changed -= Refresh;
             roster.Changed -= Refresh;
+            PlayerAvatar.LocalSpawned -= HandleLocalSpawned;
         }
 
         private void Start()
         {
             session = SessionServices.Instance != null ? SessionServices.Instance.Session : null;
+            Refresh();
         }
+
+        private void HandleLocalSpawned(PlayerAvatar _) => Refresh();
 
         /// <summary>The winners' podium stands from the end of the game until the next lobby.</summary>
         public static bool ShowsPodium(bool matchActive, MatchPhase phase) => matchActive && phase == MatchPhase.GameOver;
@@ -48,7 +54,9 @@ namespace Scrubble.World
         private void Refresh()
         {
             bool gameOver = ShowsPodium(state.IsActive, state.Phase);
-            bool podiumAppeared = ShowPodium(gameOver);
+            ShowPodium(gameOver);
+            if (!gameOver)
+                checkedPodiumClear = false;
 
             if (gameOver && !viewing)
             {
@@ -66,26 +74,30 @@ namespace Scrubble.World
                 return;
 
             int place = gameOver ? PlaceOf(session.LocalPlayerId) : -1;
-            if (place < 0 && podiumAppeared && IsOnPodium(local.transform.position))
+            if (gameOver && place < 0 && !checkedPodiumClear)
             {
-                // Someone was standing where the podium rises: back to the audience instead of inside a block.
-                SpawnArea audience = maps.Current.SpawnArea;
-                local.Motor.Teleport(audience.RandomPoint(), audience.FacingYaw);
+                checkedPodiumClear = true;
+                if (maps.Current.WinnersPodium != null && IsOnPodium(local.transform.position))
+                {
+                    // Someone was standing where the podium rises (or spawned into it): back to the audience instead of inside a block.
+                    SpawnArea audience = maps.Current.SpawnArea;
+                    local.Motor.Teleport(audience.RandomPoint(), audience.FacingYaw);
+                }
             }
 
-            if (place >= 0 && !onStage)
+            if (place >= 0 && place != stagedPlace)
             {
                 TeleportZone spot = maps.Current.StagePlaces[place];
                 local.Motor.Teleport(spot.Position, spot.FacingYaw);
                 local.Motor.Locked = true;
-                onStage = true;
+                stagedPlace = place;
             }
-            else if (place < 0 && onStage)
+            else if (place < 0 && stagedPlace >= 0)
             {
                 local.Motor.Locked = false;
                 SpawnArea spawnArea = maps.Current.SpawnArea;
                 local.Motor.Teleport(spawnArea.RandomPoint(), spawnArea.FacingYaw);
-                onStage = false;
+                stagedPlace = -1;
             }
         }
 

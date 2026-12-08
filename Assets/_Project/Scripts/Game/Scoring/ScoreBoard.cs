@@ -25,6 +25,8 @@ namespace Scrubble.Game
         private readonly Dictionary<PlayerId, int> turnPoints = new();
         /// <summary>Mission rewards this turn (counted in the points but not in the drawer's share).</summary>
         private readonly Dictionary<PlayerId, int> bonusPoints = new();
+        /// <summary>Guess points earned this turn by players who left before turn end (preserved for the drawer's share).</summary>
+        private int departedTurnGuessPoints;
 
         public int TotalOf(PlayerId player) => totals.TryGetValue(player, out int total) ? total : 0;
 
@@ -38,6 +40,12 @@ namespace Scrubble.Game
 
         public void Remove(PlayerId player)
         {
+            if (turnPoints.TryGetValue(player, out int points))
+            {
+                int bonus = bonusPoints.TryGetValue(player, out int b) ? b : 0;
+                if (points > bonus)
+                    departedTurnGuessPoints += points - bonus;
+            }
             totals.Remove(player);
             turnPoints.Remove(player);
             bonusPoints.Remove(player);
@@ -50,12 +58,14 @@ namespace Scrubble.Game
                 totals[player] = 0;
             turnPoints.Clear();
             bonusPoints.Clear();
+            departedTurnGuessPoints = 0;
         }
 
         public void BeginTurn()
         {
             turnPoints.Clear();
             bonusPoints.Clear();
+            departedTurnGuessPoints = 0;
         }
 
         public void Award(PlayerId player, int points)
@@ -80,7 +90,7 @@ namespace Scrubble.Game
         /// <summary>Sum of this turn's guessing points, excluding one player (the drawer). Mission bonuses do not count.</summary>
         public int TurnTotalExcluding(PlayerId excluded)
         {
-            int sum = 0;
+            int sum = departedTurnGuessPoints;
             foreach (KeyValuePair<PlayerId, int> entry in turnPoints)
             {
                 if (entry.Key != excluded)

@@ -309,7 +309,7 @@ namespace Scrubble.EditorTools
             template.gameObject.SetActive(false);
 
             var popup = catcher.gameObject.AddComponent<ListPickerPopup>();
-            AddFocusRoot(catcher.gameObject, 32, modal: true, cancel: blocker);
+            AddFocusRoot(catcher.gameObject, 37, modal: true, cancel: blocker);
             Wire(popup, ("style", style), ("blocker", blocker), ("panel", frame.rectTransform), ("scroll", scroll), ("itemTemplate", template),
                 ("focusRoot", catcher.GetComponent<FocusRoot>()));
             catcher.gameObject.SetActive(false);

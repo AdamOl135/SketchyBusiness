@@ -1,3 +1,4 @@
+using Scrubble.Core;
 using Scrubble.Game;
 using Scrubble.Gameplay;
 using Scrubble.Networking;
@@ -27,6 +28,7 @@ namespace Scrubble.UI
             state.Changed += Redraw;
             roster.Changed += Redraw;
             words.Changed += Redraw;
+            Loc.LanguageChanged += Redraw;
         }
 
         private void OnDisable()
@@ -34,6 +36,7 @@ namespace Scrubble.UI
             state.Changed -= Redraw;
             roster.Changed -= Redraw;
             words.Changed -= Redraw;
+            Loc.LanguageChanged -= Redraw;
         }
 
         private void Start()

@@ -1,6 +1,7 @@
 using System;
 using Scrubble.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Scrubble.Drawing
@@ -112,6 +113,13 @@ namespace Scrubble.Drawing
             if (!inputEnabled)
                 return;
 
+            if (TextInputFocus.GameplayPaused)
+            {
+                EndStroke();
+                subFrameSamples.Clear();
+                return;
+            }
+
             float now = Time.unscaledTime;
             bool gamepad = gamepadCursor != null && gamepadCursor.InUse;
             Vector2 screenPosition = InputScramble.Pointer(gamepad ? gamepadCursor.Position : pointAction.action.ReadValue<Vector2>());
@@ -120,27 +128,31 @@ namespace Scrubble.Drawing
             {
                 if (drawAction.action.WasPressedThisFrame())
                 {
-                    // The stroke starts where the button went down (the first position reported with it), not where the mouse is by now.
-                    int firstFollowing = 0;
-                    Vector2 pressedAt = screenPosition;
-                    if (!gamepad && subFrameSamples.Count > 0)
+                    bool overUi = !gamepad && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                    if (!overUi)
                     {
-                        pressedAt = InputScramble.Pointer(subFrameSamples[0]);
-                        firstFollowing = 1;
-                    }
-
-                    if (view.TryGetNormalizedPoint(pressedAt, false, out Vector2 start))
-                    {
-                        if (tools.Tool == DrawTool.Fill)
+                        // The stroke starts where the button went down (the first position reported with it), not where the mouse is by now.
+                        int firstFollowing = 0;
+                        Vector2 pressedAt = screenPosition;
+                        if (!gamepad && subFrameSamples.Count > 0)
                         {
-                            PourFill(start);
+                            pressedAt = InputScramble.Pointer(subFrameSamples[0]);
+                            firstFollowing = 1;
                         }
-                        else
+
+                        if (view.TryGetNormalizedPoint(pressedAt, false, out Vector2 start))
                         {
-                            BeginStroke(start, now);
-                            if (!gamepad)
-                                AddSamples(firstFollowing, now);
-                            AddPoint(screenPosition, now);
+                            if (tools.Tool == DrawTool.Fill)
+                            {
+                                PourFill(start);
+                            }
+                            else
+                            {
+                                BeginStroke(start, now);
+                                if (!gamepad)
+                                    AddSamples(firstFollowing, now);
+                                AddPoint(screenPosition, now);
+                            }
                         }
                     }
                 }
@@ -167,7 +179,7 @@ namespace Scrubble.Drawing
         // is the one after that same event, so these are exactly the positions passed while the button was held.
         private void HandlePointerMoved(InputAction.CallbackContext context)
         {
-            if (!inputEnabled || subFrameSamples.Count >= MaxSubFrameSamples)
+            if (!inputEnabled || TextInputFocus.GameplayPaused || subFrameSamples.Count >= MaxSubFrameSamples)
                 return;
             if (context.control.device is Mouse mouse && mouse.leftButton.isPressed)
                 subFrameSamples.Add(context.ReadValue<Vector2>());
@@ -240,25 +252,25 @@ namespace Scrubble.Drawing
 
         private void HandleToggleEraser(InputAction.CallbackContext _)
         {
-            if (inputEnabled && !TextInputFocus.IsTyping)
+            if (inputEnabled && !TextInputFocus.GameplayPaused)
                 tools.ToggleEraser();
         }
 
         private void HandleToggleFill(InputAction.CallbackContext _)
         {
-            if (inputEnabled && !TextInputFocus.IsTyping)
+            if (inputEnabled && !TextInputFocus.GameplayPaused)
                 tools.ToggleFill();
         }
 
         private void HandleSizeUp(InputAction.CallbackContext _)
         {
-            if (inputEnabled && !TextInputFocus.IsTyping)
+            if (inputEnabled && !TextInputFocus.GameplayPaused)
                 tools.StepSize(1);
         }
 
         private void HandleSizeDown(InputAction.CallbackContext _)
         {
-            if (inputEnabled && !TextInputFocus.IsTyping)
+            if (inputEnabled && !TextInputFocus.GameplayPaused)
                 tools.StepSize(-1);
         }
     }
