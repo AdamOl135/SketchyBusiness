@@ -1,6 +1,6 @@
-# Contributing to Scrubble With Friends
+# Contributing to Sketchy Business
 
-Thanks for your interest in contributing! **Scrubble With Friends** is free and open-source software licensed under the [GNU General Public License v3.0](LICENSE).
+Thanks for your interest in contributing! **Sketchy Business** is free and open-source software licensed under the [GNU General Public License v3.0](LICENSE).
 
 ## Requirements
 
@@ -12,7 +12,7 @@ Thanks for your interest in contributing! **Scrubble With Friends** is free and 
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/AdamOl135/ScrubbleWithFriends.git
+   git clone https://github.com/AdamOl135/SketchyBusiness.git
    ```
 2. Open the project folder in Unity Hub using **Unity `6000.6.4f1`**.
 3. Open `Assets/_Project/Scenes/Bootstrap.unity` and press **Play**.

@@ -19,10 +19,10 @@ What you expected to happen instead.
 
 ## Environment
 - OS: (e.g. Windows 11)
-- Build or commit: (e.g. `ScrubbleWithFriends-93.zip` or commit SHA)
+- Build or commit: (e.g. `SketchyBusiness-94.zip` or commit SHA)
 - Players in lobby: (1 / 2 / 4+)
 - Map: (Grand Theater / Sci-Fi Hangar / Colonial Ship / Village Green)
 - Input: (Keyboard & Mouse / Gamepad)
 
 ## Logs or screenshots
-Attach screenshots or relevant lines from `%USERPROFILE%\AppData\LocalLow\DefaultCompany\ScrubbleWithFriends\Player.log` if available.
+Attach screenshots or relevant lines from `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Sketchy Business\Player.log` if available.

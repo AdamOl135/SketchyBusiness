@@ -287,7 +287,7 @@ namespace Scrubble.EditorTools
         {
             // Unfocused clients (MPPM players, a second build window) must keep networking and rendering.
             UnityEditor.PlayerSettings.runInBackground = true;
-            UnityEditor.PlayerSettings.productName = "Scrubble With Friends";
+            UnityEditor.PlayerSettings.productName = "Sketchy Business";
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
         }
 

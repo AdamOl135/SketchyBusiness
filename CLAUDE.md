@@ -1,4 +1,4 @@
-# Scrubble With Friends: handover for agents
+# Sketchy Business: handover for agents
 
 Read this first. It records everything the owner ("the user") has decided and asked for in chat, how they want the work run, how the
 project is built and tested, and where things stand. `README.md` documents the features and the folder layout; this file documents the
@@ -8,7 +8,7 @@ decisions, the working rules and the gotchas that are not obvious from the code.
 
 A free and open-source (GPL-3.0) multiplayer drawing-and-guessing game (Skribbl.io style), played in a 3D world. Unity **6000.6.4f1**, URP (Forward+),
 Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6, Input System, Unity Localization, TextMeshPro, Windows primary target
-(full gamepad support). Project folder: `D:\Scrubble_Game\ScrubbleWithFriends`, GitHub remote `AdamOl135/ScrubbleWithFriends`. Copyright holders: Adam Oroszi and Tobija Sachse.
+(full gamepad support). Project folder: `D:\Scrubble_Game\ScrubbleWithFriends`, GitHub remote `AdamOl135/SketchyBusiness`. Copyright holders: Adam Oroszi and Tobija Sachse.
 
 - One player (the **drawer**) draws a secret word on a big in-world screen (a 4:3 canvas); everyone else walks around as an egg-shaped
   "mecha-chameleon" avatar, chats and guesses. Correct guesses score 100-300 points by time left (+50 for the first guess); the drawer earns 50%
@@ -25,9 +25,9 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - The user works in **strict phases / iterations**. Never build ahead of what was asked. For anything non-trivial: **ask a batch of questions with
   recommended defaults first, then present a plan and wait for approval**, then implement. The user often says "ask any questions you have".
   They answer through multiple-choice cards, and "you can make different phases if it's too much at once" is an invitation to split the work.
-- After **every new implementation** (every feature/gameplay change or phase): run the tests, play-check, **build a player, zip it locally to `Builds/ScrubbleWithFriends-<N>.zip`, delete all previous `ScrubbleWithFriends-*.zip` files,
+- After **every new implementation** (every feature/gameplay change or phase): run the tests, play-check, **build a player, zip it locally to `Builds/SketchyBusiness-<N>.zip`, delete all previous `*.zip` build files,
   commit locally** (also recorded in `AGENTS.md`). Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
-  number counts up (`-91.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
+  number counts up (`-94.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
 - **Open-source GPL-3.0, no proprietary store SDKs.** Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic so alternative open relays can plug in later.

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-We want **Scrubble With Friends** to be a welcoming, respectful open-source community for players, artists, translators, and developers of all skill levels.
+We want **Sketchy Business** to be a welcoming, respectful open-source community for players, artists, translators, and developers of all skill levels.
 
 ## Expected Behavior
 
@@ -18,4 +18,4 @@ We want **Scrubble With Friends** to be a welcoming, respectful open-source comm
 
 ## Reporting Issues
 
-If you experience or witness behavior that violates these guidelines, please open a private message or report it to the repository maintainers via GitHub (`AdamOl135/ScrubbleWithFriends`). Maintainers may remove comments, lock threads, or ban repeat offenders to keep the project healthy and welcoming.
+If you experience or witness behavior that violates these guidelines, please open a private message or report it to the repository maintainers via GitHub (`AdamOl135/SketchyBusiness`). Maintainers may remove comments, lock threads, or ban repeat offenders to keep the project healthy and welcoming.

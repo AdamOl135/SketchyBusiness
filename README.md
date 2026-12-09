@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="media/logo.png" alt="Scrubble With Friends" width="440" />
+  <img src="media/logo.png" alt="Sketchy Business" width="440" />
 </p>
 
 <p align="center">
@@ -15,14 +15,14 @@
 </p>
 
 <p align="center">
-  <img src="media/hero.jpg" alt="Scrubble With Friends stage showcase" width="100%" />
+  <img src="media/hero.jpg" alt="Sketchy Business stage showcase" width="100%" />
 </p>
 
 ---
 
 ## About the Game
 
-**Scrubble With Friends** takes the classic drawing-and-guessing party game into a 3D arena for **2 to 12 players**. One player steps up to the stage podium and draws the secret word on a giant 4:3 screen while everyone else walks around the arena and types guesses.
+**Sketchy Business** takes the classic drawing-and-guessing party game into a 3D arena for **2 to 12 players**. One player steps up to the stage podium and draws the secret word on a giant 4:3 screen while everyone else walks around the arena and types guesses.
 
 The twist: **the moment you guess the word correctly, you become a Saboteur for the rest of the turn.** Grab pickups spawning across the floor and mess with everyone still trying to guess using chainsaws, baseball bats, tomatoes, poop stink clouds, strength serums, neck bombs, sleep needles, and confusion potions.
 
@@ -115,14 +115,14 @@ Only players who have already guessed the word can pick up items (`E` to pick up
 
 ## Playing With Friends
 
-Scrubble With Friends uses direct peer-hosted connections with no central servers:
+Sketchy Business uses direct peer-hosted connections with no central servers:
 
 - **Same Wi-Fi / LAN:** Click **Host Game**. Other players on the same network see the lobby automatically under **Games on your network** and click to join.
 - **Over the Internet:** Either forward **UDP port `7777`** on the host's router (enter your public IP in the lobby address box to generate a shareable join code) or use any free virtual LAN tool such as **Tailscale**, **ZeroTier**, or **Radmin VPN**.
 - **Command-line flags (builds):**
   ```powershell
-  ScrubbleWithFriends.exe -name Alice -host
-  ScrubbleWithFriends.exe -name Bob -join <join-code-or-ip:port> -ready -screen-fullscreen 0
+  SketchyBusiness.exe -name Alice -host
+  SketchyBusiness.exe -name Bob -join <join-code-or-ip:port> -ready -screen-fullscreen 0
   ```
   Optional testing flags: `-color RRGGBB`, `-accessory N` (`0` = none, `1`-`8` = catalog order).
 
@@ -137,7 +137,7 @@ Scrubble With Friends uses direct peer-hosted connections with no central server
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/AdamOl135/ScrubbleWithFriends.git
+   git clone https://github.com/AdamOl135/SketchyBusiness.git
    ```
 2. Open the folder in **Unity `6000.6.4f1`**.
 3. Open `Assets/_Project/Scenes/Bootstrap.unity` and press **Play** (`Menu.unity` and `Game.unity` also bootstrap automatically).
@@ -156,7 +156,7 @@ After importing any of those packs, run **Tools > Scrubble > Build Scenes** (mis
 
 ### Local Player Builds
 
-When creating a local Windows build, output to `Builds/Phase<N>/ScrubbleWithFriends.exe` and zip the contents directly to `Builds/ScrubbleWithFriends-<N>.zip` (removing older zips). `Builds/` is git-ignored and never committed.
+When creating a local Windows build, output to `Builds/Phase<N>/SketchyBusiness.exe` and zip the contents directly to `Builds/SketchyBusiness-<N>.zip` (removing older zips). `Builds/` is git-ignored and never committed.
 
 ## Project Architecture
 

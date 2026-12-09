@@ -1,6 +1,6 @@
 # Third-Party Licenses and Asset Credits
 
-**Scrubble With Friends** is licensed under the [GNU General Public License v3.0](LICENSE) (Copyright (C) 2026 Adam Oroszi and Tobija Sachse).
+**Sketchy Business** is licensed under the [GNU General Public License v3.0](LICENSE) (Copyright (C) 2026 Adam Oroszi and Tobija Sachse).
 
 This repository also includes or references third-party fonts, models, audio clips, and Unity packages governed by their own licenses.
 
