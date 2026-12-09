@@ -12,4 +12,4 @@ After every new feature or gameplay implementation (not just major phases), fini
 4. Zip the contents of `Builds/Phase<N>/` directly at the zip root (no wrapping `Phase<N>/` folder) to `Builds/SketchyBusiness-<N>.zip`.
 5. Delete all older `Builds/*.zip` files so only the newest zip stays in `Builds/`.
 6. Never commit or push `Builds/` (it is git-ignored) and never `git add` untracked Asset Store packs (`Assets/Character_Cactus`, `Assets/RPGPP_LT`, `Assets/Nokobot`, `Assets/SciFi Warehouse Kit`, etc.).
-7. Revert Unity auto-touched noise files (`ProjectSettings/UnityConnectSettings.asset`, `ProjectSettings/ScriptableBuildPipeline.json`, `Assets/AddressableAssetsData/AddressableAssetSettings.asset`) if unchanged by your work, commit explicitly staged project files locally on `phase-6.5c`, and push only when the user asks.
+7. Revert Unity auto-touched noise files (`ProjectSettings/UnityConnectSettings.asset`, `ProjectSettings/ScriptableBuildPipeline.json`, `Assets/AddressableAssetsData/AddressableAssetSettings.asset`) if unchanged by your work, commit explicitly staged project files locally on `main`, and push only when the user asks.

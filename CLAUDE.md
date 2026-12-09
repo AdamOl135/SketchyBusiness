@@ -28,7 +28,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - After **every new implementation** (every feature/gameplay change or phase): run the tests, play-check, **build a player, zip it locally to `Builds/SketchyBusiness-<N>.zip`, delete all previous `*.zip` build files,
   commit locally** (also recorded in `AGENTS.md`). Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
   number counts up (`-94.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
-- **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
+- **Push only when the user says so** ("Yes, push main (no zips)"). Never force-push. Ask before pushing again each time.
 - **Open-source GPL-3.0, no proprietary store SDKs.** Keep identity abstract: game logic only knows `PlayerId` +
   display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic so alternative open relays can plug in later.
 - Small single-purpose scripts; tunables go in ScriptableObjects/inspector fields (`Config/*.asset`), not constants buried in code; game rules are pure C# in
@@ -43,7 +43,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 Phases: 1 foundation/drawing, 2 game loop over direct connection, 3 3D theater + avatars, 4 scoring + saboteur status, 5 sabotage effects, 6 art/audio/UI/settings/
 controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps), Open-Source GPL-3.0 release prep (no Steamworks SDK).
 
-Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
+Done and pushed on `main` (old `phase-1` .. `phase-6.5c` branches have been deleted; `main` is the single default branch):
 FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
 (chat, ship collision fixes, neck bomb, confusion potion), and the item trickle. 385 EditMode tests passed at that point; the suite has grown (414 after the chainsaw).
 
@@ -161,7 +161,7 @@ Run everything from `D:\Scrubble_Game\ScrubbleWithFriends`. Use forward slashes 
   `ProjectSettings/ScriptableBuildPipeline.json` and `Assets/AddressableAssetsData/AddressableAssetSettings.asset` on its own: revert them (`git checkout -- <files>`) before committing.
   Source files in this repo mix line endings; edit with exact-match replacements and avoid rewriting whole files. `ChatView`, `UiTheme` etc. read from assets that Unity may hold
   in memory: if an asset value edited on disk is not picked up, reimport it.
-- Git: stage explicit paths only (never `git add -A`); commit locally per iteration; the branch for all recent work is `phase-6.5c`.
+- Git: stage explicit paths only (never `git add -A`); commit locally per iteration; the single active branch is `main`.
 
 ## 8. Open-source release notes (GPL-3.0)
 

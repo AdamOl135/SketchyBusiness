@@ -30,7 +30,7 @@ Thanks for your interest in contributing! **Sketchy Business** is free and open-
 
 ## Submitting a Pull Request
 
-1. Create a feature branch from `phase-6.5c` (or `main` once synced).
+1. Create a feature branch from `main`.
 2. Keep changes focused and add EditMode unit tests for new rules or bug fixes.
 3. Verify zero compiler errors and a green EditMode test suite before opening your PR.
 4. Explain what changed, why, and how you tested it in your pull request description.
