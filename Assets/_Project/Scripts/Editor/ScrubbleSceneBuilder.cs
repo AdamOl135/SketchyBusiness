@@ -283,11 +283,41 @@ namespace Scrubble.EditorTools
             EditorSceneManager.SaveScene(scene);
         }
 
+        private const string HomeLogoPath = Root + "/Art/Textures/SketchyBusiness_Logo.png";
+        private const string AppIconPath = Root + "/Art/Textures/SketchyBusiness_Icon.png";
+
+        private static Sprite LoadHomeLogoSprite()
+        {
+            if (AssetImporter.GetAtPath(HomeLogoPath) is TextureImporter importer &&
+                (importer.textureType != TextureImporterType.Sprite || !importer.alphaIsTransparency))
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(HomeLogoPath);
+        }
+
         private static void ApplyProjectSettings()
         {
             // Unfocused clients (MPPM players, a second build window) must keep networking and rendering.
             UnityEditor.PlayerSettings.runInBackground = true;
             UnityEditor.PlayerSettings.productName = "Sketchy Business";
+            Texture2D appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath);
+            if (appIcon != null)
+            {
+                if (AssetImporter.GetAtPath(AppIconPath) is TextureImporter iconImporter &&
+                    (!iconImporter.alphaIsTransparency || iconImporter.mipmapEnabled))
+                {
+                    iconImporter.alphaIsTransparency = true;
+                    iconImporter.mipmapEnabled = false;
+                    iconImporter.SaveAndReimport();
+                    appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath);
+                }
+                UnityEditor.PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { appIcon }, IconKind.Any);
+            }
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
         }
 

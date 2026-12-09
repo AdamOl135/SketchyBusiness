@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="media/logo.png" alt="Sketchy Business" width="440" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="media/logo.png" />
+    <img src="media/logo.png" alt="Sketchy Business" width="520" />
+  </picture>
 </p>
 
 <p align="center">
@@ -187,7 +191,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and ou
 
 Created by **Adam Oroszi** and **Tobija Sachse**.
 
-See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [Assets/_Project/Art/ASSET-LICENSES.md](Assets/_Project/Art/ASSET-LICENSES.md) for full third-party asset and font credits (Kenney CC0 1.0, Madimi One SIL OFL 1.1, and optional Asset Store packs).
+See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [Assets/_Project/Art/ASSET-LICENSES.md](Assets/_Project/Art/ASSET-LICENSES.md) for full third-party asset and font credits (Kenney CC0 1.0, Madimi One SIL OFL 1.1, and optional Asset Store packs). Vector logo masters live in `media/brand/`.
 
 ## License
 

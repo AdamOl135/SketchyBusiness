@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Sketchy Business favicon</title>
+  <g id="symbol">
+    <path fill="#1B1030" d="M 44 16 H 212 A 28 28 0 0 1 240 44 V 212 A 28 28 0 0 1 212 240 H 44 A 28 28 0 0 1 16 212 V 44 A 28 28 0 0 1 44 16 Z"/>
+    <path fill="#F24C47" d="M 87.5 38 H 168.5 L 148 73.5 H 108 Z"/>
+    <path fill="#FFD23E" d="M 108 94 H 128 V 140 A 15 15 0 0 0 121 168.3 V 208.4 L 86.6 174 Z"/>
+    <path fill="#F0B429" d="M 128 94 H 148 L 169.4 174 L 135 208.4 V 168.3 A 15 15 0 0 0 128 140 Z"/>
+  </g>
+</svg>

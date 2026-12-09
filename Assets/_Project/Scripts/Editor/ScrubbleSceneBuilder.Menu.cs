@@ -43,16 +43,22 @@ namespace Scrubble.EditorTools
             homeCanvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f; // Sized by the screen height: the same 1080-high frame on every aspect ratio.
             Material homeMaterial = MadimiHomeMaterial(out TMP_FontAsset homeFont);
 
-            // The title, the logo placeholder, the five menu entries and the Discord text, placed as in the Figma frame.
+            // The title, the quadratic Nib & Tie logo, the five menu entries and the Discord text, placed as in the Figma frame.
             TMP_Text title = HomeText("Title", homeCanvas.transform, MatchText.GameTitle, 55f, TextAlignmentOptions.Top, homeFont, homeMaterial);
             TopLeft(title.rectTransform, HomeTitlePosition, HomeTitleSize);
 
-            Image logo = CreatePanel("Logo Placeholder", homeCanvas.transform, new Color32(0x1B, 0x5B, 0xD1, 255));
+            Sprite logoSprite = LoadHomeLogoSprite();
+            Image logo = CreatePanel("Logo", homeCanvas.transform, logoSprite != null ? Color.white : new Color32(0x1B, 0x5B, 0xD1, 255));
+            logo.sprite = logoSprite;
+            logo.preserveAspect = true;
             logo.raycastTarget = false;
             TopLeft(logo.rectTransform, HomeLogoPosition, new Vector2(HomeLogoSize, HomeLogoSize));
-            TMP_Text logoText = HomeText("Logo Text", logo.transform, MatchText.HomeLogo, 48f, TextAlignmentOptions.Center, homeFont, homeMaterial);
-            logoText.textWrappingMode = TextWrappingModes.NoWrap;
-            Stretch(logoText.rectTransform);
+            if (logoSprite == null)
+            {
+                TMP_Text logoText = HomeText("Logo Text", logo.transform, MatchText.HomeLogo, 48f, TextAlignmentOptions.Center, homeFont, homeMaterial);
+                logoText.textWrappingMode = TextWrappingModes.NoWrap;
+                Stretch(logoText.rectTransform);
+            }
 
             RectTransform homeItems = CreateRect("Home Items", homeCanvas.transform);
             Stretch(homeItems);
