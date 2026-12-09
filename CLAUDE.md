@@ -35,7 +35,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
   `Scrubble.Game` with explicit times so they are unit-testable. Match the surrounding code's comment density and naming.
 - **Never edit scripts while Play Mode is running** (domain reload breaks NGO sessions). Stop Play first.
 - Verify package/API facts instead of guessing. Report outcomes faithfully (failed tests, skipped steps, things not verified such as "not tested with real clients").
-- End every commit message with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` (use whatever attribution line the session instructs).
+- Do not add AI `Co-Authored-By:` trailers to commit messages (keep the GitHub Contributors list for human authors only).
 - Phase report format used so far: what changed, how to test, known limitations, what is not verified, then the next question (e.g. "push?").
 
 ## 3. Roadmap and status
