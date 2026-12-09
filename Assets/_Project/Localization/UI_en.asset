@@ -975,13 +975,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1311802611720199
-    m_Localized: '<b>Sound effects</b>
+    m_Localized: '<b>Scrubble With Friends</b>
+
+      Created by Adam Oroszi & Tobija Sachse
+
+      Licensed under GNU GPL-3.0
+
+
+      <b>Sound effects</b>
 
       Kenney Interface Sounds and Impact Sounds (CC0, kenney.nl)
 
       Bat swing whoosh by floraphonic
 
-      Further sounds supplied by the game''s creator
+      Further sounds supplied by the game''s creators
 
 
       <b>Font</b>
@@ -999,6 +1006,8 @@ MonoBehaviour:
       Hangar: Sci-Fi Construction Kit Modular by Sickhead Games
 
       Ship: Colonial Ship by Nokobot
+
+      Village: RPG Poly Pack - Lite
 
       (Unity Asset Store)
 

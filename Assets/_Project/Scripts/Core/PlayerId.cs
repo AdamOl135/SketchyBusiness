@@ -3,8 +3,8 @@ using System;
 namespace Scrubble.Core
 {
     /// <summary>
-    /// Platform-agnostic identifier for a player. Release builds will carry the SteamID here;
-    /// direct (dev) connections use a random value generated per launch.
+    /// Platform-agnostic identifier for a player. Direct connections use a random value generated
+    /// per launch; custom identity providers can supply any stable 64-bit id.
     /// </summary>
     [Serializable]
     public readonly struct PlayerId : IEquatable<PlayerId>

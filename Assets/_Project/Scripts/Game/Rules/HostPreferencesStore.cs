@@ -6,7 +6,7 @@ namespace Scrubble.Game
 {
     /// <summary>
     /// Remembers the host's last lobby settings and custom words in a local JSON file.
-    /// Steam Cloud can sync this file later; nothing here talks to a server.
+    /// Stored locally only; nothing here talks to a server.
     /// </summary>
     public static class HostPreferencesStore
     {

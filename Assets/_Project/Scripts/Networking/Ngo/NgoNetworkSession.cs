@@ -8,7 +8,7 @@ namespace Scrubble.Networking
 {
     /// <summary>
     /// <see cref="INetworkSession"/> on top of Netcode for GameObjects. The transport is supplied by a
-    /// <see cref="TransportConfiguratorBehaviour"/>, so this class stays the same for direct IP and Steam.
+    /// <see cref="TransportConfiguratorBehaviour"/>, so this class stays transport-agnostic.
     /// On the host it also runs connection approval: protocol version, player limit, bans,
     /// duplicate identities, and name sanitizing.
     /// </summary>

@@ -6,8 +6,8 @@ namespace Scrubble.Networking
 {
     /// <summary>
     /// Prepares <see cref="NetworkManager"/>'s transport before a session starts and owns the transport's
-    /// notion of a join code. Direct IP now (<see cref="DirectTransportConfigurator"/>); a Steam
-    /// configurator (lobby id as join code) plugs in here in Phase 6.
+    /// notion of a join code. Direct IP (<see cref="DirectTransportConfigurator"/>) is built in; custom
+    /// relay configurators can plug in here.
     /// </summary>
     public abstract class TransportConfiguratorBehaviour : MonoBehaviour
     {

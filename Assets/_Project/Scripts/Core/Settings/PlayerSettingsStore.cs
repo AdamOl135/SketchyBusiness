@@ -6,7 +6,7 @@ namespace Scrubble.Core
 {
     /// <summary>
     /// Loads and saves <see cref="PlayerSettings"/> as player-settings.json in the persistent data folder
-    /// (Steam Cloud can sync this file later; nothing here talks to a server). Read <see cref="Current"/> anywhere.
+    /// (local file only; nothing here talks to a server). Read <see cref="Current"/> anywhere.
     /// </summary>
     public static class PlayerSettingsStore
     {

@@ -6,9 +6,9 @@ decisions, the working rules and the gotchas that are not obvious from the code.
 
 ## 1. The game
 
-A multiplayer drawing-and-guessing game (Skribbl.io style) for **Steam**, played in a 3D world. Unity **6000.6.4f1**, URP (Forward+),
-Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6, Input System, Unity Localization, TextMeshPro, Windows only for v1
-(Steam Deck friendly). Project folder: `D:\Scrubble_Game\ScrubbleWithFriends`, GitHub remote `AdamOl135/ScrubbleWithFriends`.
+A free and open-source (GPL-3.0) multiplayer drawing-and-guessing game (Skribbl.io style), played in a 3D world. Unity **6000.6.4f1**, URP (Forward+),
+Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6, Input System, Unity Localization, TextMeshPro, Windows primary target
+(full gamepad support). Project folder: `D:\Scrubble_Game\ScrubbleWithFriends`, GitHub remote `AdamOl135/ScrubbleWithFriends`. Copyright holders: Adam Oroszi and Tobija Sachse.
 
 - One player (the **drawer**) draws a secret word on a big in-world screen (a 4:3 canvas); everyone else walks around as an egg-shaped
   "mecha-chameleon" avatar, chats and guesses. Correct guesses score 100-300 points by time left (+50 for the first guess); the drawer earns 50%
@@ -17,7 +17,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 - Rules are host-configurable in the lobby (rounds, draw time, word choices, hints, etc.); defaults 3 rounds / 80 s / pick 1 of 3 words / 2 letter hints.
   First or third person view is a HOST lobby rule; the drawer is always first person. Sabotage Normal / Low / Off is a host lobby setting.
 - Maps (host picks in the lobby, plus Random): **Theater**, **Sci-Fi Hangar**, **Colonial Ship**, **Village Green** (see section 6).
-- Languages: English and German (menus and texts; German word list / chat filter later); all player-facing text goes through Unity Localization (table "UI"). Language = `PlayerSettings.Language` (Gameplay page; empty = PC language; the Steam phase should use the Steam language as the first-launch guess instead). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
+- Languages: English and German (menus and texts; German word list / chat filter later); all player-facing text goes through Unity Localization (table "UI"). Language = `PlayerSettings.Language` (Gameplay page; empty = PC language). **Music**: one track, `Audio/Music/scrubble1.mp3` (supplied by the user, 2:45), looped through every scene by `World/Audio/MusicPlayer` (Bootstrap scene, next to `SfxPlayer`);
   loudness = its inspector `baseVolume` (0.6) x the Music slider in Settings, 2 s fade-in at start. To change the track, replace the file (or assign another clip on `MusicPlayer` in the Bootstrap scene / `AssignMusicTrack` in the builder); files dropped into `Audio/Music` import as streamed Vorbis (`MusicImportSettings`).
 
 ## 2. How the user wants the work run (standing rules)
@@ -29,8 +29,8 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
   commit locally** (also recorded in `AGENTS.md`). Zips are NEVER committed or pushed (`Builds/` is git-ignored; an earlier committed zip hit the Git LFS quota). Current labels: the zip
   number counts up (`-91.zip` is the latest); build folders are `Builds/Phase<N>/`. Zip the contents of `Builds/Phase<N>/` directly at the root of the zip.
 - **Push only when the user says so** ("Yes, push phase-6.5c (no zips)"). Never force-push. Ask before pushing again each time.
-- **No Steam code until the user says the Steam phase has started** (see section 8). Keep identity abstract: game logic only knows `PlayerId` +
-  display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic.
+- **Open-source GPL-3.0, no proprietary store SDKs.** Keep identity abstract: game logic only knows `PlayerId` +
+  display name, never an IP or an NGO client id; join code / session address stay abstract; host/join/disconnect stay transport-agnostic so alternative open relays can plug in later.
 - Small single-purpose scripts; tunables go in ScriptableObjects/inspector fields (`Config/*.asset`), not constants buried in code; game rules are pure C# in
   `Scrubble.Game` with explicit times so they are unit-testable. Match the surrounding code's comment density and naming.
 - **Never edit scripts while Play Mode is running** (domain reload breaks NGO sessions). Stop Play first.
@@ -41,7 +41,7 @@ Netcode for GameObjects 2.13.3 (NGO 3.x needs Unity 6000.7), Unity Transport 6.6
 ## 3. Roadmap and status
 
 Phases: 1 foundation/drawing, 2 game loop over direct connection, 3 3D theater + avatars, 4 scoring + saboteur status, 5 sabotage effects, 6 art/audio/UI/settings/
-controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps), **7 Steam integration (NOT started)**, 8 release prep.
+controller, 6.5a/b/c (movement+camera, sabotage overhaul, real graphics and maps), Open-Source GPL-3.0 release prep (no Steamworks SDK).
 
 Done and pushed on `phase-6.5c` (latest commit `45abb13`; branches phase-1 ... phase-6.5c all exist on origin, `main` is not up to date with them):
 FPS counter + dev flags, Sci-Fi Hangar map, Unlimited FPS option, emotes, single inventory slot, Colonial Ship map, missions + coins, the Phase 1-3 batch below
@@ -51,8 +51,7 @@ The last batch the user asked for, all delivered and pushed: half-height chat; c
 fixed; deeper water respawn; the user's bat swing sound; **neck bomb**; **confusion potion**; **items spawn only after the first correct guess**.
 
 Open items / ideas offered but not decided:
-- Steam phase (Phase 7). The user asked whether they can still change the game and add music afterwards: yes. Questions to ask first: game name, Steam developer account /
-  real App ID (test App ID 480 until then), friend invites vs lobby list. Add a build-version check on join so mismatched versions get "please update".
+- Optional internet relay transport (e.g. Unity Relay or open-source NAT traversal) behind `INetworkSession` / `TransportConfiguratorBehaviour` so non-LAN players do not need port forwarding.
 - Real rigged chameleon model (Phase 6.5c part 2): the user supplies it later into `Assets/_Project/Art/Incoming/`; spec in `docs/ChameleonRigSpec.md`
   (ragdoll with it). Today's avatar is a procedural egg with arms and feet (no neck: the "broken neck" effect leans the body and flops the accessory).
 - No deliberate jump-off point on the ship (offered a "walk the plank"). The ship zip is large (about 138 MB); texture compression could shrink it.
@@ -164,11 +163,9 @@ Run everything from `D:\Scrubble_Game\ScrubbleWithFriends`. Use forward slashes 
   in memory: if an asset value edited on disk is not picked up, reimport it.
 - Git: stage explicit paths only (never `git add -A`); commit locally per iteration; the branch for all recent work is `phase-6.5c`.
 
-## 8. Steam phase (Phase 7), when the user starts it
+## 8. Open-source release notes (GPL-3.0)
 
-Plan agreed earlier: Steamworks.NET behind the existing abstractions (`INetworkSession`, identity provider, join code). Use test App ID 480 until the user has a real app. Ask the question
-batch first (name, App ID, invites vs lobby list, Steam Deck, achievements later), then plan, then build. Do not add any Steam dependency before that. The game stays updatable through SteamPipe
-builds; keep a version check on join.
+Licensed under GNU GPL-3.0 (Copyright (C) 2026 Adam Oroszi and Tobija Sachse; see `LICENSE` and `THIRD_PARTY_LICENSES.md`). No Steamworks SDK or proprietary store bindings are included; networking uses Direct IP / LAN discovery behind `INetworkSession`, `ISessionBrowser`, and `TransportConfiguratorBehaviour`. Keep paid Unity Asset Store map packs (`Assets/SciFi Warehouse Kit`, `Assets/Nokobot`, `Assets/RPGPP_LT`) git-ignored.
 
 ## 9. Memory notes
 

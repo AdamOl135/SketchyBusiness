@@ -7,7 +7,6 @@ namespace Scrubble.Networking
     /// Starts a session from launch arguments, for quick multi-client testing:
     ///   ScrubbleWithFriends.exe -name Alice -host
     ///   ScrubbleWithFriends.exe -name Bob -join K7Q2M-9XA3B      (join code or ip:port)
-    /// Phase 6 routes Steam's "+connect_lobby &lt;id&gt;" launch argument through the same entry point.
     /// </summary>
     public sealed class CommandLineSessionLauncher : MonoBehaviour
     {

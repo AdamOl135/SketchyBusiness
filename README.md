@@ -1,210 +1,196 @@
-# Scrubble With Friends
+<p align="center">
+  <img src="media/logo.png" alt="Scrubble With Friends" width="440" />
+</p>
 
-Multiplayer drawing-and-guessing game (Unity 6, URP, Netcode for GameObjects) for Steam.
-Players host their own lobbies; there are no developer-run servers. Until the Steam phase, the only
-transport is a direct connection (join code / IP + port, plus LAN discovery).
+<p align="center">
+  <strong>Draw fast. Guess faster. Sabotage everyone else.</strong><br/>
+  An open-source 3D multiplayer drawing, guessing, and sabotage party game built with Unity 6, URP, and Netcode for GameObjects.
+</p>
 
-## Roadmap
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-ffd23e.svg?style=for-the-badge" alt="License: GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/Unity-6000.6.4f1-281c42.svg?style=for-the-badge&logo=unity" alt="Unity 6000.6.4f1" />
+  <img src="https://img.shields.io/badge/Players-2%20to%2012-f24c47.svg?style=for-the-badge" alt="2 to 12 Players" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20DE-4cd49b.svg?style=for-the-badge" alt="English and German" />
+</p>
 
-| Phase | What | Status |
-| --- | --- | --- |
-| 1 | Foundation, networked drawing | Done |
-| 2 | Game loop over a direct connection | Done |
-| 3 | 3D theater and avatars | Done |
-| 4 | Scoring and the saboteur status | Done |
-| 5 | Sabotage effects | Done |
-| 6 | Art, audio, UI, settings, gamepad | Done |
-| 6.5a-c | Movement and camera, sabotage overhaul (items, missions, coins), real graphics and four maps | Done (a real rigged chameleon model is still to come) |
-| 7 | **Steam integration** | **Not started** |
-| 8 | Release preparation | Not started |
+<p align="center">
+  <img src="media/hero.jpg" alt="Scrubble With Friends stage showcase" width="100%" />
+</p>
 
-Phase 7 will put Steamworks.NET behind the existing connection and identity abstractions (`INetworkSession`, the identity provider, the join code),
-using Steam's test App ID 480 until there is a real app, and add a version check on join so players on mismatched builds are told to update. Nothing
-Steam-related is in the project yet; the decisions and the open questions for the phase are in `CLAUDE.md` (section 8).
+---
 
-## Project layout
+## About the Game
 
-```
+**Scrubble With Friends** takes the classic drawing-and-guessing party game into a 3D arena for **2 to 12 players**. One player steps up to the stage podium and draws the secret word on a giant 4:3 screen while everyone else walks around the arena and types guesses.
+
+The twist: **the moment you guess the word correctly, you become a Saboteur for the rest of the turn.** Grab pickups spawning across the floor and mess with everyone still trying to guess using chainsaws, baseball bats, tomatoes, poop stink clouds, strength serums, neck bombs, sleep needles, and confusion potions.
+
+Players host their own peer-hosted lobbies over **LAN discovery** or **Direct IP / join codes** with zero central servers required.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="media/02-drawing.jpg" alt="Live 3D drawing in Grand Theater" />
+      <p align="center"><strong>Live 3D Stage Drawing</strong> (Grand Theater)</p>
+    </td>
+    <td width="50%">
+      <img src="media/03-sabotage.jpg" alt="Mid-round sabotage mayhem" />
+      <p align="center"><strong>Sabotage Mayhem</strong> (Bat, Chainsaw, Tomatoes &amp; Splats)</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/04-ship.jpg" alt="Colonial Ship deck" />
+      <p align="center"><strong>Colonial Ship</strong> (Paint on the main sail, knock rivals overboard)</p>
+    </td>
+    <td width="50%">
+      <img src="media/05-village.jpg" alt="Village Green meadow" />
+      <p align="center"><strong>Village Green</strong> (Sunlit outdoor arena &amp; timber frame)</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/06-hangar.jpg" alt="Sci-Fi Hangar bay" />
+      <p align="center"><strong>Sci-Fi Hangar</strong> (Multi-level catwalks &amp; cargo cover)</p>
+    </td>
+    <td width="50%">
+      <img src="media/07-customize.jpg" alt="Avatar customization" />
+      <p align="center"><strong>Avatar Customization</strong> (Full RGB colors &amp; 8 accessories)</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/01-title.jpg" alt="Animated Grand Theater home screen" />
+      <p align="center"><strong>Animated Title Stage</strong></p>
+    </td>
+    <td width="50%">
+      <img src="media/08-podium.jpg" alt="3D Winners' Podium ceremony" />
+      <p align="center"><strong>3D Winners' Podium Ceremony</strong></p>
+    </td>
+  </tr>
+</table>
+
+## Features
+
+- **Classic Drawing + 3D Chaos:** Smooth high-rate brush strokes, eraser, paint bucket flood fill, variable brush sizes, letter hints, and typo proximity alerts ("close!").
+- **Sabotage Arsenal & Missions:** Pickups trickle in after the first correct guess, with bonus personal Saboteur Missions and collectible coins every round.
+- **4 Playable 3D Arenas (plus Random):** Grand Theater, Sci-Fi Hangar, Colonial Ship (with water knockouts), and Village Green.
+- **Full Avatar Customization:** Pick any RGB color or swatch plus 8 accessories (Party Hat, Propeller Cap, Robot Antenna, Tiny Top Hat, Glasses, Surgical Mask, Watch, Bow Tie) with a 360-degree interactive preview.
+- **Host-Configurable Rules:** Custom round count, draw time, word choices, hint frequency, Sabotage level (Normal / Low / Off), First-Person or Third-Person view mode, chat filter, and custom word lists.
+- **Emote Wheel & Winners' Podium:** 8 animated emotes (hold `T` or D-pad up) and a post-match 3D podium ceremony for the top 3 players.
+- **Bilingual UI & Full Gamepad Support:** Complete **English** and **German** (`EN` / `DE`) interface, full keyboard/mouse + controller navigation, and an in-game graphics/audio/controls Settings screen.
+
+### Sabotage Arsenal
+
+Only players who have already guessed the word can pick up items (`E` to pick up, `Left Click` / `RT` to use, hold `Right Click` / `LT` to aim, `G` to drop, `R` to wipe splats):
+
+| Item | Effect |
+| :--- | :--- |
+| **Chainsaw** | Saws off a rival's legs for 5 s (feet drop onto the floor, movement & jump locked) and shrinks them to half size for 8 s. |
+| **Baseball Bat** | One bat per match (3 hits); launches rivals sideways and tumbles them out of control for 4 s (or overboard on the Ship). |
+| **Tomatoes** | Splats thick tomato pulp across ~40% of the victim's screen until they wipe it off (`R` / `Y`). |
+| **Poop** | Brown screen splat plus a 12 s green stink cloud that tints vision and makes nearby guessers cough. |
+| **Confusion Potion** | Reverses movement, camera look, and drawing pointer for 8 s. The only sabotage that works on the drawer too. |
+| **Strength Serum** | Drink to grow giant arms, lift another player with `E`, and hurl them 12 m away. |
+| **Neck Bomb** | 3.5 m blast that tilts victims' cameras 32 degrees sideways for 8 s. |
+| **Shake Bomb** | Violently shakes the target's camera (replaces with a still edge pulse if Screen Shake is disabled in Settings). |
+| **Sleep Needle** | Blinds one random eye (half the screen goes dark) until the turn ends. |
+
+## Controls
+
+| Action | Keyboard & Mouse | Gamepad |
+| :--- | :--- | :--- |
+| Move / Sprint / Jump | `WASD` / `Shift` / `Space` | Left Stick / `L3` / `A` |
+| Look / Zoom (3rd person) | Mouse / Scroll Wheel | Right Stick |
+| Pick up / Drop item | `E` / `G` | `X` / D-pad Left |
+| Use / Aim item | Left Click / Hold Right Click | `RT` / Hold `LT` |
+| Wipe screen splats | `R` | `Y` |
+| Emote wheel | Hold `T` | Hold D-pad Up |
+| Chat / Cursor toggle / Lobby | `Enter` / `Tab` / `L` | D-pad Down (toolbar/lobby) |
+| Drawing hotkeys | `E` eraser, `B` bucket, `[` `]` size | Left Stick + `RT`, `LB`/`RB`, `X`/`Y` |
+| Pause / Controls overlay / Debug | `Esc` / `F1` / `F3` | `Start` / `View` |
+
+## Playing With Friends
+
+Scrubble With Friends uses direct peer-hosted connections with no central servers:
+
+- **Same Wi-Fi / LAN:** Click **Host Game**. Other players on the same network see the lobby automatically under **Games on your network** and click to join.
+- **Over the Internet:** Either forward **UDP port `7777`** on the host's router (enter your public IP in the lobby address box to generate a shareable join code) or use any free virtual LAN tool such as **Tailscale**, **ZeroTier**, or **Radmin VPN**.
+- **Command-line flags (builds):**
+  ```powershell
+  ScrubbleWithFriends.exe -name Alice -host
+  ScrubbleWithFriends.exe -name Bob -join <join-code-or-ip:port> -ready -screen-fullscreen 0
+  ```
+  Optional testing flags: `-color RRGGBB`, `-accessory N` (`0` = none, `1`-`8` = catalog order).
+
+## Building From Source
+
+### Requirements
+
+- **Unity `6000.6.4f1`** (URP, Netcode for GameObjects `2.13.3`)
+- Git with **Git LFS** installed (for 3D models and audio under `Assets/`)
+
+### Run in the Unity Editor
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/AdamOl135/ScrubbleWithFriends.git
+   ```
+2. Open the folder in **Unity `6000.6.4f1`**.
+3. Open `Assets/_Project/Scenes/Bootstrap.unity` and press **Play** (`Menu.unity` and `Game.unity` also bootstrap automatically).
+4. **Regenerating scenes:** Run **Tools > Scrubble > Build Scenes** to rebuild `Bootstrap`, `Menu`, `Game`, and `NetworkManager.prefab` (map prefabs under `Assets/_Project/Maps/` are preserved).
+5. **Running tests:** Open **Window > General > Test Runner > EditMode > Run All** (430+ automated unit and integration tests).
+
+### Optional Asset Store Maps
+
+Out of the box, the repository builds and runs with the **Grand Theater** arena. Three optional extra arenas rely on Unity Asset Store packs that cannot be redistributed in Git and are listed in `.gitignore`:
+
+- **Sci-Fi Hangar:** Import *"Sci-Fi Construction Kit Modular"* into `Assets/SciFi Warehouse Kit`
+- **Colonial Ship:** Import *"Colonial Ship"* (Nokobot) into `Assets/Nokobot`
+- **Village Green:** Import *"RPG Poly Pack - Lite"* into `Assets/RPGPP_LT`
+
+After importing any of those packs, run **Tools > Scrubble > Build Scenes** (missing packs are skipped cleanly).
+
+### Local Player Builds
+
+When creating a local Windows build, output to `Builds/Phase<N>/ScrubbleWithFriends.exe` and zip the contents directly to `Builds/ScrubbleWithFriends-<N>.zip` (removing older zips). `Builds/` is git-ignored and never committed.
+
+## Project Architecture
+
+```text
 Assets/_Project/
-  Scripts/Core        Scrubble.Core        IDs, text sanitizing, launch args, typing focus, player settings,
-                                           appearance + accessory catalog, localization lookups (Loc)
-  Scripts/Game        Scrubble.Game        match rules (pure C#): state machine, words, guesses, hints, chat filter,
-                                           scoring (ScoreRules, ScoreBoard), sabotage rules (ledger, referee, log)
-  Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, transports, join codes, LAN discovery, scene flow
-  Scripts/Drawing     Scrubble.Drawing     stroke data, batching, smoothing, render-texture canvas, input, gamepad cursor
-  Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours: match controller/state/roster/chat, drawing sync, drawer role,
-                                           sabotage controller (throws, host hit test, pickups)
-  Scripts/World       Scrubble.World       3D theater: mecha-chameleon avatars (look, eyes, preview, animation, name tags), spawning,
-                                           host bounds guard, drawer podium, cameras, score popups, game-over stage ceremony,
-                                           sabotage aim/projectiles/pickups/shake, sound effects (SfxPlayer), music (MusicPlayer)
-  Scripts/UI          Scrubble.UI          menu, lobby, HUD, player list, chat, overlays, splat overlay, settings, customize,
-                                           UI theme, gamepad navigation, localized labels
-  Scripts/Editor      Scrubble.Editor      Tools > Scrubble > Build Scenes, Tools > Scrubble > Set Up Localization
-  Tests/EditMode      Scrubble.Tests.EditMode
-  Content/            word packs (Words/<lang>/*.txt) and chat filter lists (Filters/<lang>.txt)
-  Config/             SessionConfig, DrawingConfig, ColorPalette, MatchRulesConfig, SabotageConfig, MissionConfig, UiTheme,
-                      AccessoryCatalog, CameraRigConfig, AvatarConfig (all tunables)
-  Localization/       Unity Localization settings, English locale, "UI" string table (all player-facing text)
-  Prefabs/Accessories one prefab per accessory (append new ones to AccessoryCatalog; never reorder)
-  Scenes/             Bootstrap (persistent NetworkManager) -> Menu -> Game
+  Scripts/Core        Scrubble.Core        IDs, settings, localization (Loc), input scramble, appearance catalog
+  Scripts/Game        Scrubble.Game        Pure C# rules (match state machine, words, scoring, sabotage, missions)
+  Scripts/Networking  Scrubble.Networking  INetworkSession, NGO session, Direct IP transport, join codes, LAN beacon
+  Scripts/Drawing     Scrubble.Drawing     Stroke batching, smoothing, render-texture canvas, flood fill, gamepad cursor
+  Scripts/Gameplay    Scrubble.Gameplay    NetworkBehaviours (match, roster, chat, drawing sync, sabotage, missions)
+  Scripts/World       Scrubble.World       3D arenas, avatars, cameras, sabotage visuals, audio, podium ceremony
+  Scripts/UI          Scrubble.UI          Menu, lobby, HUD, chat, settings, customize, emote wheel, gamepad focus
+  Scripts/Editor      Scrubble.Editor      Scene/map builders, localization setup, Cartoonify Map tool
+  Tests/EditMode      Scrubble.Tests       430+ EditMode tests covering rules, UI wiring, localization, and maps
+  Content/            Word lists and chat filters
+  Config/             ScriptableObject tunables (MatchRulesConfig, SabotageConfig, MissionConfig, UiTheme, etc.)
+  Localization/       Unity Localization "UI" string tables (English & German)
+  Scenes/             Bootstrap -> Menu -> Game
 ```
 
-Game rules live in `Scrubble.Game` and only know `PlayerId`s. Gameplay and UI only talk to
-`INetworkSession`; the transport is chosen by a `TransportConfiguratorBehaviour` on the NetworkManager prefab.
+Core rules in `Scrubble.Game` are pure C# with explicit timestamps and no MonoBehaviour dependencies. Gameplay and UI communicate only through `INetworkSession`, `ISessionBrowser`, and `LocalIdentityProviderBehaviour`, making it straightforward to plug in custom online relays (such as Unity Relay or Epic Online Services) later.
 
-## Running locally
+## Contributing
 
-- Open `Assets/_Project/Scenes/Bootstrap.unity` and press Play (Menu/Game also work: they load Bootstrap first).
-- Host a game, share the join code from the lobby, press Start when everyone is ready.
-- `Tools > Scrubble > Build Scenes` regenerates the three scenes and the NetworkManager prefab
-  (config and content assets are kept). Hand edits to the scenes are lost when it runs.
-- The Game scene holds a `MapLoader`; the map itself is a prefab (`Assets/_Project/Maps/Theater.prefab`, generated by
-  `Build Scenes` from `Scripts/Editor/Art/TheaterBuilder*.cs`) listed in `Config/MapCatalog`. The theater is a 40 x 52 m playhouse:
-  velvet seats, a balcony, a proscenium with curtains, the 4:3 canvas screen on the stage, the drawer's podium, winners' blocks,
-  lounges, a snack bar, pillars, rope lines and chandeliers. With more than one map in the catalog the host gets a Map button in the
-  lobby (each map, then Random; Random is drawn when the match starts). Adding a map = a prefab with a `MapRoot` + a `MapDefinition`.
-- The second map is the **Sci-Fi Hangar** (`Maps/Hangar.prefab`, first generated from `Scripts/Editor/Art/HangarBuilder*.cs`; after that the prefab itself is the source of truth, so edit it in Unity and `Build Scenes` leaves it alone; `Tools > Scrubble > Regenerate Hangar Map` rebuilds it from the code and discards hand edits): a 42 x 54 m, 18 m
-  tall cargo hangar built from the Asset Store pack "Sci-Fi Construction Kit Modular" (kit floor/wall/ceiling tiles, a catwalk gallery on
-  three sides with two staircases per side, shelf aisles, pallets, ducts, sprinkler lines, pipe runs), plus the screen on a raised
-  control deck. **The pack (`Assets/SciFi Warehouse Kit`, ~480 MB) is not in Git.** After cloning, import "Sci-Fi Construction Kit
-  Modular" from your Asset Store library, then run `Tools > Scrubble > Build Scenes` (it converts the pack's materials to URP and caps its
-  textures; `Tools > Scrubble > Prepare Sci-Fi Kit` does just that step). Without the pack the hangar is skipped and the game has one map.
-- The third map is the **Colonial Ship** (`Maps/Ship.prefab`, first generated from `Scripts/Editor/Art/ShipBuilder.cs`, then hand-editable like the others): the
-  Nokobot "Colonial Ship" Asset Store pack scaled 1.2x, with collision added, the canvas screen hung in front of the aft main sail,
-  an endless sea (a plane that follows the camera, `Shaders/Water.shader`, plus a procedural skybox set by `MapRoot`) and a splash when
-  anyone falls in; the host's bounds guard sends swimmers back to the deck after they have sunk a few metres. The pack's rail has no
-  collider at deck level, so a low invisible curb (knee high: a jump or a throw clears it) runs round the deck, the barrels are solid, and
-  invisible ramps replace the stairs' own colliders (their steps are too tall to walk). `Tools > Scrubble > Fix Ship Colliders` redoes these
-  on the existing prefab without discarding hand edits (`Art/ShipHull.cs`). Like the sci-fi kit, **the pack (`Assets/Nokobot`) is not in Git**:
-  import it from the Asset Store, then run `Build Scenes` (or `Tools > Scrubble > Prepare Colonial Ship`). Without it the ship is skipped.
-- The fourth map is the **Village Green** (`Maps/Village.prefab`, first generated from `Scripts/Editor/Art/VillageBuilder*.cs`, then hand-editable like the others;
-  `Tools > Scrubble > Regenerate Village Map` rebuilds it and discards hand edits): an open 40 x 52 m meadow from the Asset Store pack "RPG Poly Pack - Lite"
-  (`Assets/RPGPP_LT`), closed in by a 4 m picket fence (the pack's `fence_wood_02a/c` stretched to height, so nobody on foot sees the land beyond; the pack's 02b has a plank missing and is not used), plus invisible 5 m walls on the fence line so nobody gets out, jumping or flung. `Tools > Scrubble > Rebuild Village Fence (keeps hand edits)` swaps just the fence group and the sizes of the distant hills in the existing prefab (`Art/VillageFence.cs`). The 4:3 canvas hangs
-  on a round-timber frame (generated meshes, shields and banners from the pack) between two of the pack's houses at the north end. The pack has no colliders, so the
-  builder adds boxes and trunk capsules to every solid piece. The field has a dirt road (vertex-painted ground, no pack tiles), the drawing podium, trees, a well, a wagon,
-  two market stalls with pickup tables, rocks, crates, benches and sheds as cover, flowers and grass tufts (seeded random, not solid), and beyond the fence the pack's hills,
-  mountains and clouds under a procedural sunny skybox. Like the other kits, **the pack (`Assets/RPGPP_LT`) is not in Git**: import it, then run `Build Scenes`
-  (or `Tools > Scrubble > Prepare RPG Poly Pack`). Without it the village is skipped.
-- `Tools > Cartoonify Map` (`Scripts/Editor/Art/Cartoonify*.cs`) pushes the gritty pack maps towards the theater's flat, matte look. Open a map prefab (Prefab Mode) or a
-  scene and press *Cartoonify materials*: every URP Lit material under it is cloned into `Assets/_Project/Stylized_Materials` (the pack's own files are not touched), the
-  clone's main texture is averaged into a solid base colour (a bit more saturated and brighter), normal / occlusion / metallic maps are dropped and metallic and smoothness
-  go to 0.15, and the renderers are pointed at the clones (Ctrl+Z undoes the swap; save the prefab or scene yourself). Cutout and transparent materials keep their texture for the
-  shape; Toon, water, canvas, particle and UI materials are left alone. *Warm up ambient light* sets the open scene's ambient light to a warm sky / equator / ground gradient
-  and writes it into the map's `MapRoot` ambient colours (a map with a skybox, like the ship, is lit from its sky in the game, so there it only shows in the editor).
-- An FPS counter shows in the top-right corner (Settings > Display > Show FPS counter turns it off).
-- Look: `Scrubble/Toon` shader (banded light, shadows, additional lights, outline), URP Forward+ with 2x MSAA, SSAO and a post volume
-  (bloom, neutral tonemapping, colour grading, vignette; switched off on the Mobile quality level). Props come from generated meshes
-  and 48 CC0 models of the Kenney Furniture Kit (`Art/ASSET-LICENSES.md`). New art goes in `Art/Incoming/`; the modeller spec for the
-  chameleon is `docs/ChameleonRigSpec.md`.
-- Players walk around the audience floor,
-  and the drawer is moved to the podium (camera framed on the screen) for their turn.
-- Scoring: correct guesses earn 100–300 by time left (+50 for the first guess); the drawer earns 50% of what the
-  guessers earned that turn. Players who guessed are marked *Saboteur* for the rest of the turn (sabotage actions
-  arrive in Phase 5). At game over the top three are placed on the gold/silver/bronze stage blocks.
-  Tunables: `MatchRulesConfig` > Scoring.
-- Sabotage (saboteurs only, i.e. players who have already guessed the word): a crosshair is always shown. **Everyone starts with
-  empty hands and there is ONE item slot.** The map is empty at the start of every turn; **after the first correct guess of the turn one
-  item appears every 2 s** (the first correct guess drops a burst of 6 at once, `SabotageConfig` > Pickups > Pickup Start Burst) (tomato crates, poop piles, shake bombs, needles, serum, neck bombs, confusion potions, the one chainsaw, the one bat and the
-  coins, picked at random by weight), at most 12 at a time (the oldest makes room), and an item nobody takes blinks and disappears after
-  25 s (a bat put down stays until taken). Pick items up with **E** after you guessed (not the drawer). The slot holds one kind at a time
-  and stacks (up to 4 tomatoes, 2 poop, 2 bombs, 2 needles, 1 serum, 2 neck bombs, 2 potions, 1 chainsaw); **G** (D-pad left) puts the item away.
-  **Left click** (RT) uses it, **hold right mouse** (LT) aims (over-the-shoulder view, zoomed in first person). 3 s between throws.
-  A crate gives 2 tomatoes. Tunables (interval, lifetime, cap, weights): `SabotageConfig` > Pickups; the schedule is `Game/Sabotage/PickupTrickle`.
-  - Tomato: a mostly solid splat over about 40% of the victim's screen (stacks; drips off in ~10 s; **R** / Y wipes a chunk per
-    press). Shake bomb: shakes their view for 1-2 s, then they can't be shaken again for 4 s.
-  - Poop: a brown splat on the victim's screen (drips ~13 s, wipe with **R**) and a green stink cloud where it lands (12 s, 2.5 m
-    wide, 3 m tall, visible to everyone, max 4 at once). Standing in it tints and hazes your view and makes you gasp.
-  - Baseball bat: ONE bat per game; only saboteurs can swing it (left click / RT, ~2 m reach, 1.5 s between swings, breaks after 3
-    hits). A hit knocks the victim ~3 m sideways and down; they are out of control for 4 s (slow blink: the eyes shut completely)
-    and can't be hit again until 4 s after getting up. **G** (D-pad left) drops the bat; it returns to the map when the turn ends.
-  - Neck bomb (2 on the map, carry 2): thrown like a tomato, explodes where it lands (3.5 m blast, thrower and drawer unaffected) and breaks the neck of
-    every player still guessing in range for 8 s: the victim's view rolls ~32 degrees sideways and everybody sees their avatar lean with the head
-    flopped over; then 6 s of immunity. Tunables in `SabotageConfig` > Neck bomb; rules in `SabotageReferee.ResolveBlast`, visuals in `NeckVisuals`.
-  - Confusion potion (2 on the map, carry 2): thrown at a player; if it hits, their controls are reversed for 8 s (movement and mouse look inverted,
-    and a drawer's pointer is mirrored through the middle of the screen, so drawing goes wrong). The only effect that works on the drawer. A green
-    banner counts the seconds down; everyone sees the staggering avatar; 5 s of immunity afterwards. `Core/Settings/InputScramble.cs` is where the inputs are flipped.
-  - Chainsaw (ONE on the map at a time, 3 charges): left click within ~2.2 m of a player still guessing; each hit **chops off their legs** for 5 s
-    (feet pop off onto the floor, body settles down, movement and jumping locked with a countdown banner while camera look and chat stay active) and
-    **shrinks** them to half size for 8 s (low camera, 65% walk speed once legs regrow at 5 s; 5 s of immunity afterwards so no one can be chain-hit).
-    A hit uses one charge of fuel (a miss only costs the 1.2 s cooldown); after the third hit the chainsaw is out of fuel and gone. **G** discards it; it also
-    vanishes when the turn ends, and the slot can spawn a new chainsaw once nobody holds one. Tunables in `SabotageConfig` > Chainsaw; rules in
-    `SabotageReferee.TryChop/ResolveChop`, visuals in `ChainsawVisuals` (held model, sawdust and sparks, sounds), `ShrinkVisuals` / `SeveredFootProp`
-    (avatar scale, camera height, severed feet, body drop) and `LegsCutHud` (countdown banner).
-    The model and the sounds are built in code for now (`ChainsawMesh` in the scene builder, `PlaceholderClips`); real ones can replace them later.
-  - Sleep needle: left click within ~2 m of a player; one random eye goes dark (half the screen is black) until the turn ends.
-  - Purple serum: drink it on yourself (left click with it selected). Your arms grow; press **E** next to a player to lift them
-    overhead (the drawer cannot be lifted), left click to throw them about 12 m (E puts them down). After one throw, or when the
-    turn ends, your arms shrink back.
-  Only players still guessing are affected; the drawer and the canvas never are (the drawer does see stink clouds). The host picks
-  Sabotage Normal / Low / Off in the lobby. Tunables: `SabotageConfig`. The host keeps a log of who threw at whom
-  (`SabotageController.ServerLog`).
-- **Customize** (menu, and the lobby): any RGB colour (R/G/B sliders, hex code, presets) and one of 8 accessories (or none): party hat, propeller cap, robot antenna, tiny top hat, glasses, surgical (N95) mask, watch (left wrist) and bow tie; each catalog entry has a socket (head, face, left wrist, chest) on the avatar. The preview turns by itself; drag it with the mouse (or use the right stick) to turn it a full 360 degrees by hand, which stops the spin until the Spin button is pressed. Saved in `player-settings.json`; the host validates it and shares it through the roster, and it can be
-  changed in the lobby. Avatars, the player list, chat names and name tags use the chosen colour.
-- **Settings** (main menu Options, pause menu, lobby top bar; `UI/Settings/SettingsPanel`): one full-screen page in the cartoon style (Madimi One, cream and amber): a page list on
-  the left and the opened page on the right, always opening on Graphics. Pages: Graphics (Display: window mode, resolution (picked from a list that opens under the row), VSync, Max FPS with Unlimited as the slider's last position and
-  greyed out while VSync is on, brightness 50-150%, UI scale, FPS counter. Quality: a Low / Medium / High preset (Custom shows while the three options below match no preset), shadow quality, anti-aliasing Off / FXAA / MSAA 2x / MSAA 4x, render scale 50-125%; High is what the game had before these options), Audio (master, music, effects, interface; releasing a volume slider plays a sample), Controls (mouse and stick
-  sensitivity, invert vertical look) and Gameplay (language, picked from a list; screen shake: off replaces shakes with a still edge pulse; first-person field of view). Rows use `< option >` steppers, ON | OFF
-  switches, bar sliders and, for long lists (resolution, language), a click-to-open list (`StepperControl`, `SwitchControl`, `BarSlider`, `ListPickerControl` + one shared `ListPickerPopup`; Esc or B closes the list first); a one-line help explains the setting you point at; each page has a "Reset page to defaults" button that asks first
-  (`SettingsPages.Reset`). Q / E and LB / RB change page, Esc and B go back. Changes apply live and are saved on leaving to `player-settings.json`.
-  The quality options are applied by `World/Graphics/GraphicsSettingsApplier` (render pipeline asset: shadow map size, distance and cascades, MSAA, render scale; FXAA on the game cameras; brightness as a gamma override in a volume of its own) and in the editor the pipeline asset is put back when Play stops. The look (colours, sizes) is the `Config/SettingsStyle` asset; the reusable pieces are built by `ScrubbleSceneBuilder.UiKit.cs` and are meant to be reused by the host, join and lobby screens.
-- **Controls list:** the Settings Controls page ends with a list of what to press (keyboard and mouse next to gamepad, grouped: moving and looking, drawing, sabotage items, menus and lobby), read from the game's real input actions so it never goes out of date.
-- **Windows:** Host game, Join game, Credits, Customize and Pause are big full-screen windows in the Settings style (title top-left, Back bottom-left, framed panel on the right; Esc / B go back). Built from `KitWindow` and driven by `UiWindow`; Pause shows the round and the standings next to Resume / Settings / Leave. The Lobby is a big window too (players and ready marks on the left; join code, rules and Ready / Start on the right); Esc or Hide lets you walk around, L or the Open lobby button brings it back.
-- **Look of the UI:** `Config/UiTheme` holds colours and the font (applied live) and the gameplay HUD sizes (applied
-  by Build Scenes). The gameplay HUD is compact: slim top bar, small player list, see-through chat in the corner.
-- **Text / languages:** every player-facing string is in the "UI" string table (Window > Asset Management >
-  Localization Tables), now in English and German (menus and texts; the words to draw and the chat filter stay English for now). The player's language is `PlayerSettings.Language`
-  ("" = never picked: the PC's language decides, German on a German PC, otherwise English; rules in `Core/Localization/LanguageChoice`), set on the Gameplay page and applied by
-  `PlayerSettingsApplier` once Localization has started; the Settings screen, lobby and the board greeting follow a switch live. To add a language: add its code to `LanguageChoice.Codes`
-  and its native name to `NativeNames`, run `Tools > Scrubble > Set Up Localization` (creates the locale and table), fill in the column (`ScrubbleLocalizationSetup.AddMissingTranslations`); code looks
-  text up by key (`MatchText`, `SessionMessages`, `Loc.Get`; `Loc.GetOr` for names that may be untranslated: maps `Map_<Name>`, accessories `Accessory_<id>`), and tests fail if a key is missing in German or a placeholder differs.
-  The title board writes "Willkommen!" with the stroke font, which only has the letters the greetings need: add a glyph to `StrokeFont` when a new language needs one (a test checks it).
-- **Winners' podium:** each map has three big blocks (3 m wide, 1.4 / 1.0 / 0.7 m tall; the ship's stand on the raised front deck at the bow) that only exist from
-  the game-over ceremony until the next lobby (`MapRoot.WinnersPodium`, switched by `StageCeremony`). `Tools > Scrubble > Resize Winners Podiums (keeps hand edits)`
-  (`Art/WinnersPodiums.cs`) rebuilds the blocks, colliders, standing spots and ceremony camera of all three prefabs without touching anything else.
-- Controls: **WASD** move, **Shift** sprint (stamina bar: about 6 s, locks out at empty until 25% is back),
-  **Space** jump, **mouse** look (no button needed), **scroll** zoom (third person),
-  **Enter** chat, **Tab** frees/locks the cursor (the lobby starts free), **Esc** pause menu (or leaves chat),
-  **F1** / View shows the controls line during play.
-- **View rule:** the host picks First or Third person before creating the lobby (button next to Host a game; also in
-  the lobby settings). In first person you see only your arms. The drawer is always first person: the camera sits at
-  their avatar's eyes on the podium, looking up at the screen, and the cursor draws as before.
-- Gamepad: menus and dialogs take focus automatically (stick / D-pad, A select, B back); **D-pad down** enters the
-  lobby panel or the drawing toolbar, **B** leaves it; **Start** opens the pause menu; **L3** sprints. The drawer draws with the left stick cursor and **RT**; bumpers
-  change brush size, X toggles the eraser, Y the paint bucket. Prompts switch between keyboard and gamepad wording.
-- **Emotes:** hold **T** (gamepad: hold D-pad up), point the mouse or right stick at an icon and release to play it: Hello, Laugh, Love, Cheer, Sad, Angry, Huh?, Dance. Everyone sees an icon bubble above the head plus a small body animation; the host allows one emote per player every 2 s (walking, being knocked down or carried cuts the animation short). Rules in `Game/Emotes`, network in `Gameplay/Emotes/EmoteController`, animation in `World/Avatar/EmotePose`, wheel in `UI/Match/EmoteWheel`; the icons are drawn by `Editor/Art/EmoteIcons.cs`.
-- **Missions:** every player who guesses the word gets one random personal mission for the rest of that turn, shown under the top bar:
-  collect 5 coins (walk over the gold coins lying around; they only count after you guessed), hit 2 players with poop, hit 3 with
-  tomatoes, hit 2 with the bat, or (on maps with water) knock a player into the water (a bat knock-back or a serum throw counts for 8 s).
-  Finishing pays bonus points (50-80, a guess is worth 100-300) with a banner and a new mission follows straight away; every coin also pays
-  5 points (`MissionConfig` > Coin Points). Mission points do not raise the drawer's share. Rules in
-  `Game/Missions` (`MissionConfig` asset lists the missions, targets and rewards), network in `Gameplay/Missions/MissionController`,
-  panel in `UI/Match/MissionHud`.
-- **Title screen:** the menu is the theater seen from a fixed camera with two characters (the owner's pose in `ScrubbleSceneBuilder.Menu.cs`: blue with a party hat at the back, orange with a propeller cap in front). When the menu opens the back character waves (the Hello emote) and "Welcome!" is written on the board stroke by stroke with a marker, then stays; closing Settings or Customize plays both again. The propeller spins all the time. Handwriting: `Drawing/Data/StrokeFont` (letter strokes) and `StrokeWriter` (steady pen speed); the sequence is `World/Maps/TitleScreenDirector`. Change the word or timing in the director's inspector (`Build Scenes` regenerates it).
-  The text layout of the home screen follows the owner's Figma design (file "SPiel", frame 1920 x 1080): the title top left next to a placeholder logo square, the entries Host Game / Join Game / Options / Credits / Quit down the left in the Madimi One font (`Art/Fonts`), and a Discord text bottom right (set `discordUrl` on the `MenuScreen` to make it open your invite). Host Game and Join Game open a panel with the name, Customize and the host or join options; Options is the settings; Credits is a simple credits panel. Layout numbers are the `Home*` constants in `ScrubbleSceneBuilder.Menu.cs`.
-- Debug overlay: **F3**. Drawing hotkeys: **E** eraser, **B** paint bucket (click inside a shape to fill it; pick a colour first or after), **[ / ]** brush size (ignored while typing in chat).
-- Tip: set *Preferences > General > Script Changes While Playing* to *Recompile After Finished Playing*;
-  Netcode sessions do not survive a domain reload.
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
 
-### Multiple clients
+## Credits & Third-Party Licenses
 
-- **Built client + Editor:** build Windows (Development), host in the Editor, then run
-  `ScrubbleWithFriends.exe -name Bob -join <join code> -ready -screen-fullscreen 0`.
-- **LAN:** clients see the host under "Games on your network" and can click to join.
-  Windows Firewall asks once to allow the app on private networks.
-- **Internet without Steam:** the host forwards UDP port 7777 and picks/enters its public IP in the lobby's
-  address box so the join code points to it.
-- **Multiplayer Play Mode:** Window > Multiplayer > Multiplayer Play Mode, enable a virtual player.
+Created by **Adam Oroszi** and **Tobija Sachse**.
 
-Launch flags (builds only): `-host`, `-join <code or ip[:port]>`, `-name <name>`, `-ready`, and for testing
-`-color RRGGBB` / `-accessory N` (override the saved look; 0 = none, 1-8 = catalog order).
+See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [Assets/_Project/Art/ASSET-LICENSES.md](Assets/_Project/Art/ASSET-LICENSES.md) for full third-party asset and font credits (Kenney CC0 1.0, Madimi One SIL OFL 1.1, and optional Asset Store packs).
 
-Host lobby settings and custom words are saved to `host-preferences.json` in the persistent data folder.
-Player builds also build the Addressables content the string tables live in (set by Tools > Scrubble > Set Up Localization).
+## License
 
-### Local player builds
+Copyright (C) 2026 Adam Oroszi and Tobija Sachse.
 
-Every new implementation gets a fresh Windows build in `Builds/Phase<N>/ScrubbleWithFriends.exe` and a matching zip `Builds/ScrubbleWithFriends-<N>.zip` (contents of `Phase<N>/` at the zip root). Older `Builds/ScrubbleWithFriends-*.zip` archives are deleted once the new zip is written. `Builds/` is git-ignored and never committed or pushed.
-
-## Tests
-
-Window > General > Test Runner > EditMode > Run All (or `unity test . --mode EditMode`).
+This project is free software licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for the full text.

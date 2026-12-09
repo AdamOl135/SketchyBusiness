@@ -7,8 +7,8 @@ namespace Scrubble.Networking
 {
     /// <summary>
     /// Transport-independent view of a multiplayer session: host, join, leave, kick, join codes and the
-    /// player list. Gameplay and UI talk to this, never to a concrete transport, so Steam can replace
-    /// direct IP later without touching them. Players are identified by <see cref="PlayerId"/>;
+    /// player list. Gameplay and UI talk to this, never to a concrete transport, so alternative relays
+    /// can plug in without touching them. Players are identified by <see cref="PlayerId"/>;
     /// <see cref="SessionPlayer.ClientId"/> is only a connection handle for the netcode layer.
     /// </summary>
     public interface INetworkSession

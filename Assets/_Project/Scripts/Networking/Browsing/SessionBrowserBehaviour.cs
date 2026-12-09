@@ -25,8 +25,8 @@ namespace Scrubble.Networking
     }
 
     /// <summary>
-    /// Finds sessions to join. LAN discovery now (<see cref="LanBrowser"/>); Steam friends' lobbies
-    /// implement this in Phase 6 without changing the menu.
+    /// Finds sessions to join. Uses LAN discovery (<see cref="LanBrowser"/>) by default; custom
+    /// session browsers can implement this without changing the menu.
     /// </summary>
     public interface ISessionBrowser
     {

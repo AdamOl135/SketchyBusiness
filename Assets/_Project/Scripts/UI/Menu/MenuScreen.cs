@@ -12,7 +12,7 @@ namespace Scrubble.UI
     /// <summary>
     /// Offline main menu: the home screen and its big windows. Host game (name, character, camera rule), Join game (name, join code or
     /// ip:port, games found on the LAN) and Credits each open as a window of their own over the home screen.
-    /// Only uses the abstract session and session browser, so Steam slots in without changing it.
+    /// Only uses the abstract session and session browser, so alternative transports slot in without changing it.
     /// </summary>
     public sealed class MenuScreen : MonoBehaviour
     {

@@ -6,8 +6,7 @@ using UnityEngine.UI;
 namespace Scrubble.UI
 {
     /// <summary>
-    /// Placeholder avatar: a colored badge with initials. Steam hook point: Phase 6 shows the player's
-    /// Steam avatar texture here when one is available for the <see cref="PlayerId"/>.
+    /// Colored avatar badge with player initials for UI lists.
     /// </summary>
     public sealed class PlayerAvatarView : MonoBehaviour
     {

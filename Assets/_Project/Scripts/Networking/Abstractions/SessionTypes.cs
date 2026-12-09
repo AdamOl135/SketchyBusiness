@@ -39,7 +39,7 @@ namespace Scrubble.Networking
     {
         /// <summary>Netcode connection id. Only meaningful for the lifetime of this session.</summary>
         public readonly ulong ClientId;
-        /// <summary>Stable platform id (SteamID in release).</summary>
+        /// <summary>Stable player id for the session.</summary>
         public readonly PlayerId PlayerId;
         public readonly string DisplayName;
 
@@ -91,8 +91,8 @@ namespace Scrubble.Networking
     }
 
     /// <summary>
-    /// What a hosted session advertises to people browsing for games (LAN beacon now, Steam lobby
-    /// metadata in Phase 6). Player counts come from the session itself.
+    /// What a hosted session advertises to people browsing for games (LAN beacon or custom browser
+    /// metadata). Player counts come from the session itself.
     /// </summary>
     public readonly struct SessionAdvertisement
     {
